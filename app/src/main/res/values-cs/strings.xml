@@ -156,5 +156,34 @@
     <string name="searchModel">Hledat model</string>
     <string name="useTypedModel">Použít „%1$s“</string>
     <string name="noModelsMatch">Hledání neodpovídá žádný model</string>
+    <string name="sync_title">Synchronizace mezi zařízeními</string>
+    <string name="sync_description">Udržujte historii stejnou na všech zařízeních</string>
+    <string name="sync_explain">Vaše historie (položky, shrnutí, odkazy, vložený text a připnutí) a smazané položky se zapisují jako čitelné soubory do složky ve vašem cloudu. Každé zařízení zapisuje vlastní soubor a slučuje soubory ostatních. Klíče API, nastavení a náhledy se nikdy nezapisují. Soubory si může přečíst každý, kdo může otevřít daný cloudový účet.</string>
+    <string name="sync_turn_on">Zapnout</string>
+    <string name="sync_name_title">Pojmenujte toto zařízení</string>
+    <string name="sync_name_label">Název zařízení</string>
+    <string name="sync_name_hint">Například Telefon nebo Kuchyňský tablet. Ponechte prázdné pro model telefonu.</string>
+    <string name="sync_choose_folder">Vybrat složku</string>
+    <string name="sync_folder">Složka</string>
+    <string name="sync_folder_unreadable">Složka vybrána</string>
+    <string name="sync_device">Toto zařízení</string>
+    <string name="sync_now">Synchronizovat nyní</string>
+    <string name="sync_running">Synchronizuji…</string>
+    <string name="sync_never">Zatím nesynchronizováno</string>
+    <string name="sync_result_changes">%1$d nových, %2$d odstraněno</string>
+    <string name="sync_result_uptodate">Vše je aktuální</string>
+    <string name="sync_failed">Synchronizace se nezdařila: %1$s</string>
+    <string name="sync_notice_newer">Aktualizujte aplikaci na zařízení %1$s: jeho soubor je z novější verze a byl přeskočen.</string>
+    <string name="sync_notice_newer_unknown">Soubor z novější verze aplikace byl přeskočen. Aktualizujte aplikaci na ostatních zařízeních.</string>
+    <string name="sync_notice_unreadable">Soubor %1$s nelze přečíst a byl přeskočen.</string>
+    <string name="sync_turn_off">Vypnout</string>
+    <string name="sync_turn_off_title">Vypnout synchronizaci?</string>
+    <string name="sync_turn_off_text">Historie v tomto zařízení a soubory ve složce zůstanou beze změny. Synchronizaci můžete později znovu zapnout.</string>
+    <string name="sync_rejected_write">Aplikace do této složky nemůže zapisovat. Zkontrolujte, zda je cloudová aplikace přihlášená, nebo vyberte jinou složku.</string>
+    <string name="sync_rejected_list">Tato složka nezobrazuje soubory, které do ní aplikace zapisuje. Vyberte jinou složku.</string>
+    <string name="sync_rejected_read">Aplikace nemůže znovu přečíst, co zapsala. Vyberte jinou složku.</string>
+    <string name="sync_rejected_unreachable">Složka není dostupná. Zkontrolujte, zda je cloudová aplikace přihlášená a zda složka stále existuje.</string>
+    <string name="sync_choose_again">Vybrat složku znovu</string>
+    <string name="sync_working_check">Kontroluji složku a synchronizuji…</string>
 </resources>
 

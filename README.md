@@ -185,6 +185,10 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   Analysis, Learning Mode, Technical Content Quality Evaluator, Quick Brief) or create your own. Only
   Default uses the structured overview / key points / tags card (unless a profile switches it on);
   the others answer in the format of their prompt. Profiles can be shared as JSON text
+- **Sync between devices** (opt-in): keeps your History equal on your phone and tablets through a folder of
+  your cloud drive (Google Drive, OneDrive, Dropbox) chosen with the file picker. Each device writes its own
+  readable JSON file and merges the others (newest summary wins, deletions and pins travel); never API keys
+  or settings. **Sync now** and a folder check in Settings, Sync between devices
 - **History management**: remove a single summary of an entry, select several entries for bulk
   delete or pin, and sort by newest, oldest or title
 - **More robust YouTube extraction**: if YouTube refuses the app's normal request, the app tries the

@@ -661,6 +661,52 @@ no crash, no stuck spinner.
 
 ---
 
+## 19. Sync between devices (two or three devices, Google Drive)
+
+Needs the same Google account with the Drive app signed in on every device. Start with **Sync between devices**
+off everywhere. The merge rules themselves are unit-tested; these cases check the Drive folder, the file picker and
+real timing, which only devices show.
+
+**19.1 `P0` Turn on.** Device A: *Settings → Sync between devices → Turn on*, name it, **Choose folder**, create a
+folder in Drive and **Use this folder**. *Expected:* a short "Checking the folder and syncing…", then the screen
+shows the folder name, **This device**, **Sync now** with "Last sync … Everything is up to date" (or counts); in the
+Drive app the folder now holds `history-<id>.json` and no leftover `utubesummary-check.txt`.
+
+**19.2 `P0` A change reaches the other device.** Device A: summarize a video. Tap **Sync now** on A, then turn on
+sync on B with the **same** folder (or **Sync now** if already on). *Expected:* the entry with its summary appears on
+B (History), same title, summary and profile; the Drive folder now has two `history-….json` files.
+
+**19.3 `P0` Deletion travels.** Delete the entry on B (and tap **Sync now**), then **Sync now** on A. *Expected:* it
+disappears on A. Make a *new* summary of the same video on A afterwards, sync both: it comes back on both with only the
+new summary.
+
+**19.4 `P1` Same video, different settings.** On A summarize a video with *Default*; on B the same video with *Quick
+Brief*; sync both twice. *Expected:* one entry on both devices with both summaries side by side (older first).
+Then summarize it again with *Default* on B and sync both: A shows only B's newer *Default* summary plus the *Quick
+Brief* one.
+
+**19.5 `P1` Pins.** Pin an entry on A, sync both, unpin it on B later, sync both. *Expected:* unpinned on both.
+
+**19.6 `P1` Remove one summary.** On A remove one of two summaries of an entry (Undo not used), sync both.
+*Expected:* it is gone on B, the other summary stays.
+
+**19.7 `P1` Rename.** Rename the device (**This device**), **Sync now**. *Expected:* still exactly one file for this device in
+the folder; the name inside the file (open it in Drive) is the new one.
+
+**19.8 `P1` Folder problems.** (a) Airplane mode, **Sync now**; (b) sign out of the Drive app, **Sync now**; (c) delete
+the folder in Drive, **Sync now**. *Expected:* each time "Sync failed: …" with a reason, the History unchanged, no crash;
+after restoring the situation (or **Folder → Choose folder** again) **Sync now** works.
+
+**19.9 `P1` A folder that does not work.** Choose a folder of an app that cannot be written (for example a read-only
+folder, if available). *Expected:* a clear message ("The app cannot write in this folder…"), sync stays off or on the
+old folder.
+
+**19.10 `P2` Turn off.** **Turn off**, confirm. *Expected:* History unchanged, the files stay in Drive, **Sync now** is gone;
+turning on again with the same folder works.
+
+**19.11 `P2` Privacy and layout.** The explanation shows what is written; on a tablet and in landscape the screen is
+centred and readable; the settings search finds "Sync".
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

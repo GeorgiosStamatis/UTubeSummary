@@ -208,6 +208,12 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
   - `UserPreferencesRepositoryImpl.kt`
   - `AIProviderConfigRepositoryImpl.kt`
 
+#### History sync (opt-in, see `docs/user_guide.md` 8.9)
+- **`domain/sync/HistoryMerge.kt`**: pure merge of this device's History with the other devices' files and the remembered deletions; **`SyncFileCodec.kt`**: the readable JSON file (`model/SyncFile.kt`, format version 1)
+- **`domain/usecase/SyncHistoryUseCase.kt`**: reads the other devices' files, merges, writes this device's own file; **`SyncSetupUseCases.kt`**: folder check, turn on, **Sync now** (single flight), rename, turn off
+- **`domain/provider/SyncFolder.kt`** / **`data/provider/SafSyncFolder.kt`**: the shared folder through the Storage Access Framework; deletions are remembered in the `history_deletions` table (90 days)
+- **`ui/page/settings/SyncScreen.kt`** + **`vm/SyncViewModel.kt`**: the Sync screen
+
 #### LLM Integration (`llm/`)
 - **`LLMHandler.kt`**: Slim facade coordinating executor caching, configuration, tool registration, and agent invocation
 - **`LLMExecutorFactory.kt`**: Factory and LRU cache (`MAX_EXECUTOR_CACHE_SIZE`) for Koog `PromptExecutor` instances

@@ -1,0 +1,152 @@
+package io.github.utubesummary.vm
+
+import io.github.utubesummary.domain.usecase.CheckSyncFolderUseCase
+import io.github.utubesummary.domain.usecase.DisableSyncUseCase
+import io.github.utubesummary.domain.usecase.EnableSyncUseCase
+import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
+import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
+import io.github.utubesummary.domain.usecase.SyncHistoryUseCase
+import io.github.utubesummary.domain.usecase.SyncNowUseCase
+import io.github.utubesummary.model.SyncFolderCheck
+import io.github.utubesummary.testutil.CountingIdGenerator
+import io.github.utubesummary.testutil.FakeDeviceNameProvider
+import io.github.utubesummary.testutil.FakeHistoryRepository
+import io.github.utubesummary.testutil.FakeSyncFolder
+import io.github.utubesummary.testutil.FakeSyncFolderAccess
+import io.github.utubesummary.testutil.FakeUserPreferencesRepository
+import io.github.utubesummary.testutil.TestClock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SyncViewModelTest {
+
+    private val folder = FakeSyncFolder()
+    private val preferences = FakeUserPreferencesRepository()
+    private val access = FakeSyncFolderAccess()
+    private val clock = TestClock(now = 5_000L)
+
+    @BeforeEach
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun viewModel(scope: TestScope): SyncViewModel {
+        val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
+        val syncNow = SyncNowUseCase(
+            preferences, SyncHistoryUseCase(FakeHistoryRepository(), folder, clock, dispatcher), clock,
+        )
+        return SyncViewModel(
+            getSyncSettings = GetSyncSettingsUseCase(preferences, access, dispatcher),
+            enableSync = EnableSyncUseCase(
+                preferences, access, CheckSyncFolderUseCase(folder, dispatcher), syncNow,
+                FakeDeviceNameProvider(), CountingIdGenerator(), dispatcher,
+            ),
+            syncNow = syncNow,
+            renameDevice = RenameSyncDeviceUseCase(preferences),
+            disableSync = DisableSyncUseCase(preferences),
+        )
+    }
+
+    private fun TestScope.collect(viewModel: SyncViewModel) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+    }
+
+    @Test
+    fun `sync starts off and idle`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+
+        assertFalse(state.settings.enabled)
+        assertFalse(state.working)
+        assertNull(state.result)
+    }
+
+    @Test
+    fun `choosing a working folder turns sync on and shows the first result`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        access.names["content://tree"] = "Summaries"
+
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.settings.enabled)
+        assertEquals("Summaries", state.settings.folderName)
+        assertEquals("Phone", state.settings.deviceName)
+        assertEquals(SyncResultView.Synced(added = 0, removed = 0, notices = emptyList()), state.result)
+        assertFalse(state.working)
+    }
+
+    @Test
+    fun `a folder that fails the check keeps sync off and says why`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        folder.failWrites = true
+
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.settings.enabled)
+        assertEquals(SyncResultView.FolderRejected(SyncFolderCheck.CannotWrite), state.result)
+        assertFalse(state.working)
+    }
+
+    @Test
+    fun `sync now shows its result and a new action clears the old one`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+        viewModel.onResultShown()
+        assertNull(viewModel.uiState.value.result)
+
+        folder.unreachable = true
+        viewModel.onSyncNow()
+        advanceUntilIdle()
+
+        val failed = viewModel.uiState.value.result
+        assertTrue(failed is SyncResultView.Failed)
+        assertTrue(viewModel.uiState.value.settings.lastError.isNotBlank())
+    }
+
+    @Test
+    fun `renaming and turning off change the settings`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+
+        viewModel.onRename("Kitchen tablet")
+        advanceUntilIdle()
+        assertEquals("Kitchen tablet", viewModel.uiState.value.settings.deviceName)
+
+        viewModel.onTurnOff()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.settings.enabled)
+        assertNull(viewModel.uiState.value.result)
+    }
+}

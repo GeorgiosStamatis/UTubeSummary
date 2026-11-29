@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.Icon
@@ -311,6 +312,7 @@ fun DataSettingsGroup(
     onImportSummaries: () -> Unit,
     modifier: Modifier = Modifier,
     onExportHistory: () -> Unit = {},
+    onOpenSync: () -> Unit = {},
 ) {
     SettingsGroup(modifier = modifier) {
         SettingItem(
@@ -332,7 +334,7 @@ fun DataSettingsGroup(
         SettingItem(
             title = stringResource(id = R.string.exportHistory),
             subtitle = stringResource(id = R.string.exportHistoryDescription),
-            position = GroupPosition.BOTTOM,
+            position = GroupPosition.MIDDLE,
             iconBadge = {
                 val (bg, fg) = SettingBadges.advancedColors()
                 SettingIconBadge(bg, fg) {
@@ -344,6 +346,22 @@ fun DataSettingsGroup(
                 }
             },
             onClick = onExportHistory
+        )
+        SettingItem(
+            title = stringResource(id = R.string.sync_title),
+            subtitle = stringResource(id = R.string.sync_description),
+            position = GroupPosition.BOTTOM,
+            iconBadge = {
+                val (bg, fg) = SettingBadges.advancedColors()
+                SettingIconBadge(bg, fg) {
+                    Icon(
+                        Icons.Rounded.Sync,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            },
+            onClick = onOpenSync
         )
     }
 }

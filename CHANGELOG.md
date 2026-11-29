@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sync History between your devices through a cloud folder (Settings, Sync between devices)
+
 ## [0.1.1] - 2026-11-24
 
 ### Added

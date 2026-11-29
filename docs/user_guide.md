@@ -554,6 +554,33 @@ closing and reopening the app also starts fresh.
   app shows **Imported n. Skipped m already in your history.** Videos already in History are skipped and original
   dates are kept. Files over 25 MB are refused (**This file is too large to import (25 MB maximum).**).
 
+### 8.9 Sync History between your devices
+
+*Settings → Sync between devices* keeps your History equal on all your devices (for example a phone and two
+tablets) through a folder of your own cloud drive. It is **off** until you turn it on.
+
+1. On the first device open *Settings → Sync between devices* and read what is written: your History entries with
+   their summaries, links, pasted text and pins, and the entries you deleted. API keys, settings and thumbnails are
+   never written. The files are readable JSON files, and anyone who can open that cloud account can read them.
+2. Tap **Turn on**, give the device a name (for example **Phone**; empty uses the phone model) and tap **Choose
+   folder**. In the picker open **Google Drive** (or **OneDrive**, **Dropbox**), create or open a folder such as
+   *UTubeSummary sync*, and choose **Use this folder** and **Allow**. The cloud app must be installed and signed in.
+3. The app checks the folder (it writes, lists, reads back and removes a small test file) and then runs the first
+   sync. **Checking the folder and syncing…** goes away and the screen shows the result.
+4. On every other device repeat steps 2 and 3 with the **same** folder (turn on one device at a time, starting with
+   the one that has the most History). Each device writes its own file, so they never overwrite each other.
+5. Tap **Sync now** whenever you want the devices to exchange changes. The line under it says when it last ran and
+   what it did (**n new, m removed**, **Everything is up to date** or the error).
+
+How devices are merged: entries of the same video, article or text become one entry; of the same profile, language
+and length the **newer** summary wins; other summaries are kept side by side; the latest pin or unpin wins; a
+deletion removes what was made before it (and is remembered for about 90 days), but a summary made afterwards
+brings the entry back.
+
+Other buttons: tap **Folder** to choose another folder (it is checked first), **This device** to rename it, **Turn
+off** to stop (your History and the files in the folder stay). If a file was written by a newer version of the app
+you see **Update the app on <device>**.
+
 ---
 
 ## 9. Tablets and landscape
@@ -614,6 +641,7 @@ name.
 |---|---|
 | **Import video summaries** | See [8.8](#88-export-and-import). |
 | **Export History** | See [8.8](#88-export-and-import). |
+| **Sync between devices** | Keeps your History equal on your devices through a cloud folder, see [8.9](#89-sync-history-between-your-devices). |
 
 ### 10.5 Help and about
 
@@ -673,6 +701,9 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **This file is not a valid video summaries backup.** / **The file could not be read.** | Wrong or damaged import file. |
 | **The summary is in an unexpected language** | Choose the **Language** on Home explicitly instead of **Video language**. |
 | **The summary is outdated** | Open the entry in History and tap **Update**. |
+| **The app cannot write in this folder** / **This folder does not show the files…** / **The folder cannot be reached** (Sync) | Open the cloud app (Google Drive…) and check it is signed in and the folder still exists; choose the folder again (**Choose folder again**) or another folder. |
+| **Sync failed: …** | The folder was not reachable (offline, signed out, folder removed). Nothing was changed on this device; tap **Sync now** again later. |
+| The other device's changes do not appear | Tap **Sync now** on **both** devices; a cloud drive can take a minute to show a new file. Check that both use the same folder. |
 | Text-to-speech messages | Install or update a speech engine in the Android settings. |
 
 **Report a problem or an idea:** [GitHub issues](https://github.com/GeorgiosStamatis/UTubeSummary/issues). Tip:

@@ -415,7 +415,11 @@ private fun SettingsContent(
 
                 // History data: import
                 item(key = "group_data") {
-                    DataSettingsGroup(onImportSummaries = onImportSummaries, onExportHistory = onExportHistory)
+                    DataSettingsGroup(
+                        onImportSummaries = onImportSummaries,
+                        onExportHistory = onExportHistory,
+                        onOpenSync = { onNav(Nav.Sync) },
+                    )
                 }
 
                 // Group 4: Help & Community

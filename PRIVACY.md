@@ -75,7 +75,18 @@ thumbnails of YouTube videos. They are downloaded from YouTube's image servers u
 address, which tells that service which thumbnails your device requests. Switch the option off and
 no such requests are made.
 
-#### D. By Law or to Protect Rights
+#### D. Syncing History Between Your Devices (optional, off by default)
+
+If you turn on **Sync between devices** in Settings, the App writes your History into a folder of
+your own cloud drive that you choose with Android's file picker (for example in Google Drive). The files
+are plain, readable JSON files (`history-<device>.json`, one per device) and contain your History entries
+with their summaries, source links, pasted text, pins and the entries you deleted (to carry the
+deletion to your other devices). API keys, settings, profiles and thumbnails are not written. The files are
+read and written through your cloud provider's own app; the developers receive nothing. Anyone who can open
+that cloud account can read the files, and the cloud provider handles them under its own policy. Turn the
+option off at any time (the files stay in the folder until you delete them there).
+
+#### E. By Law or to Protect Rights
 
 We may disclose your information if required to do so by law or in the good faith belief that such
 action is necessary to (i) comply with a legal obligation, (ii) protect and defend our rights or
@@ -83,7 +94,7 @@ property, or (iii) protect the personal safety of users of the Application or th
 
 ### 4. Data Retention and Security
 
-* **What stays on your device:** your History (including pinned entries and every summary kept for
+* **What stays on your device:** unless you turn on syncing (section 3.D), your History (including pinned entries and every summary kept for
   an item), summarization profiles (including ones you create or import), the chosen summary
   language and your other settings are stored only on your device.
   With each summary of a video or web page the App also stores a short fingerprint (a hash, not the

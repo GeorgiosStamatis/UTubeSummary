@@ -18,6 +18,9 @@ sealed interface Nav : NavKey {
     data class Settings(val highlight: String? = null) : Nav
 
     @Serializable
+    data object Sync : Nav
+
+    @Serializable
     data object AdvancedSummarySetup : Nav
 
     @Serializable
