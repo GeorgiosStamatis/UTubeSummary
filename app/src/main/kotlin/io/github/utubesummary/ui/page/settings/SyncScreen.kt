@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -203,6 +205,16 @@ fun SyncScreen(
                             onClick = { showRenameDialog = true },
                         )
                         SettingItem(
+                            title = stringResource(R.string.sync_wifi_only),
+                            subtitle = stringResource(R.string.sync_wifi_only_hint),
+                            position = GroupPosition.MIDDLE,
+                            iconBadge = { SyncBadge { Icon(Icons.Rounded.Wifi, null, Modifier.size(20.dp)) } },
+                            trailingContent = {
+                                Switch(checked = settings.wifiOnly, onCheckedChange = viewModel::onWifiOnlyChanged)
+                            },
+                            onClick = { viewModel.onWifiOnlyChanged(!settings.wifiOnly) },
+                        )
+                        SettingItem(
                             title = stringResource(R.string.sync_now),
                             subtitle = if (state.working) stringResource(R.string.sync_running) else lastText,
                             position = GroupPosition.BOTTOM,
@@ -216,6 +228,11 @@ fun SyncScreen(
                             onClick = viewModel::onSyncNow,
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.sync_automatic_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     TextButton(
                         onClick = { showTurnOffDialog = true },
                         enabled = !state.working,

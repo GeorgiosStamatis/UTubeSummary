@@ -185,5 +185,8 @@
     <string name="sync_rejected_unreachable">Složka není dostupná. Zkontrolujte, zda je cloudová aplikace přihlášená a zda složka stále existuje.</string>
     <string name="sync_choose_again">Vybrat složku znovu</string>
     <string name="sync_working_check">Kontroluji složku a synchronizuji…</string>
+    <string name="sync_wifi_only">Pouze Wi-Fi</string>
+    <string name="sync_wifi_only_hint">Automatická synchronizace čeká na Wi-Fi. Tlačítko Synchronizovat nyní funguje vždy.</string>
+    <string name="sync_automatic_hint">Synchronizace probíhá sama při otevření aplikace, minutu po změně a při opuštění aplikace. Bez sítě počká, až bude dostupná.</string>
 </resources>
 

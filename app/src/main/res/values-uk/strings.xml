@@ -182,4 +182,7 @@
     <string name="sync_rejected_unreachable">Папка недоступна. Перевірте, чи виконано вхід у хмарний застосунок і чи папка ще існує.</string>
     <string name="sync_choose_again">Вибрати папку знову</string>
     <string name="sync_working_check">Перевірка папки та синхронізація…</string>
+    <string name="sync_wifi_only">Лише Wi-Fi</string>
+    <string name="sync_wifi_only_hint">Автоматична синхронізація чекає на Wi-Fi. «Синхронізувати зараз» працює завжди.</string>
+    <string name="sync_automatic_hint">Синхронізація запускається сама, коли ви відкриваєте застосунок, через хвилину після змін і коли ви виходите із застосунку. Без мережі вона чекає, доки мережа з’явиться.</string>
 </resources>

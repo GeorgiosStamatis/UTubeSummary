@@ -707,6 +707,27 @@ turning on again with the same folder works.
 **19.11 `P2` Privacy and layout.** The explanation shows what is written; on a tablet and in landscape the screen is
 centred and readable; the settings search finds "Sync".
 
+**19.12 `P0` A change travels without tapping.** Sync on and working on A and B. On A summarize something (or
+delete or pin an entry), then leave the app open and do nothing. *Expected:* after about a minute A syncs by itself
+(**Last sync** on A changes); open the app on B (or wait): the change is there without a tap on **Sync now**.
+
+**19.13 `P0` Leaving the app syncs at once.** On A make a change and press Home right away (before a minute
+passes). *Expected:* the sync still runs within a short time (watch the Drive folder or **Last sync**), even if the
+app is swiped away from the recent apps afterwards.
+
+**19.14 `P1` Wi-Fi only.** Switch **Wi-Fi only** on, turn Wi-Fi off (mobile data on), make a change and leave the
+app. *Expected:* nothing is synced on mobile data (**Last sync** does not change); tap **Sync now**: it works on
+mobile data. Turn Wi-Fi on again: the waiting automatic sync runs by itself.
+
+**19.15 `P1` Offline changes.** Airplane mode on, make a change, leave the app, airplane mode off. *Expected:* the
+sync runs by itself shortly after the network is back; no error is shown for the time offline.
+
+**19.16 `P1` App start.** Start the app (not within 5 minutes of the last sync), then start it again at once.
+*Expected:* **Last sync** changes after the first start only; the second start within 5 minutes does not sync.
+
+**19.17 `P2` Turn off stops it.** **Turn off**, make a change, leave the app. *Expected:* no sync runs (the files
+in the folder do not change) and **Last sync** keeps its old time. Turn on again: the first sync runs at once.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -730,6 +751,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

@@ -82,7 +82,10 @@ your own cloud drive that you choose with Android's file picker (for example in 
 are plain, readable JSON files (`history-<device>.json`, one per device) and contain your History entries
 with their summaries, source links, pasted text, pins and the entries you deleted (to carry the
 deletion to your other devices). API keys, settings, profiles and thumbnails are not written. The files are
-read and written through your cloud provider's own app; the developers receive nothing. Anyone who can open
+read and written through your cloud provider's own app; the developers receive nothing. After you turn it
+on, the sync starts by itself (when you open or leave the App and shortly after a change) as a short background
+job of Android's WorkManager; it sends the same files as **Sync now** and nothing else, and you can limit it to
+Wi-Fi. Anyone who can open
 that cloud account can read the files, and the cloud provider handles them under its own policy. Turn the
 option off at any time (the files stay in the folder until you delete them there).
 

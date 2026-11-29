@@ -319,4 +319,7 @@
     <string name="sync_rejected_unreachable">No se puede acceder a la carpeta. Comprueba que la app de la nube tenga la sesión iniciada y que la carpeta siga existiendo.</string>
     <string name="sync_choose_again">Elegir carpeta de nuevo</string>
     <string name="sync_working_check">Comprobando la carpeta y sincronizando…</string>
+    <string name="sync_wifi_only">Solo Wi-Fi</string>
+    <string name="sync_wifi_only_hint">Las sincronizaciones automáticas esperan a una red Wi-Fi. «Sincronizar ahora» siempre funciona.</string>
+    <string name="sync_automatic_hint">La sincronización se hace sola al abrir la app, un minuto después de cambiar algo y al salir de la app. Sin red, espera hasta que haya una.</string>
 </resources>

@@ -317,4 +317,7 @@
     <string name="sync_rejected_unreachable">Le dossier est inaccessible. Vérifiez que l’appli cloud est connectée et que le dossier existe toujours.</string>
     <string name="sync_choose_again">Choisir à nouveau le dossier</string>
     <string name="sync_working_check">Vérification du dossier et synchronisation…</string>
+    <string name="sync_wifi_only">Wi-Fi uniquement</string>
+    <string name="sync_wifi_only_hint">Les synchronisations automatiques attendent le Wi-Fi. « Synchroniser maintenant » fonctionne toujours.</string>
+    <string name="sync_automatic_hint">La synchronisation se fait toute seule à l’ouverture de l’app, une minute après une modification et quand vous quittez l’app. Sans réseau, elle attend qu’il y en ait un.</string>
 </resources>

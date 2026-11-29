@@ -312,4 +312,7 @@
     <string name="sync_rejected_unreachable">The folder cannot be reached. Check that the cloud app is signed in and the folder still exists.</string>
     <string name="sync_choose_again">Choose folder again</string>
     <string name="sync_working_check">Checking the folder and syncing…</string>
+    <string name="sync_wifi_only">Wi-Fi only</string>
+    <string name="sync_wifi_only_hint">Automatic syncs wait for Wi-Fi. Sync now always works.</string>
+    <string name="sync_automatic_hint">Sync runs by itself when you open the app, a minute after you change something and when you leave the app. Without a network it waits until there is one.</string>
 </resources>

@@ -359,7 +359,8 @@ class HistoryRepositoryImplTest {
         repository.deleteSummary(id)
         assertEquals(6, changes.count)
 
-        repository.applySyncResult(upserts = listOf(summary(SummaryLength.LONG, "x", link = "https://example.com/c")), deleteIds = emptyList())
+        val fromAnotherDevice = summary(SummaryLength.LONG, "x", link = "https://example.com/c")
+        repository.applySyncResult(upserts = listOf(fromAnotherDevice), deleteIds = emptyList())
         assertEquals(6, changes.count)
     }
 }
