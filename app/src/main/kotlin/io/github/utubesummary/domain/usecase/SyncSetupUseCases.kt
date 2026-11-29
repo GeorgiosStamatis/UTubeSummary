@@ -41,9 +41,12 @@ class CheckSyncFolderUseCase @Inject constructor(
     private val folder: SyncFolder,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
-    suspend operator fun invoke(): SyncFolderCheck = withContext(ioDispatcher) {
+    suspend operator fun invoke(): SyncFolderCheck = check(folder)
+
+    /** The same check for another folder (the backup folder). */
+    suspend fun check(target: SyncFolder): SyncFolderCheck = withContext(ioDispatcher) {
         try {
-            checkFolder()
+            checkFolder(target)
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
@@ -53,22 +56,22 @@ class CheckSyncFolderUseCase @Inject constructor(
         }
     }
 
-    private suspend fun checkFolder(): SyncFolderCheck {
+    private suspend fun checkFolder(target: SyncFolder): SyncFolderCheck {
         // Listing first: a folder that cannot be listed is not reachable at all.
-        folder.list()
+        target.list()
         try {
-            folder.write(SYNC_CHECK_FILE, SYNC_CHECK_TEXT)
+            target.write(SYNC_CHECK_FILE, SYNC_CHECK_TEXT)
         } catch (e: IOException) {
             return SyncFolderCheck.CannotWrite
         }
         try {
-            if (folder.list().none { it.name == SYNC_CHECK_FILE }) return SyncFolderCheck.CannotList
-            if (folder.read(SYNC_CHECK_FILE) != SYNC_CHECK_TEXT) return SyncFolderCheck.CannotReadBack
+            if (target.list().none { it.name == SYNC_CHECK_FILE }) return SyncFolderCheck.CannotList
+            if (target.read(SYNC_CHECK_FILE) != SYNC_CHECK_TEXT) return SyncFolderCheck.CannotReadBack
         } catch (e: IOException) {
             return SyncFolderCheck.CannotReadBack
         } finally {
             // Best effort: a test file left behind is harmless.
-            runCatching { folder.delete(SYNC_CHECK_FILE) }
+            runCatching { target.delete(SYNC_CHECK_FILE) }
         }
         return SyncFolderCheck.Ok
     }
@@ -154,6 +157,7 @@ class SyncNowUseCase @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val syncHistory: SyncHistoryUseCase,
     private val snapshots: SnapshotHistoryUseCase,
+    private val backup: BackupHistoryUseCase,
     private val clock: Clock,
 ) {
     private val running = Mutex()
@@ -190,6 +194,7 @@ class SyncNowUseCase @Inject constructor(
                 preferences.setSyncStatus(clock.nowMillis(), outcome.added, outcome.removed, error = "")
                 // The daily snapshot comes after the sync, so it holds the merged History.
                 snapshots(device)
+                backup(device)
             }
 
             is SyncOutcome.Failed ->
@@ -257,6 +262,10 @@ class GetSyncSettingsUseCase @Inject constructor(
                 lastRemoved = prefs.syncLastRemoved,
                 lastError = prefs.syncLastError,
                 wifiOnly = prefs.syncWifiOnly,
+                backupEnabled = prefs.syncBackupFolderUri.isNotBlank(),
+                backupFolderName = prefs.syncBackupFolderUri.takeIf { it.isNotBlank() }?.let { folderAccess.folderName(it) },
+                backupLastTime = prefs.syncBackupLastTime,
+                backupLastError = prefs.syncBackupLastError,
             )
         }
         .flowOn(ioDispatcher)

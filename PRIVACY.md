@@ -87,7 +87,9 @@ on, the sync starts by itself (when you open or leave the App and shortly after 
 job of Android's WorkManager; it sends the same files as **Sync now** and nothing else, and you can limit it to
 Wi-Fi. Once a day it also writes a dated copy of the whole History into the same folder (`snapshot-<date>.json`; the
 last 7 days and one per month for 3 months are kept, and the copy kept before a restore); they contain the same
-data as the device files and you can delete them in the cloud drive at any time. Anyone who can open
+data as the device files and you can delete them in the cloud drive at any time. The files also contain your custom
+and edited summary profiles (their names and prompts). If you choose an optional backup folder in another cloud, the
+daily snapshots are also written there, so that cloud account holds a second readable copy of your History. Anyone who can open
 that cloud account can read the files, and the cloud provider handles them under its own policy. Turn the
 option off at any time (the files stay in the folder until you delete them there).
 

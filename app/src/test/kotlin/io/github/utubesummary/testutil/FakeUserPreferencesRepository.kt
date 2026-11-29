@@ -54,6 +54,11 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 
+    override suspend fun setBackupFolder(folderUri: String) = update { it.copy(syncBackupFolderUri = folderUri) }
+
+    override suspend fun setBackupStatus(time: Long, error: String) =
+        update { it.copy(syncBackupLastTime = time, syncBackupLastError = error) }
+
     override suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState) = update { prefs ->
         val result = transform(ProfileSyncState(prefs.profileEntries, prefs.profileDeletions))
         prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)

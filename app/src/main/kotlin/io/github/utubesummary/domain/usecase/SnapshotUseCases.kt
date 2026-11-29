@@ -1,5 +1,6 @@
 package io.github.utubesummary.domain.usecase
 
+import io.github.utubesummary.domain.provider.BackupFolder
 import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
@@ -12,6 +13,7 @@ import io.github.utubesummary.domain.sync.snapshotsToKeep
 import io.github.utubesummary.domain.sync.utcDateOf
 import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
 import io.github.utubesummary.model.SnapshotInfo
+import io.github.utubesummary.model.SnapshotSource
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncOutcome
@@ -47,21 +49,33 @@ class SnapshotHistoryUseCase @Inject constructor(
     }
 
     private suspend fun snapshot(device: SyncDevice) {
-        val now = clock.nowMillis()
-        val today = utcDateOf(now)
-        val existing = folder.list().mapNotNull { snapshotDate(it.name) }.toSet()
-        if (today !in existing) {
-            val file = SyncFile(
-                deviceId = device.id,
-                deviceName = device.name,
-                writtenAt = now,
-                entries = historyRepository.getAllSummaries().toSyncEntries(),
-            )
-            folder.write(snapshotFileName(today), SyncFileCodec.encode(file))
-        }
-        val keep = snapshotsToKeep(existing + today, today)
-        existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
+        writeDailySnapshot(folder, historyRepository, device, clock.nowMillis())
     }
+}
+
+/**
+ * Makes sure [folder] holds the snapshot of today (written from the History if it is missing) and deletes the
+ * snapshots that are no longer kept. Used for the sync folder and for the backup folder.
+ */
+internal suspend fun writeDailySnapshot(
+    folder: SyncFolder,
+    historyRepository: HistoryRepository,
+    device: SyncDevice,
+    now: Long,
+) {
+    val today = utcDateOf(now)
+    val existing = folder.list().mapNotNull { snapshotDate(it.name) }.toSet()
+    if (today !in existing) {
+        val file = SyncFile(
+            deviceId = device.id,
+            deviceName = device.name,
+            writtenAt = now,
+            entries = historyRepository.getAllSummaries().toSyncEntries(),
+        )
+        folder.write(snapshotFileName(today), SyncFileCodec.encode(file))
+    }
+    val keep = snapshotsToKeep(existing + today, today)
+    existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
 }
 
 /** What listing the snapshots gave. */
@@ -72,16 +86,19 @@ sealed interface SnapshotListResult {
     data class Failed(val message: String) : SnapshotListResult
 }
 
+/** Lists the snapshots of the sync folder, or of the backup folder when [source] says so. */
 class ListSnapshotsUseCase @Inject constructor(
     private val folder: SyncFolder,
+    @BackupFolder private val backupFolder: SyncFolder,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
-    suspend operator fun invoke(): SnapshotListResult = withContext(ioDispatcher) {
+    suspend operator fun invoke(source: SnapshotSource = SnapshotSource.Sync): SnapshotListResult = withContext(ioDispatcher) {
         try {
-            val names = folder.list().map { it.name }
-            val daily = names.mapNotNull { name -> snapshotDate(name)?.let { SnapshotInfo(name, it) } }
+            val names = (if (source == SnapshotSource.Sync) folder else backupFolder).list().map { it.name }
+            val daily = names.mapNotNull { name -> snapshotDate(name)?.let { SnapshotInfo(name, it, source) } }
                 .sortedByDescending { it.date }
-            val beforeRestore = names.filter { it == SNAPSHOT_BEFORE_RESTORE_FILE }.map { SnapshotInfo(it, null) }
+            // The copy before the last restore is only written into the sync folder.
+            val beforeRestore = names.filter { it == SNAPSHOT_BEFORE_RESTORE_FILE }.map { SnapshotInfo(it, null, source) }
             SnapshotListResult.Loaded(beforeRestore + daily)
         } catch (e: CancellationException) {
             throw e
@@ -105,11 +122,16 @@ sealed interface SnapshotReadResult {
 
 class ReadSnapshotUseCase @Inject constructor(
     private val folder: SyncFolder,
+    @BackupFolder private val backupFolder: SyncFolder,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
-    suspend operator fun invoke(fileName: String): SnapshotReadResult = withContext(ioDispatcher) {
+    suspend operator fun invoke(
+        fileName: String,
+        source: SnapshotSource = SnapshotSource.Sync,
+    ): SnapshotReadResult = withContext(ioDispatcher) {
         try {
-            when (val read = SyncFileCodec.decode(folder.read(fileName))) {
+            val from = if (source == SnapshotSource.Sync) folder else backupFolder
+            when (val read = SyncFileCodec.decode(from.read(fileName))) {
                 is SyncFileReadResult.Ok -> SnapshotReadResult.Ready(read.file)
                 is SyncFileReadResult.TooNew -> SnapshotReadResult.TooNew(read.deviceName)
                 SyncFileReadResult.Invalid -> SnapshotReadResult.Invalid

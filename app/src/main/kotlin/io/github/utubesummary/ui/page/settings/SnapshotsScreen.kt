@@ -141,39 +141,27 @@ fun SnapshotsScreen(
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
                     }
 
-                    state.error != null -> Text(
-                        text = stringResource(R.string.snapshots_error, state.error.orEmpty()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-
-                    state.snapshots.isEmpty() -> Text(
-                        text = stringResource(R.string.snapshots_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-
-                    else -> SettingsGroup {
-                        state.snapshots.forEachIndexed { index, snapshot ->
-                            SettingItem(
-                                title = snapshotTitle(snapshot, dateFormat, beforeRestore),
-                                subtitle = if (snapshot.isBeforeRestore) beforeRestoreHint else null,
-                                position = groupPositionOf(index, state.snapshots.size),
-                                enabled = !state.working,
-                                iconBadge = {
-                                    SnapshotBadge {
-                                        Icon(
-                                            if (snapshot.isBeforeRestore) Icons.Rounded.Restore else Icons.Rounded.History,
-                                            null,
-                                            Modifier.size(20.dp),
-                                        )
-                                    }
-                                },
-                                trailingContent = if (state.working) {
-                                    null
-                                } else {
-                                    { Text(stringResource(R.string.snapshots_restore)) }
-                                },
-                                onClick = { viewModel.onSnapshotChosen(snapshot) },
+                    else -> {
+                        SnapshotSection(
+                            title = if (state.backupEnabled) stringResource(R.string.snapshots_main_section) else null,
+                            snapshots = state.snapshots,
+                            error = state.error,
+                            working = state.working,
+                            dateFormat = dateFormat,
+                            beforeRestore = beforeRestore,
+                            beforeRestoreHint = beforeRestoreHint,
+                            onChosen = viewModel::onSnapshotChosen,
+                        )
+                        if (state.backupEnabled) {
+                            SnapshotSection(
+                                title = stringResource(R.string.snapshots_backup_section),
+                                snapshots = state.backupSnapshots,
+                                error = state.backupError,
+                                working = state.working,
+                                dateFormat = dateFormat,
+                                beforeRestore = beforeRestore,
+                                beforeRestoreHint = beforeRestoreHint,
+                                onChosen = viewModel::onSnapshotChosen,
                             )
                         }
                     }
@@ -181,6 +169,59 @@ fun SnapshotsScreen(
 
                 if (state.working) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
+            }
+        }
+    }
+}
+
+/** One list of snapshots (the sync folder's or the backup folder's) with its own error and empty text. */
+@Composable
+private fun SnapshotSection(
+    title: String?,
+    snapshots: List<SnapshotInfo>,
+    error: String?,
+    working: Boolean,
+    dateFormat: DateTimeFormatter,
+    beforeRestore: String,
+    beforeRestoreHint: String,
+    onChosen: (SnapshotInfo) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (title != null) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+        }
+        when {
+            error != null -> Text(
+                text = stringResource(R.string.snapshots_error, error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+
+            snapshots.isEmpty() -> Text(
+                text = stringResource(R.string.snapshots_empty),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+
+            else -> SettingsGroup {
+                snapshots.forEachIndexed { index, snapshot ->
+                    SettingItem(
+                        title = snapshotTitle(snapshot, dateFormat, beforeRestore),
+                        subtitle = if (snapshot.isBeforeRestore) beforeRestoreHint else null,
+                        position = groupPositionOf(index, snapshots.size),
+                        enabled = !working,
+                        iconBadge = {
+                            SnapshotBadge {
+                                Icon(
+                                    if (snapshot.isBeforeRestore) Icons.Rounded.Restore else Icons.Rounded.History,
+                                    null,
+                                    Modifier.size(20.dp),
+                                )
+                            }
+                        },
+                        trailingContent = if (working) null else ({ Text(stringResource(R.string.snapshots_restore)) }),
+                        onClick = { onChosen(snapshot) },
+                    )
                 }
             }
         }

@@ -283,4 +283,13 @@
     <string name="devices_forget_text">文件 %1$s 将从文件夹中删除。它的条目已经合并，因此会保留在此设备上。如果该设备仍在使用，它会在下次同步时重新写入文件并回来。</string>
     <string name="devices_forgotten">已忘记该设备并删除其文件。</string>
     <string name="devices_forget_failed">无法忘记该设备：%1$s</string>
+    <string name="sync_backup">备份文件夹</string>
+    <string name="sync_backup_not_set">未设置。请选择另一个云盘中的文件夹，以保留快照的第二份副本。</string>
+    <string name="sync_backup_last">%1$s · 上次备份：%2$s</string>
+    <string name="sync_backup_failed">%1$s · 备份失败：%2$s</string>
+    <string name="sync_backup_never">%1$s · 尚无备份</string>
+    <string name="sync_backup_stop">停止备份</string>
+    <string name="sync_backup_same_folder">请选择与同步文件夹不同的文件夹。</string>
+    <string name="snapshots_main_section">同步文件夹</string>
+    <string name="snapshots_backup_section">备份文件夹</string>
 </resources>

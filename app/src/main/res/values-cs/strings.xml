@@ -219,5 +219,14 @@
     <string name="devices_forget_text">Soubor %1$s se ze složky smaže. Jeho záznamy zůstanou v tomto zařízení, protože už jsou sloučené. Pokud se toto zařízení stále používá, při další synchronizaci svůj soubor zapíše znovu a vrátí se.</string>
     <string name="devices_forgotten">Zařízení bylo zapomenuto a jeho soubor smazán.</string>
     <string name="devices_forget_failed">Zařízení se nepodařilo zapomenout: %1$s</string>
+    <string name="sync_backup">Složka pro zálohy</string>
+    <string name="sync_backup_not_set">Není nastavena. Vyberte složku v jiném cloudu, kam se uloží druhá kopie snímků.</string>
+    <string name="sync_backup_last">%1$s · Poslední záloha: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Záloha se nezdařila: %2$s</string>
+    <string name="sync_backup_never">%1$s · Zatím žádná záloha</string>
+    <string name="sync_backup_stop">Přestat zálohovat</string>
+    <string name="sync_backup_same_folder">Vyberte jinou složku, než je synchronizační.</string>
+    <string name="snapshots_main_section">Synchronizační složka</string>
+    <string name="snapshots_backup_section">Složka pro zálohy</string>
 </resources>
 

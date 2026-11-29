@@ -1,5 +1,6 @@
 package io.github.utubesummary.vm
 
+import io.github.utubesummary.domain.usecase.BackupHistoryUseCase
 import io.github.utubesummary.domain.usecase.ForgetSyncDeviceUseCase
 import io.github.utubesummary.domain.usecase.ListSyncDevicesUseCase
 import io.github.utubesummary.domain.usecase.SnapshotHistoryUseCase
@@ -53,6 +54,7 @@ class DevicesViewModelTest {
             preferences,
             SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
             clock,
         )
         return DevicesViewModel(

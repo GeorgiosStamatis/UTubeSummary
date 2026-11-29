@@ -37,6 +37,7 @@ class SyncDeviceUseCasesTest {
             preferences,
             SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
             clock,
         )
         val list = ListSyncDevicesUseCase(folder, preferences, dispatcher)

@@ -353,4 +353,13 @@
     <string name="devices_forget_text">El archivo %1$s se borra de la carpeta. Sus entradas se quedan en este dispositivo porque ya están combinadas. Si ese dispositivo sigue en uso, volverá a escribir su archivo en su próxima sincronización y reaparecerá.</string>
     <string name="devices_forgotten">El dispositivo se olvidó y su archivo se borró.</string>
     <string name="devices_forget_failed">No se pudo olvidar el dispositivo: %1$s</string>
+    <string name="sync_backup">Carpeta de copia de seguridad</string>
+    <string name="sync_backup_not_set">Sin configurar. Elige una carpeta de otra nube para guardar una segunda copia de las instantáneas.</string>
+    <string name="sync_backup_last">%1$s · Última copia: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Falló la copia: %2$s</string>
+    <string name="sync_backup_never">%1$s · Aún no hay copia</string>
+    <string name="sync_backup_stop">Dejar de hacer copias</string>
+    <string name="sync_backup_same_folder">Elige una carpeta distinta de la de sincronización.</string>
+    <string name="snapshots_main_section">Carpeta de sincronización</string>
+    <string name="snapshots_backup_section">Carpeta de copia de seguridad</string>
 </resources>

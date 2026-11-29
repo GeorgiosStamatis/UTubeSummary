@@ -135,6 +135,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)
         }
 
+    override suspend fun setBackupFolder(folderUri: String) =
+        updatePreferences { it.copy(syncBackupFolderUri = folderUri) }
+
+    override suspend fun setBackupStatus(time: Long, error: String) =
+        updatePreferences { it.copy(syncBackupLastTime = time, syncBackupLastError = error) }
+
     override suspend fun setSyncDeviceName(value: String) =
         updatePreferences { it.copy(syncDeviceName = value) }
 

@@ -51,6 +51,12 @@ data class UserPreferences(
     @ProtoNumber(27) val syncWifiOnly: Boolean = false,
     /** Profiles deleted (or reset) on this device, remembered so the deletion reaches the other devices. */
     @ProtoNumber(28) val profileDeletions: List<ProfileDeletion> = emptyList(),
+    /** The optional second folder that receives the daily snapshots; empty when there is none. */
+    @ProtoNumber(29) val syncBackupFolderUri: String = "",
+    /** When the last backup into that folder ended, 0 if none. */
+    @ProtoNumber(30) val syncBackupLastTime: Long = 0L,
+    /** Why the last backup failed; empty when it worked. */
+    @ProtoNumber(31) val syncBackupLastError: String = "",
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */

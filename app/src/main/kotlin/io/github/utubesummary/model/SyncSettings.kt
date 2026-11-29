@@ -14,6 +14,11 @@ data class SyncSettings(
     val lastError: String = "",
     /** Automatic syncs wait for Wi-Fi. */
     val wifiOnly: Boolean = false,
+    /** A second folder for the daily snapshots is set. */
+    val backupEnabled: Boolean = false,
+    val backupFolderName: String? = null,
+    val backupLastTime: Long = 0L,
+    val backupLastError: String = "",
 )
 
 /** What checking a folder found. */

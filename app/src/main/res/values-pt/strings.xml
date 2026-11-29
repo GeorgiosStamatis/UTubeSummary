@@ -353,4 +353,13 @@
     <string name="devices_forget_text">O arquivo %1$s é apagado da pasta. As entradas dele permanecem neste dispositivo, pois já foram mescladas. Se esse dispositivo ainda estiver em uso, ele gravará o arquivo novamente na próxima sincronização e voltará.</string>
     <string name="devices_forgotten">O dispositivo foi esquecido e o arquivo dele foi apagado.</string>
     <string name="devices_forget_failed">Não foi possível esquecer o dispositivo: %1$s</string>
+    <string name="sync_backup">Pasta de backup</string>
+    <string name="sync_backup_not_set">Não definida. Escolha uma pasta de outra nuvem para guardar uma segunda cópia dos instantâneos.</string>
+    <string name="sync_backup_last">%1$s · Último backup: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Falha no backup: %2$s</string>
+    <string name="sync_backup_never">%1$s · Ainda não há backup</string>
+    <string name="sync_backup_stop">Parar de fazer backup</string>
+    <string name="sync_backup_same_folder">Escolha uma pasta diferente da pasta de sincronização.</string>
+    <string name="snapshots_main_section">Pasta de sincronização</string>
+    <string name="snapshots_backup_section">Pasta de backup</string>
 </resources>

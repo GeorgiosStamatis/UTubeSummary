@@ -3,6 +3,7 @@ package io.github.utubesummary.vm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
 import io.github.utubesummary.domain.usecase.ListSnapshotsUseCase
 import io.github.utubesummary.domain.usecase.ReadSnapshotUseCase
 import io.github.utubesummary.domain.usecase.RestoreResult
@@ -10,11 +11,13 @@ import io.github.utubesummary.domain.usecase.RestoreSnapshotUseCase
 import io.github.utubesummary.domain.usecase.SnapshotListResult
 import io.github.utubesummary.domain.usecase.SnapshotReadResult
 import io.github.utubesummary.model.SnapshotInfo
+import io.github.utubesummary.model.SnapshotSource
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncOutcome
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -48,6 +51,11 @@ data class SnapshotsUiState(
     val snapshots: List<SnapshotInfo> = emptyList(),
     /** Why the list could not be read. */
     val error: String? = null,
+    /** A backup folder is set; its snapshots are listed apart. */
+    val backupEnabled: Boolean = false,
+    val backupSnapshots: List<SnapshotInfo> = emptyList(),
+    /** Why the backup folder could not be read. */
+    val backupError: String? = null,
     /** A snapshot is being read or restored. */
     val working: Boolean = false,
     val pending: SnapshotPreview? = null,
@@ -56,6 +64,7 @@ data class SnapshotsUiState(
 
 @HiltViewModel
 class SnapshotsViewModel @Inject constructor(
+    private val getSyncSettings: GetSyncSettingsUseCase,
     private val listSnapshots: ListSnapshotsUseCase,
     private val readSnapshot: ReadSnapshotUseCase,
     private val restoreSnapshot: RestoreSnapshotUseCase,
@@ -71,12 +80,22 @@ class SnapshotsViewModel @Inject constructor(
     fun reload() {
         _uiState.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            when (val listed = listSnapshots()) {
+            val backupEnabled = getSyncSettings().first().backupEnabled
+            when (val listed = listSnapshots(SnapshotSource.Sync)) {
                 is SnapshotListResult.Loaded ->
-                    _uiState.update { it.copy(loading = false, snapshots = listed.snapshots) }
+                    _uiState.update { it.copy(snapshots = listed.snapshots) }
 
                 is SnapshotListResult.Failed ->
-                    _uiState.update { it.copy(loading = false, snapshots = emptyList(), error = listed.message) }
+                    _uiState.update { it.copy(snapshots = emptyList(), error = listed.message) }
+            }
+            val backup = if (backupEnabled) listSnapshots(SnapshotSource.Backup) else null
+            _uiState.update {
+                it.copy(
+                    loading = false,
+                    backupEnabled = backupEnabled,
+                    backupSnapshots = (backup as? SnapshotListResult.Loaded)?.snapshots.orEmpty(),
+                    backupError = (backup as? SnapshotListResult.Failed)?.message,
+                )
             }
         }
     }
@@ -86,7 +105,7 @@ class SnapshotsViewModel @Inject constructor(
         if (_uiState.value.working) return
         _uiState.update { it.copy(working = true, result = null) }
         viewModelScope.launch {
-            val view: SnapshotsResultView? = when (val read = readSnapshot(info.fileName)) {
+            val view: SnapshotsResultView? = when (val read = readSnapshot(info.fileName, info.source)) {
                 is SnapshotReadResult.Ready -> {
                     _uiState.update { it.copy(pending = SnapshotPreview(info, read.snapshot)) }
                     null

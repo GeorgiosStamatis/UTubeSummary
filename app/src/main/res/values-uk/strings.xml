@@ -216,4 +216,13 @@
     <string name="devices_forget_text">Файл %1$s буде видалено з папки. Його записи залишаться на цьому пристрої, бо вже об’єднані. Якщо цей пристрій досі використовується, він знову запише свій файл під час наступної синхронізації й повернеться.</string>
     <string name="devices_forgotten">Пристрій забуто, його файл видалено.</string>
     <string name="devices_forget_failed">Не вдалося забути пристрій: %1$s</string>
+    <string name="sync_backup">Папка резервних копій</string>
+    <string name="sync_backup_not_set">Не вказано. Виберіть папку в іншій хмарі, щоб зберігати другу копію знімків.</string>
+    <string name="sync_backup_last">%1$s · Остання резервна копія: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Резервне копіювання не вдалося: %2$s</string>
+    <string name="sync_backup_never">%1$s · Резервних копій ще немає</string>
+    <string name="sync_backup_stop">Зупинити резервне копіювання</string>
+    <string name="sync_backup_same_folder">Виберіть іншу папку, ніж папка синхронізації.</string>
+    <string name="snapshots_main_section">Папка синхронізації</string>
+    <string name="snapshots_backup_section">Папка резервних копій</string>
 </resources>

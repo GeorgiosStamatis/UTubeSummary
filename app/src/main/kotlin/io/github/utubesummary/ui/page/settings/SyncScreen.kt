@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
@@ -82,6 +83,9 @@ fun SyncScreen(
     val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) viewModel.onFolderChosen(uri.toString(), nameForFolder)
     }
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) viewModel.onBackupFolderChosen(uri.toString())
+    }
 
     // Texts are read here, in the composable body, never inside a callback.
     val title = stringResource(R.string.sync_title)
@@ -90,6 +94,24 @@ fun SyncScreen(
     val neverSynced = stringResource(R.string.sync_never)
     val workingText = stringResource(R.string.sync_working_check)
     val resultText = state.result?.let { syncResultText(it) }
+    val backupText = if (!settings.backupEnabled) {
+        stringResource(R.string.sync_backup_not_set)
+    } else {
+        val folderText = settings.backupFolderName ?: folderUnreadable
+        when {
+            settings.backupLastError.isNotBlank() ->
+                stringResource(R.string.sync_backup_failed, folderText, settings.backupLastError)
+
+            settings.backupLastTime == 0L -> stringResource(R.string.sync_backup_never, folderText)
+            else -> stringResource(
+                R.string.sync_backup_last,
+                folderText,
+                DateUtils.getRelativeTimeSpanString(
+                    settings.backupLastTime, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
+                ).toString(),
+            )
+        }
+    }
     val lastText = if (settings.lastTime == 0L) {
         neverSynced
     } else {
@@ -240,6 +262,14 @@ fun SyncScreen(
                             onClick = onOpenSnapshots,
                         )
                         SettingItem(
+                            title = stringResource(R.string.sync_backup),
+                            subtitle = backupText,
+                            position = GroupPosition.MIDDLE,
+                            enabled = !state.working,
+                            iconBadge = { SyncBadge { Icon(Icons.Rounded.CloudUpload, null, Modifier.size(20.dp)) } },
+                            onClick = { backupLauncher.launch(null) },
+                        )
+                        SettingItem(
                             title = stringResource(R.string.sync_devices),
                             subtitle = stringResource(R.string.sync_devices_hint),
                             position = GroupPosition.BOTTOM,
@@ -253,6 +283,12 @@ fun SyncScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (settings.backupEnabled) {
+                        TextButton(
+                            onClick = viewModel::onBackupRemoved,
+                            enabled = !state.working,
+                        ) { Text(stringResource(R.string.sync_backup_stop)) }
+                    }
                     TextButton(
                         onClick = { showTurnOffDialog = true },
                         enabled = !state.working,
@@ -359,12 +395,17 @@ private fun syncResultText(result: SyncResultView): String = when (result) {
 
     is SyncResultView.Failed -> stringResource(R.string.sync_failed, result.message)
 
-    is SyncResultView.FolderRejected -> when (val check = result.check) {
-        SyncFolderCheck.Ok -> ""
-        SyncFolderCheck.CannotWrite -> stringResource(R.string.sync_rejected_write)
-        SyncFolderCheck.CannotList -> stringResource(R.string.sync_rejected_list)
-        SyncFolderCheck.CannotReadBack -> stringResource(R.string.sync_rejected_read)
-        is SyncFolderCheck.Unreachable -> stringResource(R.string.sync_rejected_unreachable) +
-                check.message.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
-    }
+    is SyncResultView.FolderRejected -> folderCheckText(result.check)
+    is SyncResultView.BackupFolderRejected -> folderCheckText(result.check)
+    SyncResultView.BackupSameFolder -> stringResource(R.string.sync_backup_same_folder)
+}
+
+@Composable
+private fun folderCheckText(check: SyncFolderCheck): String = when (check) {
+    SyncFolderCheck.Ok -> ""
+    SyncFolderCheck.CannotWrite -> stringResource(R.string.sync_rejected_write)
+    SyncFolderCheck.CannotList -> stringResource(R.string.sync_rejected_list)
+    SyncFolderCheck.CannotReadBack -> stringResource(R.string.sync_rejected_read)
+    is SyncFolderCheck.Unreachable -> stringResource(R.string.sync_rejected_unreachable) +
+            check.message.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
 }

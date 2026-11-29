@@ -41,6 +41,7 @@ class RestoreSnapshotUseCaseTest {
             preferences,
             SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
             clock,
         )
         val restore = RestoreSnapshotUseCase(history, folder, preferences, syncNow, clock, dispatcher)

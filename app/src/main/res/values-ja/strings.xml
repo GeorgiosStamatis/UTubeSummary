@@ -247,4 +247,13 @@
     <string name="devices_forget_text">フォルダーからファイル %1$s が削除されます。そのエントリはすでに統合済みなので、このデバイスに残ります。そのデバイスがまだ使われている場合は、次回の同期でファイルを書き直し、再び一覧に戻ります。</string>
     <string name="devices_forgotten">デバイスを削除し、そのファイルを削除しました。</string>
     <string name="devices_forget_failed">デバイスを削除できませんでした: %1$s</string>
+    <string name="sync_backup">バックアップフォルダー</string>
+    <string name="sync_backup_not_set">未設定です。スナップショットの 2 つ目のコピーを保管する、別のクラウドのフォルダーを選んでください。</string>
+    <string name="sync_backup_last">%1$s · 最終バックアップ: %2$s</string>
+    <string name="sync_backup_failed">%1$s · バックアップに失敗しました: %2$s</string>
+    <string name="sync_backup_never">%1$s · まだバックアップはありません</string>
+    <string name="sync_backup_stop">バックアップを停止</string>
+    <string name="sync_backup_same_folder">同期フォルダーとは別のフォルダーを選んでください。</string>
+    <string name="snapshots_main_section">同期フォルダー</string>
+    <string name="snapshots_backup_section">バックアップフォルダー</string>
 </resources>

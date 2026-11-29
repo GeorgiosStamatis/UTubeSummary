@@ -235,4 +235,13 @@
     <string name="devices_forget_text">%1$s dosyası klasörden silinir. Kayıtları zaten birleştirildiği için bu cihazda kalır. O cihaz hâlâ kullanılıyorsa bir sonraki eşitlemede dosyasını yeniden yazar ve geri döner.</string>
     <string name="devices_forgotten">Cihaz unutuldu ve dosyası silindi.</string>
     <string name="devices_forget_failed">Cihaz unutulamadı: %1$s</string>
+    <string name="sync_backup">Yedekleme klasörü</string>
+    <string name="sync_backup_not_set">Ayarlanmadı. Anlık görüntülerin ikinci bir kopyasını saklamak için başka bir buluttan klasör seçin.</string>
+    <string name="sync_backup_last">%1$s · Son yedekleme: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Yedekleme başarısız: %2$s</string>
+    <string name="sync_backup_never">%1$s · Henüz yedek yok</string>
+    <string name="sync_backup_stop">Yedeklemeyi durdur</string>
+    <string name="sync_backup_same_folder">Eşitleme klasöründen farklı bir klasör seçin.</string>
+    <string name="snapshots_main_section">Eşitleme klasörü</string>
+    <string name="snapshots_backup_section">Yedekleme klasörü</string>
 </resources>

@@ -592,6 +592,23 @@ undone by restoring that copy; only the copy of the last restore is kept. Entrie
 not synced yet are not lost, and anything made after the restore is kept. Snapshots are plain, readable files like the
 device files: delete any of them in the cloud drive whenever you want.
 
+**Profiles travel too.** The profiles you created or edited (including edited built-in ones, and deleting or
+resetting one) are written into the same files, so they appear on your other devices. The newest edit wins; the
+Default profile's own settings and the profile selected on each device stay per device. Profiles are not part of the
+snapshots.
+
+**Other devices and Forget.** *Settings → Sync between devices → Other devices* lists the devices that use the folder
+(name, when they last synced, how many entries). Tap one and confirm **Forget** to delete its file from the folder, for
+example for a tablet you no longer use. First a sync merges everything that file holds into this device, so nothing
+is lost, and what that device had deleted keeps travelling. If that device is still in use it writes its file again at
+its next sync and comes back.
+
+**Backup folder (a second cloud).** *Sync between devices → Backup folder* lets you choose another folder, for
+example in OneDrive or Dropbox or a second Google account, that receives the same daily snapshots (7 days and 3
+months, once a day, after a successful sync). The folder is checked first and cannot be the sync folder. If the
+sync folder is ever lost, open **Snapshots**: the backup folder's snapshots are listed in their own section and can
+be restored in the same way. **Stop backing up** keeps the files that are already there.
+
 Other settings: **Wi-Fi only** makes the automatic syncs wait for Wi-Fi (**Sync now** always works, on any network).
 If a sync fails, the app does not retry on its own: the next automatic sync is the retry. Tap **Folder** to choose
 another folder (it is checked first), **This device** to rename it, **Turn off** to stop (also cancels a sync that
@@ -721,6 +738,8 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **The app cannot write in this folder** / **This folder does not show the files…** / **The folder cannot be reached** (Sync) | Open the cloud app (Google Drive…) and check it is signed in and the folder still exists; choose the folder again (**Choose folder again**) or another folder. |
 | **Sync failed: …** | The folder was not reachable (offline, signed out, folder removed). Nothing was changed on this device; the next automatic sync tries again, or tap **Sync now**. |
 | **Restore failed: …** / **A sync is running…** / **Turn sync on first.** | Restore needs sync to be on and no sync running; the copy of the current History has to be written first, so the folder must be reachable and writable. Nothing was changed on this device; try again in a moment. |
+| **Backup failed: …** (Sync screen, Backup folder) | The backup folder was not reachable (offline, signed out, folder removed). The sync itself is not affected; the next sync tries again, or choose the folder again. |
+| A profile does not appear on the other device | Profiles travel with the next sync of both devices. If both devices had a different version of the same profile before this feature, one of them is chosen; edit it again to make your version the newest. |
 | The Snapshots list is empty | The first snapshot is written after the next successful sync (one per day, from any of your devices). |
 | A change does not sync by itself | Automatic syncs start a minute after a change, when you open or leave the app, and wait for a network (and for Wi-Fi with **Wi-Fi only**). Android can delay background work a few minutes in battery saver; tap **Sync now** to go at once. |
 | The other device's changes do not appear | Tap **Sync now** on **both** devices; a cloud drive can take a minute to show a new file. Check that both use the same folder. |

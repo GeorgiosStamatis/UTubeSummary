@@ -322,4 +322,13 @@
     <string name="devices_forget_text">Die Datei %1$s wird aus dem Ordner gelöscht. Ihre Einträge bleiben auf diesem Gerät, weil sie bereits zusammengeführt sind. Wird das Gerät noch benutzt, schreibt es seine Datei bei der nächsten Synchronisierung erneut und ist wieder dabei.</string>
     <string name="devices_forgotten">Das Gerät wurde vergessen und seine Datei gelöscht.</string>
     <string name="devices_forget_failed">Das Gerät konnte nicht vergessen werden: %1$s</string>
+    <string name="sync_backup">Sicherungsordner</string>
+    <string name="sync_backup_not_set">Nicht festgelegt. Wähle einen Ordner einer anderen Cloud, um eine zweite Kopie der Schnappschüsse zu behalten.</string>
+    <string name="sync_backup_last">%1$s · Letzte Sicherung: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Sicherung fehlgeschlagen: %2$s</string>
+    <string name="sync_backup_never">%1$s · Noch keine Sicherung</string>
+    <string name="sync_backup_stop">Sicherung beenden</string>
+    <string name="sync_backup_same_folder">Wähle einen anderen Ordner als den Synchronisierungsordner.</string>
+    <string name="snapshots_main_section">Synchronisierungsordner</string>
+    <string name="snapshots_backup_section">Sicherungsordner</string>
 </resources>

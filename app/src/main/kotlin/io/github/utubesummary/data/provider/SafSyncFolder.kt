@@ -19,17 +19,16 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The sync folder: a folder of a cloud drive (or any storage) that the user picked with Android's file
- * picker. It is read and written through the Storage Access Framework, so it works with every cloud app
- * that offers its files to other apps (Google Drive, OneDrive, Dropbox). The address of the folder is read
- * from the settings at every call; anything that goes wrong (no folder chosen, permission gone, cloud app
- * signed out) is reported as an [IOException].
+ * A folder of a cloud drive (or any storage) that the user picked with Android's file picker. It is read and
+ * written through the Storage Access Framework, so it works with every cloud app that offers its files to other
+ * apps (Google Drive, OneDrive, Dropbox). The address of the folder is asked from [address] at every call;
+ * anything that goes wrong (no folder chosen, permission gone, cloud app signed out) is reported as an
+ * [IOException].
  */
-@Singleton
-class SafSyncFolder @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val preferences: UserPreferencesRepository,
-) : SyncFolder, SyncFolderAccess {
+abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncFolderAccess {
+
+    /** The address of the folder (a tree address from the picker); empty when none is chosen. */
+    protected abstract suspend fun address(): String
 
     private class Child(val documentId: String, val name: String, val modifiedAt: Long, val isDirectory: Boolean)
 
@@ -96,7 +95,7 @@ class SafSyncFolder @Inject constructor(
     }
 
     private suspend fun treeUri(): Uri {
-        val address = preferences.preferencesFlow.first().syncFolderUri
+        val address = address()
         if (address.isBlank()) throw IOException("No sync folder is chosen.")
         return address.toUri()
     }
@@ -149,4 +148,22 @@ class SafSyncFolder @Inject constructor(
     } catch (e: UnsupportedOperationException) {
         throw IOException("The sync folder does not support this.", e)
     }
+}
+
+/** The folder that holds the device files and the daily snapshots; its address is in the settings. */
+@Singleton
+class SafSyncFolder @Inject constructor(
+    @ApplicationContext context: Context,
+    private val preferences: UserPreferencesRepository,
+) : SafTreeFolder(context) {
+    override suspend fun address(): String = preferences.preferencesFlow.first().syncFolderUri
+}
+
+/** The optional second folder (another cloud) that only receives the daily snapshots. */
+@Singleton
+class SafBackupFolder @Inject constructor(
+    @ApplicationContext context: Context,
+    private val preferences: UserPreferencesRepository,
+) : SafTreeFolder(context) {
+    override suspend fun address(): String = preferences.preferencesFlow.first().syncBackupFolderUri
 }

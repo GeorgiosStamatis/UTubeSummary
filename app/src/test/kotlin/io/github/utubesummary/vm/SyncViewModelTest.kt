@@ -1,11 +1,14 @@
 package io.github.utubesummary.vm
 
+import io.github.utubesummary.domain.usecase.BackupHistoryUseCase
 import io.github.utubesummary.domain.usecase.CheckSyncFolderUseCase
 import io.github.utubesummary.domain.usecase.DisableSyncUseCase
 import io.github.utubesummary.domain.usecase.EnableSyncUseCase
 import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
 import io.github.utubesummary.domain.sync.SyncTrigger
+import io.github.utubesummary.domain.usecase.RemoveBackupFolderUseCase
 import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
+import io.github.utubesummary.domain.usecase.SetBackupFolderUseCase
 import io.github.utubesummary.domain.usecase.SetSyncWifiOnlyUseCase
 import io.github.utubesummary.domain.usecase.SnapshotHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncHistoryUseCase
@@ -40,6 +43,7 @@ import org.junit.jupiter.api.Test
 class SyncViewModelTest {
 
     private val folder = FakeSyncFolder()
+    private val backupFolder = FakeSyncFolder()
     private val preferences = FakeUserPreferencesRepository()
     private val access = FakeSyncFolderAccess()
     private val clock = TestClock(now = 5_000L)
@@ -63,6 +67,7 @@ class SyncViewModelTest {
             preferences,
             SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, backupFolder, preferences, clock, dispatcher),
             clock,
         )
         return SyncViewModel(
@@ -75,6 +80,11 @@ class SyncViewModelTest {
             renameDevice = RenameSyncDeviceUseCase(preferences),
             disableSync = DisableSyncUseCase(preferences, trigger),
             setWifiOnly = SetSyncWifiOnlyUseCase(preferences, trigger),
+            setBackupFolder = SetBackupFolderUseCase(
+                preferences, access, CheckSyncFolderUseCase(folder, dispatcher), backupFolder,
+                BackupHistoryUseCase(history, backupFolder, preferences, clock, dispatcher), dispatcher,
+            ),
+            removeBackupFolder = RemoveBackupFolderUseCase(preferences),
         )
     }
 
@@ -173,5 +183,41 @@ class SyncViewModelTest {
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.settings.enabled)
         assertNull(viewModel.uiState.value.result)
+    }
+
+    @Test
+    fun `choosing a backup folder shows it, choosing the sync folder is refused, stopping removes it`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+        viewModel.onResultShown()
+
+        viewModel.onBackupFolderChosen("content://tree")
+        advanceUntilIdle()
+        assertEquals(SyncResultView.BackupSameFolder, viewModel.uiState.value.result)
+        assertFalse(viewModel.uiState.value.settings.backupEnabled)
+
+        viewModel.onBackupFolderChosen("content://backup")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.settings.backupEnabled)
+        assertTrue(backupFolder.files.keys.any { it.startsWith("snapshot-") })
+
+        viewModel.onBackupRemoved()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.settings.backupEnabled)
+    }
+
+    @Test
+    fun `a backup folder that fails the check is not kept`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        backupFolder.failWrites = true
+
+        viewModel.onBackupFolderChosen("content://backup")
+        advanceUntilIdle()
+
+        assertEquals(SyncResultView.BackupFolderRejected(SyncFolderCheck.CannotWrite), viewModel.uiState.value.result)
+        assertFalse(viewModel.uiState.value.settings.backupEnabled)
     }
 }

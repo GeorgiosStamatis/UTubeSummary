@@ -351,4 +351,13 @@
     <string name="devices_forget_text">Le fichier %1$s est supprimé du dossier. Ses entrées restent sur cet appareil car elles sont déjà fusionnées. Si cet appareil est toujours utilisé, il réécrira son fichier à sa prochaine synchronisation et reviendra.</string>
     <string name="devices_forgotten">L’appareil a été oublié et son fichier supprimé.</string>
     <string name="devices_forget_failed">Impossible d’oublier l’appareil : %1$s</string>
+    <string name="sync_backup">Dossier de sauvegarde</string>
+    <string name="sync_backup_not_set">Non défini. Choisissez un dossier d’un autre cloud pour garder une seconde copie des instantanés.</string>
+    <string name="sync_backup_last">%1$s · Dernière sauvegarde : %2$s</string>
+    <string name="sync_backup_failed">%1$s · Échec de la sauvegarde : %2$s</string>
+    <string name="sync_backup_never">%1$s · Aucune sauvegarde pour l’instant</string>
+    <string name="sync_backup_stop">Arrêter la sauvegarde</string>
+    <string name="sync_backup_same_folder">Choisissez un autre dossier que le dossier de synchronisation.</string>
+    <string name="snapshots_main_section">Dossier de synchronisation</string>
+    <string name="snapshots_backup_section">Dossier de sauvegarde</string>
 </resources>

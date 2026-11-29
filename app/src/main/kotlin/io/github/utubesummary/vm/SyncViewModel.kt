@@ -7,7 +7,10 @@ import io.github.utubesummary.domain.usecase.DisableSyncUseCase
 import io.github.utubesummary.domain.usecase.EnableSyncResult
 import io.github.utubesummary.domain.usecase.EnableSyncUseCase
 import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
+import io.github.utubesummary.domain.usecase.RemoveBackupFolderUseCase
 import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
+import io.github.utubesummary.domain.usecase.SetBackupFolderUseCase
+import io.github.utubesummary.domain.usecase.SetBackupResult
 import io.github.utubesummary.domain.usecase.SetSyncWifiOnlyUseCase
 import io.github.utubesummary.domain.usecase.SyncNowResult
 import io.github.utubesummary.domain.usecase.SyncNowUseCase
@@ -31,6 +34,12 @@ sealed interface SyncResultView {
 
     /** The chosen folder did not pass the check; sync stayed as it was. */
     data class FolderRejected(val check: SyncFolderCheck) : SyncResultView
+
+    /** The chosen backup folder did not pass the check; the backup setting stayed as it was. */
+    data class BackupFolderRejected(val check: SyncFolderCheck) : SyncResultView
+
+    /** The backup folder must be another folder than the sync folder. */
+    data object BackupSameFolder : SyncResultView
 }
 
 data class SyncUiState(
@@ -48,6 +57,8 @@ class SyncViewModel @Inject constructor(
     private val renameDevice: RenameSyncDeviceUseCase,
     private val disableSync: DisableSyncUseCase,
     private val setWifiOnly: SetSyncWifiOnlyUseCase,
+    private val setBackupFolder: SetBackupFolderUseCase,
+    private val removeBackupFolder: RemoveBackupFolderUseCase,
 ) : ViewModel() {
 
     private val working = MutableStateFlow(false)
@@ -82,6 +93,21 @@ class SyncViewModel @Inject constructor(
 
     fun onRename(name: String) {
         viewModelScope.launch { renameDevice(name) }
+    }
+
+    /** The user picked the backup folder: check it and make the first backup. */
+    fun onBackupFolderChosen(folderUri: String) {
+        perform {
+            when (val set = setBackupFolder(folderUri)) {
+                SetBackupResult.Enabled -> null
+                SetBackupResult.SameAsSyncFolder -> SyncResultView.BackupSameFolder
+                is SetBackupResult.FolderRejected -> SyncResultView.BackupFolderRejected(set.check)
+            }
+        }
+    }
+
+    fun onBackupRemoved() {
+        viewModelScope.launch { removeBackupFolder() }
     }
 
     fun onWifiOnlyChanged(wifiOnly: Boolean) {

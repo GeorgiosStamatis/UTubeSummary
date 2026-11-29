@@ -7,12 +7,14 @@ import dagger.hilt.components.SingletonComponent
 import io.github.utubesummary.data.provider.AndroidAppLocaleProvider
 import io.github.utubesummary.data.provider.AndroidDeviceNameProvider
 import io.github.utubesummary.data.provider.AndroidDocumentMetadataProvider
+import io.github.utubesummary.data.provider.SafBackupFolder
 import io.github.utubesummary.data.provider.SafSyncFolder
 import io.github.utubesummary.data.provider.WorkManagerSyncScheduler
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
 import io.github.utubesummary.domain.provider.AppLocaleProvider
+import io.github.utubesummary.domain.provider.BackupFolder
 import io.github.utubesummary.domain.provider.DeviceNameProvider
 import io.github.utubesummary.domain.provider.HistoryChangeListener
 import io.github.utubesummary.domain.provider.SyncScheduler
@@ -113,6 +115,11 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindDeviceNameProvider(impl: AndroidDeviceNameProvider): DeviceNameProvider
+
+    @Binds
+    @Singleton
+    @BackupFolder
+    abstract fun bindBackupFolder(impl: SafBackupFolder): SyncFolder
 
     @Binds
     abstract fun bindSyncScheduler(impl: WorkManagerSyncScheduler): SyncScheduler

@@ -190,7 +190,8 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   readable JSON file and merges the others (newest summary wins, deletions and pins travel); never API keys
   or settings. It runs by itself when you open the app, a minute after a change and when you leave the
   app (background job, optional **Wi-Fi only**), keeps a daily snapshot of the History (7 days and 3 months, **Restore** from
-  Settings, Sync between devices, Snapshots); **Sync now** and a folder check in Settings, Sync between devices
+  Settings, Sync between devices, Snapshots), syncs your custom and edited profiles, can **forget** a retired device
+  and can keep a second copy of the snapshots in a **backup folder** of another cloud; **Sync now** and a folder check in Settings, Sync between devices
 - **History management**: remove a single summary of an entry, select several entries for bulk
   delete or pin, and sort by newest, oldest or title
 - **More robust YouTube extraction**: if YouTube refuses the app's normal request, the app tries the

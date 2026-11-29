@@ -1,6 +1,8 @@
 package io.github.utubesummary.vm
 
 import io.github.utubesummary.domain.sync.SyncFileCodec
+import io.github.utubesummary.domain.usecase.BackupHistoryUseCase
+import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
 import io.github.utubesummary.domain.usecase.ListSnapshotsUseCase
 import io.github.utubesummary.domain.usecase.ReadSnapshotUseCase
 import io.github.utubesummary.domain.usecase.RestoreSnapshotUseCase
@@ -13,6 +15,7 @@ import io.github.utubesummary.model.snapshotFileName
 import io.github.utubesummary.model.toSyncEntry
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
+import io.github.utubesummary.testutil.FakeSyncFolderAccess
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.testutil.TestClock
 import io.github.utubesummary.testutil.syncEntry
@@ -40,6 +43,7 @@ import java.time.LocalDate
 class SnapshotsViewModelTest {
 
     private val folder = FakeSyncFolder()
+    private val backupFolder = FakeSyncFolder()
     private val history = FakeHistoryRepository()
     private val preferences = FakeUserPreferencesRepository()
     private val clock = TestClock(now = 5_000L)
@@ -62,11 +66,13 @@ class SnapshotsViewModelTest {
             preferences,
             SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, backupFolder, preferences, clock, dispatcher),
             clock,
         )
         return SnapshotsViewModel(
-            listSnapshots = ListSnapshotsUseCase(folder, dispatcher),
-            readSnapshot = ReadSnapshotUseCase(folder, dispatcher),
+            getSyncSettings = GetSyncSettingsUseCase(preferences, FakeSyncFolderAccess(), dispatcher),
+            listSnapshots = ListSnapshotsUseCase(folder, backupFolder, dispatcher),
+            readSnapshot = ReadSnapshotUseCase(folder, backupFolder, dispatcher),
             restoreSnapshot = RestoreSnapshotUseCase(history, folder, preferences, syncNow, clock, dispatcher),
         )
     }
@@ -75,11 +81,11 @@ class SnapshotsViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 
-    private fun plantSnapshot(name: String, vararg links: String) {
+    private fun plantSnapshot(name: String, vararg links: String, into: FakeSyncFolder = folder) {
         val entries = links.mapIndexed { index, link ->
             syncEntry(link, syncResult("text of $link", at = 100L + index), id = "snap-$index").toSyncEntry()
         }
-        folder.plant(name, SyncFileCodec.encode(SyncFile(deviceId = "t1", deviceName = "Tablet", writtenAt = 1, entries = entries)))
+        into.plant(name, SyncFileCodec.encode(SyncFile(deviceId = "t1", deviceName = "Tablet", writtenAt = 1, entries = entries)))
     }
 
     private suspend fun turnSyncOn() {
@@ -198,5 +204,36 @@ class SnapshotsViewModelTest {
 
         assertEquals(SnapshotsResultView.SyncOff, viewModel.uiState.value.result)
         assertEquals(listOf("https://mine"), history.items.map { it.sourceLink })
+    }
+
+    @Test
+    fun `a backup folder is listed apart and its snapshots can be restored`() = runTest {
+        turnSyncOn()
+        preferences.setBackupFolder("content://backup")
+        plantSnapshot(newDay, "https://main", into = folder)
+        plantSnapshot(oldDay, "https://from-backup", into = backupFolder)
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.backupEnabled)
+        assertEquals(listOf(oldDay), state.backupSnapshots.map { it.fileName })
+
+        viewModel.onSnapshotChosen(state.backupSnapshots.single())
+        advanceUntilIdle()
+        viewModel.onRestoreConfirmed()
+        advanceUntilIdle()
+
+        assertEquals(setOf("https://from-backup"), history.items.mapNotNull { it.sourceLink }.toSet())
+    }
+
+    @Test
+    fun `without a backup folder only the sync folder is listed`() = runTest {
+        plantSnapshot(oldDay, "https://from-backup", into = backupFolder)
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.backupEnabled)
+        assertTrue(viewModel.uiState.value.backupSnapshots.isEmpty())
     }
 }

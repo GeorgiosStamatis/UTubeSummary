@@ -752,6 +752,36 @@ running (tap **Sync now** and **Restore** quickly): "A sync is running", nothing
 after more than 7 days the older ones are deleted, except the newest of each of the last 3 months. The `history-….json`
 files and **Before the last restore** are never deleted.
 
+**19.24 `P0` A profile travels.** On A create a profile (or edit a built-in one), **Sync now**, then **Sync now** on B.
+*Expected:* it is in the profile list on B with the same name and prompt; the selected profile of B did not change.
+
+**19.25 `P1` Newest edit wins.** Edit the same profile on A and then on B (later), sync both twice. *Expected:* both show
+B's version. Edit it again on A: both show A's.
+
+**19.26 `P1` Delete and reset travel.** Delete a custom profile on A and reset an edited built-in one, sync both.
+*Expected:* the custom one is gone on B and the built-in one is back to its shipped prompt. Create a profile with the
+same name afterwards: it appears normally.
+
+**19.27 `P0` Forget a device.** On A open *Sync between devices → Other devices*. *Expected:* B (and C) are listed with
+name, last sync and number of entries. **Forget** B and confirm: the message says it was forgotten, B's
+`history-….json` is gone from the Drive folder, A's History is unchanged, and A's own file is still there.
+
+**19.28 `P1` Forget a device that is still in use.** After 19.27 use B and **Sync now**. *Expected:* B's file is back and B
+is listed on A again; nothing was lost on A or B.
+
+**19.29 `P1` Forget keeps deletions.** Delete an entry on B, sync B, forget B on A before C syncs, then sync C.
+*Expected:* the entry disappears on C as well.
+
+**19.30 `P0` Second backup folder.** *Sync between devices → Backup folder*, choose a folder of another cloud (or another
+Drive folder). *Expected:* the folder passes the check, the screen shows its name and **Last backup**, and the folder holds
+`snapshot-<today>.json` (and nothing else); a second sync the same day adds nothing. Choosing the sync folder itself is
+refused with a message.
+
+**19.31 `P1` Restore from the backup folder.** In **Snapshots** a second section **Backup folder** lists its snapshots.
+Delete two entries, restore today's snapshot from the backup section. *Expected:* the entries are back (same dialog as
+19.19). **Stop backing up** removes the section; the files in the cloud stay. With the cloud app signed out, **Sync now**
+still works and the Sync screen shows **Backup failed**.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -775,7 +805,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

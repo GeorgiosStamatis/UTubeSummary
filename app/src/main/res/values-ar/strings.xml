@@ -222,4 +222,13 @@
     <string name="devices_forget_text">سيُحذف الملف %1$s من المجلد. تبقى عناصره على هذا الجهاز لأنها دُمجت بالفعل. وإذا كان ذلك الجهاز لا يزال قيد الاستخدام، فسيكتب ملفه مجددًا عند مزامنته التالية ويعود.</string>
     <string name="devices_forgotten">تم نسيان الجهاز وحذف ملفه.</string>
     <string name="devices_forget_failed">تعذر نسيان الجهاز: %1$s</string>
+    <string name="sync_backup">مجلد النسخ الاحتياطي</string>
+    <string name="sync_backup_not_set">غير محدد. اختر مجلدًا في سحابة أخرى للاحتفاظ بنسخة ثانية من اللقطات.</string>
+    <string name="sync_backup_last">%1$s · آخر نسخة احتياطية: %2$s</string>
+    <string name="sync_backup_failed">%1$s · فشل النسخ الاحتياطي: %2$s</string>
+    <string name="sync_backup_never">%1$s · لا توجد نسخة احتياطية بعد</string>
+    <string name="sync_backup_stop">إيقاف النسخ الاحتياطي</string>
+    <string name="sync_backup_same_folder">اختر مجلدًا مختلفًا عن مجلد المزامنة.</string>
+    <string name="snapshots_main_section">مجلد المزامنة</string>
+    <string name="snapshots_backup_section">مجلد النسخ الاحتياطي</string>
 </resources>

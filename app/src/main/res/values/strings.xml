@@ -346,4 +346,13 @@
     <string name="devices_forget_text">The file %1$s is deleted from the folder. Its entries stay on this device because they are already merged. If that device is still in use, it writes its file again at its next sync and comes back.</string>
     <string name="devices_forgotten">The device was forgotten and its file deleted.</string>
     <string name="devices_forget_failed">Could not forget the device: %1$s</string>
+    <string name="sync_backup">Backup folder</string>
+    <string name="sync_backup_not_set">Not set. Choose a folder of another cloud to keep a second copy of the snapshots.</string>
+    <string name="sync_backup_last">%1$s · Last backup: %2$s</string>
+    <string name="sync_backup_failed">%1$s · Backup failed: %2$s</string>
+    <string name="sync_backup_never">%1$s · No backup yet</string>
+    <string name="sync_backup_stop">Stop backing up</string>
+    <string name="sync_backup_same_folder">Choose a different folder than the sync folder.</string>
+    <string name="snapshots_main_section">Sync folder</string>
+    <string name="snapshots_backup_section">Backup folder</string>
 </resources>
