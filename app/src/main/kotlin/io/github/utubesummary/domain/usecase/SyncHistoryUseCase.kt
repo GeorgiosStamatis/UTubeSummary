@@ -4,15 +4,18 @@ import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.domain.sync.mergeHistory
+import io.github.utubesummary.domain.sync.mergeProfiles
 import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncEntry
 import io.github.utubesummary.model.SyncFile
+import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.SyncNotice
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.historyEntryKey
@@ -20,10 +23,15 @@ import io.github.utubesummary.model.isSyncFileName
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.model.toHistoryDeletion
 import io.github.utubesummary.model.toHistorySummary
+import io.github.utubesummary.model.toProfileDeletion
+import io.github.utubesummary.model.toProfileEntry
+import io.github.utubesummary.model.toSyncProfile
+import io.github.utubesummary.model.toSyncProfileDeletion
 import io.github.utubesummary.model.toSyncDeletion
 import io.github.utubesummary.model.toSyncEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
@@ -44,6 +52,7 @@ internal fun List<HistorySummary>.toSyncEntries(): List<SyncEntry> =
  */
 class SyncHistoryUseCase @Inject constructor(
     private val historyRepository: HistoryRepository,
+    private val preferences: UserPreferencesRepository,
     private val folder: SyncFolder,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -66,12 +75,17 @@ class SyncHistoryUseCase @Inject constructor(
         // 1. Read every other device's file. Nothing is changed before this succeeded.
         val remoteEntries = mutableListOf<List<HistorySummary>>()
         val remoteDeletions = mutableListOf<HistoryDeletion>()
+        val remoteProfiles = mutableListOf<ProfileSyncState>()
         val notices = mutableListOf<SyncNotice>()
         for (file in folder.list().filter { isSyncFileName(it.name) && it.name != ownName }.sortedBy { it.name }) {
             when (val read = SyncFileCodec.decode(folder.read(file.name))) {
                 is SyncFileReadResult.Ok -> {
                     remoteEntries += read.file.entries.mapNotNull { it.toHistorySummary() }
                     remoteDeletions += read.file.deletions.map { it.toHistoryDeletion() }
+                    remoteProfiles += ProfileSyncState(
+                        entries = read.file.profiles.map { it.toProfileEntry() },
+                        deletions = read.file.profileDeletions.map { it.toProfileDeletion() },
+                    )
                 }
 
                 is SyncFileReadResult.TooNew -> notices += SyncNotice.NewerVersion(read.deviceName)
@@ -92,7 +106,11 @@ class SyncHistoryUseCase @Inject constructor(
             historyRepository.applySyncResult(merge.upserts, merge.deleteIds)
         }
 
+        // The profiles are merged in one step with the preferences, so an edit made meanwhile is not lost.
+        preferences.updateProfileSync { local -> mergeProfiles(local, remoteProfiles, now) }
+
         // 3. Publish this device's History (merged), only if it differs from what the folder already has.
+        val profileState = preferences.preferencesFlow.first()
         val ownFile = SyncFile(
             deviceId = device.id,
             deviceName = device.name,
@@ -101,6 +119,8 @@ class SyncHistoryUseCase @Inject constructor(
             deletions = historyRepository.getDeletions()
                 .sortedWith(compareBy<HistoryDeletion>({ it.entryKey }, { it.variantKey }))
                 .map { it.toSyncDeletion() },
+            profiles = profileState.profileEntries.sortedBy { it.id }.map { it.toSyncProfile() },
+            profileDeletions = profileState.profileDeletions.sortedBy { it.id }.map { it.toSyncProfileDeletion() },
         )
         if (!sameAsStored(ownName, ownFile)) {
             folder.write(ownName, SyncFileCodec.encode(ownFile))

@@ -4,7 +4,10 @@ import io.github.utubesummary.domain.provider.IdGenerator
 import io.github.utubesummary.model.CRITICAL_ANALYST_PROFILE_ID
 import io.github.utubesummary.llm.criticalAnalystPrompt
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
+import io.github.utubesummary.model.ProfileDeletion
+import io.github.utubesummary.testutil.CountingHistoryChangeListener
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
+import io.github.utubesummary.testutil.TestClock
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -92,5 +95,54 @@ class UpdateSummaryProfilesUseCaseTest {
 
         useCase.deleteOrReset(CRITICAL_ANALYST_PROFILE_ID)
         assertFalse(profiles().first { it.id == CRITICAL_ANALYST_PROFILE_ID }.structuredOutput)
+    }
+
+    // --- stamps and deletions for syncing ---
+
+    private val clock = TestClock(now = 5_000L)
+    private val changes = CountingHistoryChangeListener()
+    private val syncing = UpdateSummaryProfilesUseCase(repository, clock = clock, changes = changes)
+
+    @Test
+    fun `saving a profile stamps the time and tells the sync`() = runTest {
+        val id = syncing.save(null, "Mine", "prompt", structuredOutput = false)
+
+        assertEquals(5_000L, repository.prefs.value.profileEntries.single { it.id == id }.updatedAt)
+        assertEquals(1, changes.count)
+    }
+
+    @Test
+    fun `deleting a profile remembers the deletion and saving it again forgets it`() = runTest {
+        val id = syncing.save(null, "Mine", "prompt", structuredOutput = false)
+        clock.now = 6_000L
+
+        syncing.deleteOrReset(id)
+
+        assertEquals(listOf(ProfileDeletion(id, 6_000L)), repository.prefs.value.profileDeletions)
+        assertEquals(2, changes.count)
+
+        clock.now = 7_000L
+        syncing.save(id, "Mine", "prompt again", structuredOutput = false)
+
+        assertTrue(repository.prefs.value.profileDeletions.isEmpty())
+        assertEquals(7_000L, repository.prefs.value.profileEntries.single().updatedAt)
+    }
+
+    @Test
+    fun `resetting an edited built-in profile remembers the reset`() = runTest {
+        syncing.save(CRITICAL_ANALYST_PROFILE_ID, "", "edited", structuredOutput = false)
+        clock.now = 6_000L
+
+        syncing.deleteOrReset(CRITICAL_ANALYST_PROFILE_ID)
+
+        assertEquals(listOf(ProfileDeletion(CRITICAL_ANALYST_PROFILE_ID, 6_000L)), repository.prefs.value.profileDeletions)
+    }
+
+    @Test
+    fun `resetting a built-in profile that was never edited changes nothing`() = runTest {
+        syncing.deleteOrReset(CRITICAL_ANALYST_PROFILE_ID)
+
+        assertTrue(repository.prefs.value.profileDeletions.isEmpty())
+        assertEquals(0, changes.count)
     }
 }

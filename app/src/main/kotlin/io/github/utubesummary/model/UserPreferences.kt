@@ -49,6 +49,8 @@ data class UserPreferences(
     @ProtoNumber(26) val syncLastError: String = "",
     /** Automatic syncs wait for an unmetered network (Wi-Fi); "Sync now" never waits. */
     @ProtoNumber(27) val syncWifiOnly: Boolean = false,
+    /** Profiles deleted (or reset) on this device, remembered so the deletion reaches the other devices. */
+    @ProtoNumber(28) val profileDeletions: List<ProfileDeletion> = emptyList(),
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */
@@ -59,4 +61,14 @@ data class ProfileEntry(
     @ProtoNumber(2) val name: String = "",
     @ProtoNumber(3) val basePrompt: String = "",
     @ProtoNumber(4) val structuredOutput: Boolean = false,
+    /** When the profile was last saved (milliseconds since 1970), 0 for old entries; the newest edit wins when devices sync. */
+    @ProtoNumber(5) val updatedAt: Long = 0L,
+)
+
+/** A profile that was deleted (or a built-in one that was reset) at [deletedAt]; an edit made later brings it back. */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class ProfileDeletion(
+    @ProtoNumber(1) val id: String,
+    @ProtoNumber(2) val deletedAt: Long,
 )

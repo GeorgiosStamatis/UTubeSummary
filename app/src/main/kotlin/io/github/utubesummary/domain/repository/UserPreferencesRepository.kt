@@ -2,6 +2,7 @@ package io.github.utubesummary.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import io.github.utubesummary.model.ProfileEntry
+import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 
 interface UserPreferencesRepository {
@@ -30,6 +31,9 @@ interface UserPreferencesRepository {
     suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String)
 
     suspend fun setSyncDeviceName(value: String)
+
+    /** Changes the synced profiles and the remembered profile deletions in one step, so no edit is lost. */
+    suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState)
 
     /** Lets automatic syncs run on an unmetered network (Wi-Fi) only. */
     suspend fun setSyncWifiOnly(value: Boolean)

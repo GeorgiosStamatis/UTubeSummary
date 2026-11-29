@@ -61,7 +61,7 @@ class SyncViewModelTest {
         val history = FakeHistoryRepository()
         val syncNow = SyncNowUseCase(
             preferences,
-            SyncHistoryUseCase(history, folder, clock, dispatcher),
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
             clock,
         )

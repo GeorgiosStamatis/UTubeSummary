@@ -3,6 +3,9 @@ package io.github.utubesummary.domain.usecase
 import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
+import io.github.utubesummary.model.ProfileDeletion
+import io.github.utubesummary.model.ProfileEntry
+import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.SYNC_FORMAT_VERSION
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFile
@@ -12,6 +15,7 @@ import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
+import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.testutil.TestClock
 import io.github.utubesummary.testutil.canonical
 import io.github.utubesummary.testutil.syncEntry
@@ -38,8 +42,10 @@ class SyncHistoryUseCaseTest {
 
     private inner class Device(val id: String, val name: String, scope: TestScope) {
         val history = FakeHistoryRepository()
+        val preferences = FakeUserPreferencesRepository()
         val device = SyncDevice(id, name)
-        private val useCase = SyncHistoryUseCase(history, folder, clock, UnconfinedTestDispatcher(scope.testScheduler))
+        private val useCase =
+            SyncHistoryUseCase(history, preferences, folder, clock, UnconfinedTestDispatcher(scope.testScheduler))
 
         suspend fun sync(): SyncOutcome = useCase(device)
 
@@ -234,7 +240,7 @@ class SyncHistoryUseCaseTest {
     fun `renaming a device rewrites its file under the same name`() = runTest {
         val phone = Device("phone", "Phone", this)
         phone.sync()
-        val renamed = SyncHistoryUseCase(phone.history, folder, clock, UnconfinedTestDispatcher(testScheduler))
+        val renamed = SyncHistoryUseCase(phone.history, phone.preferences, folder, clock, UnconfinedTestDispatcher(testScheduler))
 
         renamed(SyncDevice("phone", "Old phone"))
 
@@ -244,4 +250,73 @@ class SyncHistoryUseCaseTest {
 
     private fun readFile(deviceId: String): SyncFile =
         (SyncFileCodec.decode(folder.files.getValue(syncFileName(deviceId))) as SyncFileReadResult.Ok).file
+
+    // --- profiles ---
+
+    private suspend fun Device.setProfiles(vararg entries: ProfileEntry, deletions: List<ProfileDeletion> = emptyList()) =
+        preferences.updateProfileSync { ProfileSyncState(entries.toList(), deletions) }
+
+    private fun Device.profiles() = preferences.prefs.value.profileEntries
+
+    @Test
+    fun `a profile made on one device reaches the others`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.setProfiles(ProfileEntry("mine", "Mine", "my prompt", updatedAt = 100))
+
+        phone.sync()
+        tablet.sync()
+
+        assertEquals(listOf("my prompt"), tablet.profiles().map { it.basePrompt })
+    }
+
+    @Test
+    fun `the newest edit of a profile wins on every device`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.setProfiles(ProfileEntry("p", "P", "old", updatedAt = 100))
+        tablet.setProfiles(ProfileEntry("p", "P", "new", updatedAt = 200))
+
+        phone.sync()
+        tablet.sync()
+        phone.sync()
+
+        assertEquals(listOf("new"), phone.profiles().map { it.basePrompt })
+        assertEquals(listOf("new"), tablet.profiles().map { it.basePrompt })
+    }
+
+    @Test
+    fun `a deleted profile disappears on the other devices and an edit afterwards brings it back`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.setProfiles(ProfileEntry("p", "P", "text", updatedAt = 100))
+        phone.sync()
+        tablet.sync()
+        assertEquals(1, tablet.profiles().size)
+
+        tablet.setProfiles(deletions = listOf(ProfileDeletion("p", 500)))
+        tablet.sync()
+        phone.sync()
+        assertTrue(phone.profiles().isEmpty())
+
+        phone.setProfiles(ProfileEntry("p", "P", "again", updatedAt = 900))
+        phone.sync()
+        tablet.sync()
+        assertEquals(listOf("again"), tablet.profiles().map { it.basePrompt })
+    }
+
+    @Test
+    fun `the file of a device holds its profiles and is not rewritten when nothing changed`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.setProfiles(ProfileEntry("p", "P", "text", updatedAt = 100), deletions = listOf(ProfileDeletion("q", 50)))
+        phone.sync()
+
+        val file = (SyncFileCodec.decode(folder.files.getValue(syncFileName("phone"))) as SyncFileReadResult.Ok).file
+        assertEquals(listOf("p"), file.profiles.map { it.id })
+        assertEquals(listOf("q"), file.profileDeletions.map { it.id })
+
+        val writes = folder.writes.size
+        phone.sync()
+        assertEquals(writes, folder.writes.size)
+    }
 }

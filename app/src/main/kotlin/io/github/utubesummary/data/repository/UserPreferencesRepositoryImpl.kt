@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import io.github.utubesummary.data.local.datastore.userPreferencesDataStore
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.model.ProfileEntry
+import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.util.DecodedSecret
 import io.github.utubesummary.util.SecurityUtil
@@ -126,6 +127,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 syncDeviceId = deviceId,
                 syncDeviceName = deviceName,
             )
+        }
+
+    override suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState) =
+        updatePreferences { prefs ->
+            val result = transform(ProfileSyncState(prefs.profileEntries, prefs.profileDeletions))
+            prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)
         }
 
     override suspend fun setSyncDeviceName(value: String) =

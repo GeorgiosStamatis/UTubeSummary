@@ -23,6 +23,24 @@ data class SyncFile(
     val writtenAt: Long,
     val entries: List<SyncEntry> = emptyList(),
     val deletions: List<SyncDeletion> = emptyList(),
+    /** The device's custom and edited built-in profiles (not the Default profile). Added after format 1 was written; older files have none. */
+    val profiles: List<SyncProfile> = emptyList(),
+    val profileDeletions: List<SyncProfileDeletion> = emptyList(),
+)
+
+@Serializable
+data class SyncProfile(
+    val id: String,
+    val name: String = "",
+    val basePrompt: String = "",
+    val structuredOutput: Boolean = false,
+    val updatedAt: Long = 0L,
+)
+
+@Serializable
+data class SyncProfileDeletion(
+    val id: String,
+    val deletedAt: Long,
 )
 
 @Serializable
@@ -173,3 +191,11 @@ private fun SyncResult.toHistoryResult(): HistoryLengthResult? {
 fun HistoryDeletion.toSyncDeletion() = SyncDeletion(entryKey, variantKey, deletedAt)
 
 fun SyncDeletion.toHistoryDeletion() = HistoryDeletion(entryKey, variantKey, deletedAt)
+
+fun ProfileEntry.toSyncProfile() = SyncProfile(id, name, basePrompt, structuredOutput, updatedAt)
+
+fun SyncProfile.toProfileEntry() = ProfileEntry(id, name, basePrompt, structuredOutput, updatedAt)
+
+fun ProfileDeletion.toSyncProfileDeletion() = SyncProfileDeletion(id, deletedAt)
+
+fun SyncProfileDeletion.toProfileDeletion() = ProfileDeletion(id, deletedAt)

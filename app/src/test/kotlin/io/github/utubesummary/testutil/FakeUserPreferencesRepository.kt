@@ -2,6 +2,7 @@ package io.github.utubesummary.testutil
 
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.model.ProfileEntry
+import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,11 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
         }
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
+
+    override suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState) = update { prefs ->
+        val result = transform(ProfileSyncState(prefs.profileEntries, prefs.profileDeletions))
+        prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)
+    }
 
     override suspend fun setSyncWifiOnly(value: Boolean) = update { it.copy(syncWifiOnly = value) }
 

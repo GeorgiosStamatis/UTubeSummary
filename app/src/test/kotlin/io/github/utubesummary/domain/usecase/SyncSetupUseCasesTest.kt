@@ -48,7 +48,7 @@ class SyncSetupUseCasesTest {
         val check = CheckSyncFolderUseCase(folder, dispatcher)
         val syncNow = SyncNowUseCase(
             preferences,
-            SyncHistoryUseCase(history, folder, clock, dispatcher),
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
             SnapshotHistoryUseCase(history, folder, clock, dispatcher),
             clock,
         )
@@ -133,7 +133,7 @@ class SyncSetupUseCasesTest {
             items += syncEntry("https://example.com/b", syncResult("theirs", at = 5), id = "t1")
         }
         val otherDispatcher = UnconfinedTestDispatcher(testScheduler)
-        SyncHistoryUseCase(other, folder, clock, otherDispatcher)(SyncDevice("tablet", "Tablet"))
+        SyncHistoryUseCase(other, FakeUserPreferencesRepository(), folder, clock, otherDispatcher)(SyncDevice("tablet", "Tablet"))
 
         val result = Setup(this).enable(treeUri, "Phone")
 
