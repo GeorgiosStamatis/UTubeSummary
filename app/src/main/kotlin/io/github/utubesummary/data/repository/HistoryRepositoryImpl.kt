@@ -27,6 +27,8 @@ import io.github.utubesummary.model.mergeHistoryResult
 import javax.inject.Inject
 import javax.inject.Singleton
 import io.github.utubesummary.domain.provider.Clock
+import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.NoHistoryChangeListener
 import io.github.utubesummary.domain.provider.SystemClock
 
 private const val PAGE_SIZE = 20
@@ -39,6 +41,7 @@ internal fun escapeLikePattern(text: String): String =
 class HistoryRepositoryImpl @Inject constructor(
     private val historyDao: HistoryDao,
     private val clock: Clock = SystemClock,
+    private val changes: HistoryChangeListener = NoHistoryChangeListener,
 ) : HistoryRepository {
     @Volatile
     private var isDeduplicated = false
@@ -71,11 +74,17 @@ class HistoryRepositoryImpl @Inject constructor(
         // Putting entries back (Undo, import) cancels the remembered deletion of what they contain.
         summaries.forEach { forgetDeletionsOf(it) }
         historyDao.insertAll(summaries.map { it.toEntity() })
+        changes.onHistoryChanged()
     }
 
     override suspend fun getAllSourceLinks(): List<String> = historyDao.getAllSourceLinks()
 
-    override suspend fun addSummary(summary: HistorySummary): Unit = writeMutex.withLock {
+    override suspend fun addSummary(summary: HistorySummary) {
+        saveSummary(summary)
+        changes.onHistoryChanged()
+    }
+
+    private suspend fun saveSummary(summary: HistorySummary): Unit = writeMutex.withLock {
         val existingRecords = findExistingRecords(summary)
         if (existingRecords.isNotEmpty()) {
             val primary = existingRecords.first().toDomain()
@@ -131,24 +140,29 @@ class HistoryRepositoryImpl @Inject constructor(
     override suspend fun replaceSummary(summary: HistorySummary) {
         forgetDeletionsOf(summary)
         historyDao.insert(summary.toEntity())
+        changes.onHistoryChanged()
     }
 
     override suspend fun setPinned(id: String, pinned: Boolean) {
         historyDao.setPinned(id, pinned, clock.nowMillis())
+        changes.onHistoryChanged()
     }
 
-    override suspend fun deleteSummary(id: String): Unit = writeMutex.withLock {
-        val entry = historyDao.getByIds(listOf(id)).firstOrNull()
-        val key = entry?.let { historyEntryKey(it.sourceLink, it.sourceText) }
-        historyDao.deleteById(id)
-        if (key != null) {
-            historyDao.insertDeletion(HistoryDeletionEntity(entryKey = key, deletedAt = clock.nowMillis()))
-        }
-    }
-
-    override suspend fun recordResultRemoval(summary: HistorySummary, result: HistoryLengthResult): Unit =
+    override suspend fun deleteSummary(id: String) {
         writeMutex.withLock {
-            val key = historyEntryKey(summary) ?: return@withLock
+            val entry = historyDao.getByIds(listOf(id)).firstOrNull()
+            val key = entry?.let { historyEntryKey(it.sourceLink, it.sourceText) }
+            historyDao.deleteById(id)
+            if (key != null) {
+                historyDao.insertDeletion(HistoryDeletionEntity(entryKey = key, deletedAt = clock.nowMillis()))
+            }
+        }
+        changes.onHistoryChanged()
+    }
+
+    override suspend fun recordResultRemoval(summary: HistorySummary, result: HistoryLengthResult) {
+        val key = historyEntryKey(summary) ?: return
+        writeMutex.withLock {
             historyDao.insertDeletion(
                 HistoryDeletionEntity(
                     entryKey = key,
@@ -157,6 +171,8 @@ class HistoryRepositoryImpl @Inject constructor(
                 )
             )
         }
+        changes.onHistoryChanged()
+    }
 
     override suspend fun getDeletions(): List<HistoryDeletion> = historyDao.getDeletions().map { it.toDeletion() }
 

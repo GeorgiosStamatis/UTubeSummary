@@ -31,6 +31,9 @@ interface UserPreferencesRepository {
 
     suspend fun setSyncDeviceName(value: String)
 
+    /** Lets automatic syncs run on an unmetered network (Wi-Fi) only. */
+    suspend fun setSyncWifiOnly(value: Boolean)
+
     /** Stores how the last sync went; an empty [error] means it worked. */
     suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String)
 }

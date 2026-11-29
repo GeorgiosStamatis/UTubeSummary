@@ -53,6 +53,8 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 
+    override suspend fun setSyncWifiOnly(value: Boolean) = update { it.copy(syncWifiOnly = value) }
+
     override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
         update {
             it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)

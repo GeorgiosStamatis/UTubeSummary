@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import io.github.utubesummary.domain.provider.Clock
+import io.github.utubesummary.testutil.CountingHistoryChangeListener
 
 class HistoryRepositoryImplTest {
 
@@ -328,5 +329,37 @@ class HistoryRepositoryImplTest {
         repository.pruneDeletions(olderThan = 5_000L)
 
         assertEquals(listOf(9_000L), repository.getDeletions().map { it.deletedAt })
+    }
+
+    // --- telling the sync about changes ---
+
+    @Test
+    fun `every change the user makes tells the sync, a sync result does not`() = runTest {
+        val dao = FakeHistoryDao()
+        val changes = CountingHistoryChangeListener()
+        val repository = HistoryRepositoryImpl(dao, changes = changes)
+        val entry = summary(SummaryLength.SHORT, "short", link = "https://example.com/a")
+
+        repository.addSummary(entry)
+        val id = dao.rows.keys.single()
+        assertEquals(1, changes.count)
+
+        repository.setPinned(id, true)
+        assertEquals(2, changes.count)
+
+        repository.replaceSummary(entry.copy(id = id))
+        assertEquals(3, changes.count)
+
+        repository.addSummaries(listOf(summary(SummaryLength.SHORT, "other", link = "https://example.com/b")))
+        assertEquals(4, changes.count)
+
+        repository.recordResultRemoval(entry, entry.lengthResults.getValue(SummaryLength.SHORT))
+        assertEquals(5, changes.count)
+
+        repository.deleteSummary(id)
+        assertEquals(6, changes.count)
+
+        repository.applySyncResult(upserts = listOf(summary(SummaryLength.LONG, "x", link = "https://example.com/c")), deleteIds = emptyList())
+        assertEquals(6, changes.count)
     }
 }

@@ -8,6 +8,7 @@ import io.github.utubesummary.domain.usecase.EnableSyncResult
 import io.github.utubesummary.domain.usecase.EnableSyncUseCase
 import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
 import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
+import io.github.utubesummary.domain.usecase.SetSyncWifiOnlyUseCase
 import io.github.utubesummary.domain.usecase.SyncNowResult
 import io.github.utubesummary.domain.usecase.SyncNowUseCase
 import io.github.utubesummary.model.SyncFolderCheck
@@ -46,6 +47,7 @@ class SyncViewModel @Inject constructor(
     private val syncNow: SyncNowUseCase,
     private val renameDevice: RenameSyncDeviceUseCase,
     private val disableSync: DisableSyncUseCase,
+    private val setWifiOnly: SetSyncWifiOnlyUseCase,
 ) : ViewModel() {
 
     private val working = MutableStateFlow(false)
@@ -80,6 +82,10 @@ class SyncViewModel @Inject constructor(
 
     fun onRename(name: String) {
         viewModelScope.launch { renameDevice(name) }
+    }
+
+    fun onWifiOnlyChanged(wifiOnly: Boolean) {
+        viewModelScope.launch { setWifiOnly(wifiOnly) }
     }
 
     fun onTurnOff() {

@@ -1,7 +1,9 @@
 package io.github.utubesummary.testutil
 
 import io.github.utubesummary.domain.provider.DeviceNameProvider
+import io.github.utubesummary.domain.provider.HistoryChangeListener
 import io.github.utubesummary.domain.provider.IdGenerator
+import io.github.utubesummary.domain.provider.SyncScheduler
 import io.github.utubesummary.domain.provider.SyncFolderAccess
 
 /** Folder access held in memory: remembers which folders were granted and what they are called. */
@@ -28,4 +30,38 @@ class FakeDeviceNameProvider(private val name: String = "Pixel") : DeviceNamePro
 class CountingIdGenerator : IdGenerator {
     private var counter = 0
     override fun newId(): String = "${++counter}bcdef01-2345-6789-abcd"
+}
+
+/** A scheduler that only remembers what it was asked: the waiting sync, or none. */
+class FakeSyncScheduler : SyncScheduler {
+    data class Request(val delayMillis: Long, val wifiOnly: Boolean)
+
+    /** What is waiting now; null after [cancel] or before anything was scheduled. */
+    var waiting: Request? = null
+        private set
+    val requests = mutableListOf<Request>()
+    var cancelCount = 0
+        private set
+
+    override fun schedule(delayMillis: Long, wifiOnly: Boolean) {
+        Request(delayMillis, wifiOnly).also {
+            requests += it
+            waiting = it
+        }
+    }
+
+    override fun cancel() {
+        cancelCount++
+        waiting = null
+    }
+}
+
+/** Counts how often the History was changed by the user. */
+class CountingHistoryChangeListener : HistoryChangeListener {
+    var count = 0
+        private set
+
+    override suspend fun onHistoryChanged() {
+        count++
+    }
 }

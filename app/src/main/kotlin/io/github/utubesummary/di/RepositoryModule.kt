@@ -8,11 +8,15 @@ import io.github.utubesummary.data.provider.AndroidAppLocaleProvider
 import io.github.utubesummary.data.provider.AndroidDeviceNameProvider
 import io.github.utubesummary.data.provider.AndroidDocumentMetadataProvider
 import io.github.utubesummary.data.provider.SafSyncFolder
+import io.github.utubesummary.data.provider.WorkManagerSyncScheduler
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
 import io.github.utubesummary.domain.provider.AppLocaleProvider
 import io.github.utubesummary.domain.provider.DeviceNameProvider
+import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncScheduler
+import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.provider.SyncFolderAccess
 import io.github.utubesummary.domain.provider.ProviderConnectionChecker
@@ -109,4 +113,10 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindDeviceNameProvider(impl: AndroidDeviceNameProvider): DeviceNameProvider
+
+    @Binds
+    abstract fun bindSyncScheduler(impl: WorkManagerSyncScheduler): SyncScheduler
+
+    @Binds
+    abstract fun bindHistoryChangeListener(impl: SyncTrigger): HistoryChangeListener
 }

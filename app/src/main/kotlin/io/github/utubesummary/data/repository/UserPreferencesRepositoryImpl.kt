@@ -131,6 +131,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setSyncDeviceName(value: String) =
         updatePreferences { it.copy(syncDeviceName = value) }
 
+    override suspend fun setSyncWifiOnly(value: Boolean) =
+        updatePreferences { it.copy(syncWifiOnly = value) }
+
     override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
         updatePreferences {
             it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)

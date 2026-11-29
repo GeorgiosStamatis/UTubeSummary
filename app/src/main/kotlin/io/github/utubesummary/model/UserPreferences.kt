@@ -47,6 +47,8 @@ data class UserPreferences(
     @ProtoNumber(25) val syncLastRemoved: Int = 0,
     /** Why the last sync failed; empty when it worked. */
     @ProtoNumber(26) val syncLastError: String = "",
+    /** Automatic syncs wait for an unmetered network (Wi-Fi); "Sync now" never waits. */
+    @ProtoNumber(27) val syncWifiOnly: Boolean = false,
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */

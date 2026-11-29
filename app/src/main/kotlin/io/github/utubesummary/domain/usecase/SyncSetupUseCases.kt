@@ -7,6 +7,7 @@ import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.provider.SyncFolderAccess
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
+import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFolderCheck
 import io.github.utubesummary.model.SyncOutcome
@@ -190,9 +191,13 @@ class RenameSyncDeviceUseCase @Inject constructor(
     }
 }
 
-/** Turns sync off. The History on this device and the files in the folder stay as they are. */
+/**
+ * Turns sync off. The History on this device and the files in the folder stay as they are; a sync that was
+ * waiting to run in the background is dropped.
+ */
 class DisableSyncUseCase @Inject constructor(
     private val preferences: UserPreferencesRepository,
+    private val trigger: SyncTrigger,
 ) {
     suspend operator fun invoke() {
         val prefs = preferences.preferencesFlow.first()
@@ -202,6 +207,18 @@ class DisableSyncUseCase @Inject constructor(
             deviceId = prefs.syncDeviceId,
             deviceName = prefs.syncDeviceName,
         )
+        trigger.onSettingsChanged()
+    }
+}
+
+/** Lets the automatic syncs run on Wi-Fi only (or on any network). "Sync now" is not affected. */
+class SetSyncWifiOnlyUseCase @Inject constructor(
+    private val preferences: UserPreferencesRepository,
+    private val trigger: SyncTrigger,
+) {
+    suspend operator fun invoke(wifiOnly: Boolean) {
+        preferences.setSyncWifiOnly(wifiOnly)
+        trigger.onSettingsChanged()
     }
 }
 
@@ -221,6 +238,7 @@ class GetSyncSettingsUseCase @Inject constructor(
                 lastAdded = prefs.syncLastAdded,
                 lastRemoved = prefs.syncLastRemoved,
                 lastError = prefs.syncLastError,
+                wifiOnly = prefs.syncWifiOnly,
             )
         }
         .flowOn(ioDispatcher)

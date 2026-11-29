@@ -1,5 +1,6 @@
 package io.github.utubesummary.domain.usecase
 
+import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFolderCheck
 import io.github.utubesummary.model.SyncOutcome
@@ -9,6 +10,7 @@ import io.github.utubesummary.testutil.FakeDeviceNameProvider
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
 import io.github.utubesummary.testutil.FakeSyncFolderAccess
+import io.github.utubesummary.testutil.FakeSyncScheduler
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.testutil.TestClock
 import io.github.utubesummary.testutil.syncEntry
@@ -35,6 +37,8 @@ class SyncSetupUseCasesTest {
     private val access = FakeSyncFolderAccess()
     private val clock = TestClock(now = 9_000L)
     private val treeUri = "content://drive/tree/folder"
+    private val scheduler = FakeSyncScheduler()
+    private val trigger = SyncTrigger(preferences, scheduler, clock)
 
     private inner class Setup(scope: TestScope) {
         private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
@@ -250,7 +254,7 @@ class SyncSetupUseCasesTest {
         setup.enable(treeUri, "Phone")
         val id = preferences.prefs.value.syncDeviceId
 
-        DisableSyncUseCase(preferences)()
+        DisableSyncUseCase(preferences, trigger)()
 
         val prefs = preferences.prefs.value
         assertFalse(prefs.syncEnabled)
@@ -258,6 +262,31 @@ class SyncSetupUseCasesTest {
         assertEquals(id, prefs.syncDeviceId)
         assertEquals(1, history.items.size)
         assertEquals(SyncNowResult.NotEnabled, setup.syncNow())
+    }
+
+    @Test
+    fun `turning sync off drops the waiting background sync`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        trigger.onHistoryChanged()
+        assertTrue(scheduler.waiting != null)
+
+        DisableSyncUseCase(preferences, trigger)()
+
+        assertEquals(null, scheduler.waiting)
+    }
+
+    @Test
+    fun `the wi-fi switch is stored and moves the waiting sync to the new network rule`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        trigger.onHistoryChanged()
+
+        SetSyncWifiOnlyUseCase(preferences, trigger)(true)
+
+        assertTrue(preferences.prefs.value.syncWifiOnly)
+        assertEquals(true, scheduler.waiting?.wifiOnly)
+        assertTrue(setup.settings().first().wifiOnly)
     }
 
     @Test

@@ -12,6 +12,8 @@ data class SyncSettings(
     val lastRemoved: Int = 0,
     /** Why the last sync failed; empty when it worked. */
     val lastError: String = "",
+    /** Automatic syncs wait for Wi-Fi. */
+    val wifiOnly: Boolean = false,
 )
 
 /** What checking a folder found. */

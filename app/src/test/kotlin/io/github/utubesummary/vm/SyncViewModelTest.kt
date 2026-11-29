@@ -4,7 +4,9 @@ import io.github.utubesummary.domain.usecase.CheckSyncFolderUseCase
 import io.github.utubesummary.domain.usecase.DisableSyncUseCase
 import io.github.utubesummary.domain.usecase.EnableSyncUseCase
 import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
+import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
+import io.github.utubesummary.domain.usecase.SetSyncWifiOnlyUseCase
 import io.github.utubesummary.domain.usecase.SyncHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncNowUseCase
 import io.github.utubesummary.model.SyncFolderCheck
@@ -13,6 +15,7 @@ import io.github.utubesummary.testutil.FakeDeviceNameProvider
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
 import io.github.utubesummary.testutil.FakeSyncFolderAccess
+import io.github.utubesummary.testutil.FakeSyncScheduler
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.testutil.TestClock
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +42,8 @@ class SyncViewModelTest {
     private val preferences = FakeUserPreferencesRepository()
     private val access = FakeSyncFolderAccess()
     private val clock = TestClock(now = 5_000L)
+    private val scheduler = FakeSyncScheduler()
+    private val trigger = SyncTrigger(preferences, scheduler, clock)
 
     @BeforeEach
     fun setUp() {
@@ -63,7 +68,8 @@ class SyncViewModelTest {
             ),
             syncNow = syncNow,
             renameDevice = RenameSyncDeviceUseCase(preferences),
-            disableSync = DisableSyncUseCase(preferences),
+            disableSync = DisableSyncUseCase(preferences, trigger),
+            setWifiOnly = SetSyncWifiOnlyUseCase(preferences, trigger),
         )
     }
 
@@ -131,6 +137,20 @@ class SyncViewModelTest {
         val failed = viewModel.uiState.value.result
         assertTrue(failed is SyncResultView.Failed)
         assertTrue(viewModel.uiState.value.settings.lastError.isNotBlank())
+    }
+
+    @Test
+    fun `the wi-fi switch is stored and shown`() = runTest {
+        val viewModel = viewModel(this).also { collect(it) }
+        advanceUntilIdle()
+        viewModel.onFolderChosen("content://tree", "Phone")
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.settings.wifiOnly)
+
+        viewModel.onWifiOnlyChanged(true)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.settings.wifiOnly)
     }
 
     @Test
