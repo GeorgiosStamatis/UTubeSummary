@@ -7,6 +7,7 @@ import io.github.utubesummary.domain.usecase.GetSyncSettingsUseCase
 import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.usecase.RenameSyncDeviceUseCase
 import io.github.utubesummary.domain.usecase.SetSyncWifiOnlyUseCase
+import io.github.utubesummary.domain.usecase.SnapshotHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncNowUseCase
 import io.github.utubesummary.model.SyncFolderCheck
@@ -57,8 +58,12 @@ class SyncViewModelTest {
 
     private fun viewModel(scope: TestScope): SyncViewModel {
         val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
+        val history = FakeHistoryRepository()
         val syncNow = SyncNowUseCase(
-            preferences, SyncHistoryUseCase(FakeHistoryRepository(), folder, clock, dispatcher), clock,
+            preferences,
+            SyncHistoryUseCase(history, folder, clock, dispatcher),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            clock,
         )
         return SyncViewModel(
             getSyncSettings = GetSyncSettingsUseCase(preferences, access, dispatcher),

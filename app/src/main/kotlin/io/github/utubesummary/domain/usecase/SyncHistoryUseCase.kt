@@ -11,6 +11,7 @@ import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SyncDevice
+import io.github.utubesummary.model.SyncEntry
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncNotice
 import io.github.utubesummary.model.SyncOutcome
@@ -26,6 +27,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
+
+/** The entries of the sync file: the ones with a source (the others cannot be matched), in a stable order. */
+internal fun List<HistorySummary>.toSyncEntries(): List<SyncEntry> =
+    filter { historyEntryKey(it) != null }
+        .sortedBy { historyEntryKey(it) }
+        .map { it.toSyncEntry() }
 
 /**
  * Synchronizes the History of this device with the other devices through the shared [SyncFolder].
@@ -90,10 +97,7 @@ class SyncHistoryUseCase @Inject constructor(
             deviceId = device.id,
             deviceName = device.name,
             writtenAt = now,
-            entries = historyRepository.getAllSummaries()
-                .filter { historyEntryKey(it) != null }
-                .sortedBy { historyEntryKey(it) }
-                .map { it.toSyncEntry() },
+            entries = historyRepository.getAllSummaries().toSyncEntries(),
             deletions = historyRepository.getDeletions()
                 .sortedWith(compareBy<HistoryDeletion>({ it.entryKey }, { it.variantKey }))
                 .map { it.toSyncDeletion() },

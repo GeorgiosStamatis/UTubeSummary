@@ -1,6 +1,7 @@
 package io.github.utubesummary.model
 
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 /** The version of the sync file format this app writes. A file with a higher version is not read. */
 const val SYNC_FORMAT_VERSION = 1
@@ -77,6 +78,19 @@ private val syncFileNamePattern = Regex("""history-.+\.json""")
 
 /** Whether [fileName] looks like the History file of some device. */
 fun isSyncFileName(fileName: String): Boolean = syncFileNamePattern.matches(fileName)
+
+/** The copy of the whole History that is written once a day, so a mistake can be undone. */
+fun snapshotFileName(date: LocalDate): String = "snapshot-$date.json"
+
+/** The copy of the History made just before a restore replaced it (only the last one is kept). */
+const val SNAPSHOT_BEFORE_RESTORE_FILE = "snapshot-before-restore.json"
+
+private val snapshotFileNamePattern = Regex("""snapshot-(\d{4}-\d{2}-\d{2})\.json""")
+
+/** The day of a daily snapshot's file name, or null when [fileName] is not one (the restore copy is not). */
+fun snapshotDate(fileName: String): LocalDate? =
+    snapshotFileNamePattern.matchEntire(fileName)?.groupValues?.get(1)
+        ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
 fun HistorySummary.toSyncEntry(): SyncEntry = SyncEntry(
     title = title,

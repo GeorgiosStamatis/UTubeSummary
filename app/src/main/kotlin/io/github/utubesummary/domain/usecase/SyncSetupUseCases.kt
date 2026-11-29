@@ -153,6 +153,7 @@ sealed interface SyncNowResult {
 class SyncNowUseCase @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val syncHistory: SyncHistoryUseCase,
+    private val snapshots: SnapshotHistoryUseCase,
     private val clock: Clock,
 ) {
     private val running = Mutex()
@@ -166,13 +167,30 @@ class SyncNowUseCase @Inject constructor(
         }
     }
 
+    /**
+     * Runs [block] while no other sync can run (Restore uses it); [block] receives a function that syncs
+     * inside the same exclusive time. Returns null, without running [block], when a sync is running now.
+     */
+    suspend fun <T> exclusive(block: suspend (sync: suspend () -> SyncNowResult) -> T): T? {
+        if (!running.tryLock()) return null
+        try {
+            return block { runSync() }
+        } finally {
+            running.unlock()
+        }
+    }
+
     private suspend fun runSync(): SyncNowResult {
         val prefs = preferences.preferencesFlow.first()
         if (!prefs.syncEnabled || prefs.syncDeviceId.isBlank()) return SyncNowResult.NotEnabled
-        val outcome = syncHistory(SyncDevice(prefs.syncDeviceId, prefs.syncDeviceName))
+        val device = SyncDevice(prefs.syncDeviceId, prefs.syncDeviceName)
+        val outcome = syncHistory(device)
         when (outcome) {
-            is SyncOutcome.Synced ->
+            is SyncOutcome.Synced -> {
                 preferences.setSyncStatus(clock.nowMillis(), outcome.added, outcome.removed, error = "")
+                // The daily snapshot comes after the sync, so it holds the merged History.
+                snapshots(device)
+            }
 
             is SyncOutcome.Failed ->
                 preferences.setSyncStatus(clock.nowMillis(), added = 0, removed = 0, error = outcome.message)

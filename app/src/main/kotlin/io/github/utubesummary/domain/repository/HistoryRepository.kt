@@ -48,4 +48,11 @@ interface HistoryRepository {
      * Unlike [deleteSummary] this remembers no deletion: the deletions came from other devices.
      */
     suspend fun applySyncResult(upserts: List<HistorySummary>, deleteIds: List<String>)
+
+    /**
+     * Replaces the History with a restored snapshot: saves [upserts] as they are, remembers [deletions] (so the
+     * other devices follow at the next sync) and deletes the entries [deleteIds]. The restored entries are
+     * written first, so an interrupted restore never loses data.
+     */
+    suspend fun restoreHistory(upserts: List<HistorySummary>, deleteIds: List<String>, deletions: List<HistoryDeletion>)
 }

@@ -132,4 +132,17 @@ class FakeHistoryRepository : HistoryRepository {
         upserts.forEach { addSummary(it) }
         items.removeAll { it.id in deleteIds }
     }
+
+    override suspend fun restoreHistory(
+        upserts: List<HistorySummary>,
+        deleteIds: List<String>,
+        deletions: List<HistoryDeletion>,
+    ) {
+        upserts.forEach { addSummary(it) }
+        deletions.forEach { new ->
+            this.deletions.removeAll { it.entryKey == new.entryKey && it.variantKey == new.variantKey }
+            this.deletions += new
+        }
+        items.removeAll { it.id in deleteIds }
+    }
 }

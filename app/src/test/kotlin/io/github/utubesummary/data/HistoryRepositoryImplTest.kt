@@ -363,4 +363,21 @@ class HistoryRepositoryImplTest {
         repository.applySyncResult(upserts = listOf(fromAnotherDevice), deleteIds = emptyList())
         assertEquals(6, changes.count)
     }
+
+    @Test
+    fun `a restore writes the entries and the deletions and removes the old entries`() = runTest {
+        val dao = FakeHistoryDao()
+        val changes = CountingHistoryChangeListener()
+        val repository = HistoryRepositoryImpl(dao, changes = changes)
+        repository.addSummary(summary(SummaryLength.SHORT, "old", link = "https://example.com/old"))
+        val oldId = dao.rows.keys.single()
+        val restored = summary(SummaryLength.SHORT, "restored", link = "https://example.com/back")
+        val deletion = HistoryDeletion("link:https://example.com/old", "", 9_000L)
+
+        repository.restoreHistory(listOf(restored), listOf(oldId), listOf(deletion))
+
+        assertEquals(listOf(restored.id), dao.rows.keys.toList())
+        assertEquals(listOf(deletion), repository.getDeletions())
+        assertEquals(2, changes.count)
+    }
 }

@@ -13,6 +13,7 @@ import io.github.utubesummary.data.HistoryDao
 import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
 import io.github.utubesummary.data.local.database.entity.toDeletion
+import io.github.utubesummary.data.local.database.entity.toDeletionEntity
 import io.github.utubesummary.data.local.database.mapper.toDomain
 import io.github.utubesummary.data.local.database.mapper.toEntity
 import io.github.utubesummary.domain.repository.HistoryRepository
@@ -183,6 +184,19 @@ class HistoryRepositoryImpl @Inject constructor(
             upserts.forEach { historyDao.insert(it.toEntity()) }
             if (deleteIds.isNotEmpty()) historyDao.deleteByIds(deleteIds)
         }
+
+    override suspend fun restoreHistory(
+        upserts: List<HistorySummary>,
+        deleteIds: List<String>,
+        deletions: List<HistoryDeletion>,
+    ) {
+        writeMutex.withLock {
+            upserts.forEach { historyDao.insert(it.toEntity()) }
+            deletions.forEach { historyDao.insertDeletion(it.toDeletionEntity()) }
+            if (deleteIds.isNotEmpty()) historyDao.deleteByIds(deleteIds)
+        }
+        changes.onHistoryChanged()
+    }
 
     /** Forgets the remembered deletions of the entry and of every summary that [summary] holds. */
     private suspend fun forgetDeletionsOf(summary: HistorySummary) {

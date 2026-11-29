@@ -4,6 +4,8 @@ import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFolderCheck
 import io.github.utubesummary.model.SyncOutcome
+import io.github.utubesummary.model.snapshotDate
+import io.github.utubesummary.model.snapshotFileName
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.testutil.CountingIdGenerator
 import io.github.utubesummary.testutil.FakeDeviceNameProvider
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncSetupUseCasesTest {
@@ -43,7 +46,12 @@ class SyncSetupUseCasesTest {
     private inner class Setup(scope: TestScope) {
         private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
         val check = CheckSyncFolderUseCase(folder, dispatcher)
-        val syncNow = SyncNowUseCase(preferences, SyncHistoryUseCase(history, folder, clock, dispatcher), clock)
+        val syncNow = SyncNowUseCase(
+            preferences,
+            SyncHistoryUseCase(history, folder, clock, dispatcher),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            clock,
+        )
         val enable = EnableSyncUseCase(
             preferences, access, check, syncNow, FakeDeviceNameProvider("Pixel 9"), CountingIdGenerator(), dispatcher,
         )
@@ -201,6 +209,29 @@ class SyncSetupUseCasesTest {
         assertEquals(SyncNowResult.Done(SyncOutcome.Synced(added = 0, removed = 0)), result)
         assertEquals(20_000L, preferences.prefs.value.syncLastTime)
         assertEquals("", preferences.prefs.value.syncLastError)
+    }
+
+    @Test
+    fun `a successful sync also writes the snapshot of the day`() = runTest {
+        history.items += syncEntry("https://example.com/a", syncResult("mine", at = 10), id = "x")
+
+        Setup(this).enable(treeUri, "Phone")
+
+        // The test clock stands at 9 seconds after 1970.
+        assertTrue(snapshotFileName(LocalDate.of(1970, 1, 1)) in folder.files)
+    }
+
+    @Test
+    fun `a failed sync writes no snapshot`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        folder.files.keys.filter { snapshotDate(it) != null }.forEach { folder.files.remove(it) }
+        folder.unreachable = true
+
+        setup.syncNow()
+        folder.unreachable = false
+
+        assertTrue(folder.files.keys.none { snapshotDate(it) != null })
     }
 
     @Test
