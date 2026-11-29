@@ -27,6 +27,7 @@ fun HistoryEntity.toDomain(): HistorySummary {
         lengthResults = results,
         alternatives = alternatives.orEmpty(),
         pinned = pinned,
+        pinnedAt = pinnedAt,
     )
 }
 
@@ -46,5 +47,6 @@ fun HistorySummary.toEntity(): HistoryEntity = HistoryEntity(
     lengthResults = lengthResults.takeIf { it.isNotEmpty() },
     alternatives = alternatives.takeIf { it.isNotEmpty() },
     pinned = pinned,
+    pinnedAt = pinnedAt,
     variantKeys = variantKeys(),
 )

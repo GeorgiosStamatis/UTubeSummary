@@ -10,14 +10,19 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.github.utubesummary.data.HistoryDao
+import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
+import io.github.utubesummary.data.local.database.entity.toDeletion
 import io.github.utubesummary.data.local.database.mapper.toDomain
 import io.github.utubesummary.data.local.database.mapper.toEntity
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummaryLength
+import io.github.utubesummary.model.historyEntryKey
+import io.github.utubesummary.model.historyVariantKey
 import io.github.utubesummary.model.mergeHistoryResult
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -63,6 +68,8 @@ class HistoryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addSummaries(summaries: List<HistorySummary>) {
+        // Putting entries back (Undo, import) cancels the remembered deletion of what they contain.
+        summaries.forEach { forgetDeletionsOf(it) }
         historyDao.insertAll(summaries.map { it.toEntity() })
     }
 
@@ -122,15 +129,50 @@ class HistoryRepositoryImpl @Inject constructor(
         if (ids.isEmpty()) emptyList() else historyDao.getByIds(ids).map { it.toDomain() }
 
     override suspend fun replaceSummary(summary: HistorySummary) {
+        forgetDeletionsOf(summary)
         historyDao.insert(summary.toEntity())
     }
 
     override suspend fun setPinned(id: String, pinned: Boolean) {
-        historyDao.setPinned(id, pinned)
+        historyDao.setPinned(id, pinned, clock.nowMillis())
     }
 
-    override suspend fun deleteSummary(id: String) {
+    override suspend fun deleteSummary(id: String): Unit = writeMutex.withLock {
+        val entry = historyDao.getByIds(listOf(id)).firstOrNull()
+        val key = entry?.let { historyEntryKey(it.sourceLink, it.sourceText) }
         historyDao.deleteById(id)
+        if (key != null) {
+            historyDao.insertDeletion(HistoryDeletionEntity(entryKey = key, deletedAt = clock.nowMillis()))
+        }
+    }
+
+    override suspend fun recordResultRemoval(summary: HistorySummary, result: HistoryLengthResult): Unit =
+        writeMutex.withLock {
+            val key = historyEntryKey(summary) ?: return@withLock
+            historyDao.insertDeletion(
+                HistoryDeletionEntity(
+                    entryKey = key,
+                    variantKey = historyVariantKey(result),
+                    deletedAt = clock.nowMillis(),
+                )
+            )
+        }
+
+    override suspend fun getDeletions(): List<HistoryDeletion> = historyDao.getDeletions().map { it.toDeletion() }
+
+    override suspend fun pruneDeletions(olderThan: Long) = historyDao.pruneDeletions(olderThan)
+
+    override suspend fun applySyncResult(upserts: List<HistorySummary>, deleteIds: List<String>): Unit =
+        writeMutex.withLock {
+            upserts.forEach { historyDao.insert(it.toEntity()) }
+            if (deleteIds.isNotEmpty()) historyDao.deleteByIds(deleteIds)
+        }
+
+    /** Forgets the remembered deletions of the entry and of every summary that [summary] holds. */
+    private suspend fun forgetDeletionsOf(summary: HistorySummary) {
+        val key = historyEntryKey(summary) ?: return
+        val variants = (summary.lengthResults.values + summary.alternatives).map { historyVariantKey(it) }
+        historyDao.deleteDeletions(key, listOf("") + variants)
     }
 
     private suspend fun findExistingRecords(summary: HistorySummary): List<HistoryEntity> {

@@ -2,11 +2,12 @@ package io.github.utubesummary.data
 
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
 
 @Database(
-    entities = [HistoryEntity::class, AIProviderConfigEntity::class],
-    version = 3,
+    entities = [HistoryEntity::class, HistoryDeletionEntity::class, AIProviderConfigEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

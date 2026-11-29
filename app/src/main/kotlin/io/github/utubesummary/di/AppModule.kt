@@ -70,12 +70,20 @@ object AppModule {
             }
         }
 
+        // History sync: when a pin last changed, and the deletions that have to reach the other devices.
+        val migrationV4 = object : Migration(3, 4) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE history ADD COLUMN pinnedAt INTEGER NOT NULL DEFAULT 0")
+                connection.execSQL("CREATE TABLE IF NOT EXISTS `history_deletions` (`entryKey` TEXT NOT NULL, `variantKey` TEXT NOT NULL DEFAULT '', `deletedAt` INTEGER NOT NULL, PRIMARY KEY(`entryKey`, `variantKey`))")
+            }
+        }
+
         return Room.databaseBuilder<AppDatabase>(
             context,
             "utubesummary_db"
         )
             .setDriver(AndroidSQLiteDriver())
-            .addMigrations(migrationV2, migrationV3)
+            .addMigrations(migrationV2, migrationV3, migrationV4)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = false)
             .build()
     }

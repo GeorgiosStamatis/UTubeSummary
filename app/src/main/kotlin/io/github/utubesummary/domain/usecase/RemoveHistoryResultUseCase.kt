@@ -17,6 +17,8 @@ class RemoveHistoryResultUseCase @Inject constructor(
             historyRepository.deleteSummary(summary.id)
         } else {
             historyRepository.replaceSummary(updated)
+            // After saving: saving an entry forgets the deletions of the summaries it holds.
+            historyRepository.recordResultRemoval(summary, result)
         }
         return updated
     }

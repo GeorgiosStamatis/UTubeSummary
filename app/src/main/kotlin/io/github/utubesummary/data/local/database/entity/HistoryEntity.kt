@@ -42,6 +42,9 @@ data class HistoryEntity(
     val alternatives: List<HistoryLengthResult>? = null,
     @ColumnInfo(defaultValue = "0")
     val pinned: Boolean = false,
+    /** When the pin was last changed; the latest change wins when devices sync. */
+    @ColumnInfo(defaultValue = "0")
+    val pinnedAt: Long = 0L,
     /** Profile ids of all results, " default quick_brief "; used to filter by profile. */
     @ColumnInfo(defaultValue = "''")
     val variantKeys: String = "",

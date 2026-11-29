@@ -1,9 +1,12 @@
 package io.github.utubesummary.data
 
 import androidx.paging.PagingSource
+import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.escapeLikePattern
+import io.github.utubesummary.data.local.database.mapper.toEntity
+import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummaryLength
@@ -13,6 +16,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import io.github.utubesummary.domain.provider.Clock
@@ -31,8 +35,8 @@ class HistoryRepositoryImplTest {
             sort: Int,
         ): PagingSource<Int, HistoryEntity> = error("not used")
 
-        override suspend fun setPinned(id: String, pinned: Boolean) {
-            rows[id]?.let { rows[id] = it.copy(pinned = pinned) }
+        override suspend fun setPinned(id: String, pinned: Boolean, pinnedAt: Long) {
+            rows[id]?.let { rows[id] = it.copy(pinned = pinned, pinnedAt = pinnedAt) }
         }
 
         override suspend fun insert(summary: HistoryEntity) {
@@ -63,6 +67,22 @@ class HistoryRepositoryImplTest {
 
         override suspend fun deleteByIds(ids: List<String>) {
             ids.forEach { rows.remove(it) }
+        }
+
+        val deletions = linkedMapOf<Pair<String, String>, HistoryDeletionEntity>()
+
+        override suspend fun insertDeletion(deletion: HistoryDeletionEntity) {
+            deletions[deletion.entryKey to deletion.variantKey] = deletion
+        }
+
+        override suspend fun getDeletions(): List<HistoryDeletionEntity> = deletions.values.toList()
+
+        override suspend fun deleteDeletions(entryKey: String, variantKeys: List<String>) {
+            variantKeys.forEach { deletions.remove(entryKey to it) }
+        }
+
+        override suspend fun pruneDeletions(cutoff: Long) {
+            deletions.values.removeAll { it.deletedAt < cutoff }
         }
     }
 
@@ -184,5 +204,129 @@ class HistoryRepositoryImplTest {
         repository.addSummary(summary(SummaryLength.LONG, "long"))
 
         assertTrue(dao.rows.values.single().pinned)
+    }
+
+    // --- remembered deletions, for syncing History between devices ---
+
+    private fun repositoryAt(dao: FakeHistoryDao, now: () -> Long) =
+        HistoryRepositoryImpl(dao, clock = object : Clock {
+            override fun nowMillis(): Long = now()
+        })
+
+    @Test
+    fun `deleting an entry remembers the deletion with the time of the clock`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 5_000L }
+        repository.addSummary(summary(SummaryLength.SHORT, "short", link = "https://example.com/a"))
+        val id = dao.rows.keys.single()
+
+        repository.deleteSummary(id)
+
+        assertTrue(dao.rows.isEmpty())
+        assertEquals(
+            listOf(HistoryDeletion("link:https://example.com/a", "", 5_000L)),
+            repository.getDeletions(),
+        )
+    }
+
+    @Test
+    fun `deleting an entry without a link or text remembers nothing`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 5_000L }
+        dao.rows["x"] = summary(SummaryLength.SHORT, "short").copy(id = "x", sourceLink = null).toEntity()
+
+        repository.deleteSummary("x")
+
+        assertTrue(dao.rows.isEmpty())
+        assertTrue(repository.getDeletions().isEmpty())
+    }
+
+    @Test
+    fun `removing one summary remembers that summary only`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 7_000L }
+        val entry = summary(SummaryLength.SHORT, "short", profileId = "quick_brief")
+
+        repository.recordResultRemoval(entry, entry.lengthResults.getValue(SummaryLength.SHORT))
+
+        assertEquals(
+            listOf(HistoryDeletion("link:https://example.com/video", "quick_brief||SHORT", 7_000L)),
+            repository.getDeletions(),
+        )
+    }
+
+    @Test
+    fun `saving an entry again forgets the deletions of what it holds`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 5_000L }
+        val entry = summary(SummaryLength.SHORT, "short", profileId = "quick_brief")
+        repository.addSummary(entry)
+        repository.deleteSummary(dao.rows.keys.single())
+        repository.recordResultRemoval(entry, entry.lengthResults.getValue(SummaryLength.SHORT))
+        repository.recordResultRemoval(entry, HistoryLengthResult(SummaryLength.LONG, "x", profileId = "other"))
+
+        repository.addSummaries(listOf(entry))
+
+        // The entry and the summary it holds are forgotten; the removal of another summary stays.
+        assertEquals(listOf("other||LONG"), repository.getDeletions().map { it.variantKey })
+    }
+
+    @Test
+    fun `replacing an entry forgets its deletions too`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 5_000L }
+        val entry = summary(SummaryLength.MEDIUM, "text")
+        repository.recordResultRemoval(entry, entry.lengthResults.getValue(SummaryLength.MEDIUM))
+
+        repository.replaceSummary(entry)
+
+        assertTrue(repository.getDeletions().isEmpty())
+    }
+
+    @Test
+    fun `pinning stamps the time of the change`() = runTest {
+        val dao = FakeHistoryDao()
+        var now = 1_000L
+        val repository = repositoryAt(dao) { now }
+        repository.addSummary(summary(SummaryLength.SHORT, "short"))
+        val id = dao.rows.keys.single()
+
+        now = 2_000L
+        repository.setPinned(id, true)
+        assertEquals(2_000L, dao.rows.getValue(id).pinnedAt)
+
+        now = 3_000L
+        repository.setPinned(id, false)
+        assertEquals(3_000L, dao.rows.getValue(id).pinnedAt)
+        assertFalse(dao.rows.getValue(id).pinned)
+    }
+
+    @Test
+    fun `a sync result is written without remembering deletions`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = repositoryAt(dao) { 5_000L }
+        repository.addSummary(summary(SummaryLength.SHORT, "mine", link = "https://example.com/mine"))
+        val mineId = dao.rows.keys.single()
+        val incoming = summary(SummaryLength.SHORT, "theirs", link = "https://example.com/theirs")
+
+        repository.applySyncResult(upserts = listOf(incoming), deleteIds = listOf(mineId))
+
+        assertEquals(listOf(incoming.id), dao.rows.keys.toList())
+        assertTrue(repository.getDeletions().isEmpty())
+    }
+
+    @Test
+    fun `old deletions can be pruned`() = runTest {
+        val dao = FakeHistoryDao()
+        var now = 1_000L
+        val repository = repositoryAt(dao) { now }
+        val entry = summary(SummaryLength.SHORT, "short")
+        repository.recordResultRemoval(entry, entry.lengthResults.getValue(SummaryLength.SHORT))
+        now = 9_000L
+        repository.recordResultRemoval(entry, HistoryLengthResult(SummaryLength.LONG, "x"))
+
+        repository.pruneDeletions(olderThan = 5_000L)
+
+        assertEquals(listOf(9_000L), repository.getDeletions().map { it.deletedAt })
     }
 }

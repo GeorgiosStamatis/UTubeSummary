@@ -18,6 +18,8 @@ data class HistorySummary(
     /** Earlier results that were replaced as the current one for their length by another profile/language. */
     val alternatives: List<HistoryLengthResult> = emptyList(),
     val pinned: Boolean = false,
+    /** When the pin was last changed (pinned or unpinned), 0 if never; the latest change wins when devices sync. */
+    val pinnedAt: Long = 0L,
 ) {
 
     val activeResult: HistoryLengthResult?

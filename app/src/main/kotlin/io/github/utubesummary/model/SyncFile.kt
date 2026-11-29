@@ -1,0 +1,161 @@
+package io.github.utubesummary.model
+
+import kotlinx.serialization.Serializable
+
+/** The version of the sync file format this app writes. A file with a higher version is not read. */
+const val SYNC_FORMAT_VERSION = 1
+
+/** Marks a file as written by this app. */
+const val SYNC_FILE_APP = "utubesummary"
+
+/**
+ * What one device writes into the sync folder (`history-<deviceId>.json`): its whole History and its
+ * remembered deletions. Separate from the domain model on purpose: this is a file format other devices
+ * (and later versions) read, so it changes only deliberately.
+ */
+@Serializable
+data class SyncFile(
+    val format: Int = SYNC_FORMAT_VERSION,
+    val app: String = SYNC_FILE_APP,
+    val deviceId: String,
+    val deviceName: String,
+    val writtenAt: Long,
+    val entries: List<SyncEntry> = emptyList(),
+    val deletions: List<SyncDeletion> = emptyList(),
+)
+
+@Serializable
+data class SyncEntry(
+    val title: String,
+    val author: String = "",
+    val createdOn: Long = 0L,
+    /** [SummaryType] name. */
+    val type: String,
+    /** [VideoSubtype] name, or null. */
+    val subtype: String? = null,
+    val sourceLink: String? = null,
+    val sourceText: String? = null,
+    /** [SummaryLength] name of the summary shown first. */
+    val length: String,
+    val pinned: Boolean = false,
+    val pinnedAt: Long = 0L,
+    /** Every summary of the entry. */
+    val results: List<SyncResult> = emptyList(),
+)
+
+@Serializable
+data class SyncResult(
+    /** [SummaryLength] name. */
+    val length: String,
+    val summary: String,
+    val provider: String? = null,
+    val model: String? = null,
+    val overview: String? = null,
+    val keyPoints: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val profileId: String? = null,
+    val profileName: String? = null,
+    val language: String? = null,
+    val createdOn: Long = 0L,
+    val sourceFingerprint: String? = null,
+)
+
+@Serializable
+data class SyncDeletion(
+    val entryKey: String,
+    val variantKey: String = "",
+    val deletedAt: Long,
+)
+
+/** This device as the sync sees it: a stable id (names its file) and the name shown to the user. */
+data class SyncDevice(val id: String, val name: String)
+
+/** The file name of a device's History in the sync folder. */
+fun syncFileName(deviceId: String): String = "history-$deviceId.json"
+
+private val syncFileNamePattern = Regex("""history-.+\.json""")
+
+/** Whether [fileName] looks like the History file of some device. */
+fun isSyncFileName(fileName: String): Boolean = syncFileNamePattern.matches(fileName)
+
+fun HistorySummary.toSyncEntry(): SyncEntry = SyncEntry(
+    title = title,
+    author = author,
+    createdOn = createdOn,
+    type = type.name,
+    subtype = subtype?.name,
+    sourceLink = sourceLink,
+    sourceText = sourceText,
+    length = length.name,
+    pinned = pinned,
+    pinnedAt = pinnedAt,
+    results = allResultsOldestFirst().map { it.toSyncResult() },
+)
+
+fun HistoryLengthResult.toSyncResult(): SyncResult = SyncResult(
+    length = length.name,
+    summary = summary,
+    provider = provider,
+    model = model,
+    overview = overview,
+    keyPoints = keyPoints,
+    tags = tags,
+    profileId = profileId,
+    profileName = profileName,
+    language = language,
+    createdOn = createdOn,
+    sourceFingerprint = sourceFingerprint,
+)
+
+/**
+ * The entry as a History entry of this device, or null when it cannot be read (an unknown type or a
+ * summary without a known length). The entry gets a new id: ids are only meaningful on one device.
+ */
+fun SyncEntry.toHistorySummary(): HistorySummary? {
+    val entryType = SummaryType.entries.firstOrNull { it.name == type } ?: return null
+    val shownLength = SummaryLength.entries.firstOrNull { it.name == length } ?: return null
+    val readResults = results.map { it.toHistoryResult() ?: return null }
+    if (readResults.isEmpty()) return null
+    val current = linkedMapOf<SummaryLength, HistoryLengthResult>()
+    val others = mutableListOf<HistoryLengthResult>()
+    // Newest of each length is the current one (the same rule as when a summary is added).
+    for (result in readResults.sortedByDescending { it.createdOn }) {
+        if (current.containsKey(result.length)) others += result else current[result.length] = result
+    }
+    return HistorySummary(
+        title = title,
+        author = author,
+        createdOn = createdOn,
+        length = shownLength,
+        type = entryType,
+        subtype = subtype?.let { name -> VideoSubtype.entries.firstOrNull { it.name == name } },
+        sourceLink = sourceLink,
+        sourceText = sourceText,
+        lengthResults = current,
+        alternatives = others,
+        pinned = pinned,
+        pinnedAt = pinnedAt,
+    )
+}
+
+private fun SyncResult.toHistoryResult(): HistoryLengthResult? {
+    val resultLength = SummaryLength.entries.firstOrNull { it.name == length } ?: return null
+    return HistoryLengthResult(
+        length = resultLength,
+        summary = summary,
+        provider = provider,
+        model = model,
+        overview = overview,
+        keyPoints = keyPoints,
+        tags = tags,
+        profileId = profileId,
+        profileName = profileName,
+        language = language,
+        createdOn = createdOn,
+        sourceFingerprint = sourceFingerprint,
+    )
+}
+
+fun HistoryDeletion.toSyncDeletion() = SyncDeletion(entryKey, variantKey, deletedAt)
+
+fun SyncDeletion.toHistoryDeletion() = HistoryDeletion(entryKey, variantKey, deletedAt)

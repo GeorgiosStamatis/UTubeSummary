@@ -7,6 +7,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
+import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
 import io.github.utubesummary.model.SummaryType
 
@@ -55,12 +56,26 @@ interface HistoryDao {
     @Query("SELECT * FROM history ORDER BY createdOn DESC")
     suspend fun getAll(): List<HistoryEntity>
 
-    @Query("UPDATE history SET pinned = :pinned WHERE id = :id")
-    suspend fun setPinned(id: String, pinned: Boolean)
+    @Query("UPDATE history SET pinned = :pinned, pinnedAt = :pinnedAt WHERE id = :id")
+    suspend fun setPinned(id: String, pinned: Boolean, pinnedAt: Long)
 
     @Query("DELETE FROM history WHERE id = :id")
     suspend fun deleteById(id: String)
 
     @Query("DELETE FROM history WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
+
+    // Remembered deletions, for syncing History between devices.
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDeletion(deletion: HistoryDeletionEntity)
+
+    @Query("SELECT * FROM history_deletions")
+    suspend fun getDeletions(): List<HistoryDeletionEntity>
+
+    @Query("DELETE FROM history_deletions WHERE entryKey = :entryKey AND variantKey IN (:variantKeys)")
+    suspend fun deleteDeletions(entryKey: String, variantKeys: List<String>)
+
+    @Query("DELETE FROM history_deletions WHERE deletedAt < :cutoff")
+    suspend fun pruneDeletions(cutoff: Long)
 }

@@ -114,6 +114,13 @@ install this build **over** it. *Expected:* no crash on first start; provider, k
 History entries are still there; old entries open in the detail view, show their summary, and can be
 pinned/deleted; no profile label is wrong (older entries count as “Default”).
 
+**1.2b `P0` Update keeps data (migration 3→4, History sync groundwork).** Install the *previous* build (0.1.1),
+create at least 4 History entries (pin one, one with several summaries), then install this build **over**
+it. *Expected:* no crash on first start; every entry is still there and the pin is kept; then pin and unpin an
+entry, delete one with Undo, remove a single summary of an entry with Undo, search and filter by profile:
+everything behaves as before. (The upgrade adds a pin-time column and a table of remembered deletions; a
+mistake in it would crash the app at start, which only a device can show.)
+
 **1.3 `P2` Unreadable settings do not crash.** (Developer-only, optional) corrupt the settings file via
 `adb run-as … ` and start the app. *Expected:* the app starts with default settings instead of
 closing after the tutorial.

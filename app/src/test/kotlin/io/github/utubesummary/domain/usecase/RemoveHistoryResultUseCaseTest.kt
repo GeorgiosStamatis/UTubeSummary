@@ -2,6 +2,7 @@ package io.github.utubesummary.domain.usecase
 
 import androidx.paging.PagingData
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
@@ -40,6 +41,19 @@ class RemoveHistoryResultUseCaseTest {
 
         useCase.undo(entry)
         assertEquals(entry, repository.items.single())
+    }
+
+    @Test
+    fun `removing one summary is remembered for syncing and undo forgets it`() = runTest {
+        val linked = entry.copy(sourceLink = "https://example.com/x")
+        val repository = FakeHistoryRepository().apply { items += linked; nowMillis = 42L }
+        val useCase = RemoveHistoryResultUseCase(repository)
+
+        useCase(linked, first)
+        assertEquals(listOf(HistoryDeletion("link:https://example.com/x", "a||MEDIUM", 42L)), repository.deletions)
+
+        useCase.undo(linked)
+        assertTrue(repository.deletions.isEmpty())
     }
 
     @Test

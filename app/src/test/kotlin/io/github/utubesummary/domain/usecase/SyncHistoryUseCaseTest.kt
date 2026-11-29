@@ -1,0 +1,247 @@
+package io.github.utubesummary.domain.usecase
+
+import io.github.utubesummary.domain.sync.SyncFileCodec
+import io.github.utubesummary.domain.sync.SyncFileReadResult
+import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
+import io.github.utubesummary.model.SYNC_FORMAT_VERSION
+import io.github.utubesummary.model.SyncDevice
+import io.github.utubesummary.model.SyncFile
+import io.github.utubesummary.model.SyncNotice
+import io.github.utubesummary.model.SyncOutcome
+import io.github.utubesummary.model.historyEntryKey
+import io.github.utubesummary.model.syncFileName
+import io.github.utubesummary.testutil.FakeHistoryRepository
+import io.github.utubesummary.testutil.FakeSyncFolder
+import io.github.utubesummary.testutil.TestClock
+import io.github.utubesummary.testutil.canonical
+import io.github.utubesummary.testutil.syncEntry
+import io.github.utubesummary.testutil.syncResult
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/**
+ * Three simulated devices share one folder. Each has its own History (a fake repository) and syncs
+ * through the same use case the app uses.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SyncHistoryUseCaseTest {
+
+    private val folder = FakeSyncFolder()
+    private val clock = TestClock(now = 1_000_000L)
+    private val a = "https://example.com/a"
+    private val b = "https://example.com/b"
+
+    private inner class Device(val id: String, val name: String, scope: TestScope) {
+        val history = FakeHistoryRepository()
+        val device = SyncDevice(id, name)
+        private val useCase = SyncHistoryUseCase(history, folder, clock, UnconfinedTestDispatcher(scope.testScheduler))
+
+        suspend fun sync(): SyncOutcome = useCase(device)
+
+        val state get() = canonical(history.items)
+    }
+
+    @Test
+    fun `an entry made on one device reaches the others`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+
+        assertEquals(SyncOutcome.Synced(added = 0, removed = 0), phone.sync())
+        assertEquals(SyncOutcome.Synced(added = 1, removed = 0), tablet.sync())
+
+        assertEquals(phone.state, tablet.state)
+        assertEquals(listOf(syncFileName("phone"), syncFileName("tablet")), folder.files.keys.toList().sorted())
+    }
+
+    @Test
+    fun `three devices converge after everyone has synced twice`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet1 = Device("t1", "Tablet 1", this)
+        val tablet2 = Device("t2", "Tablet 2", this)
+        phone.history.items += syncEntry(a, syncResult("a-phone", at = 10), id = "p1")
+        tablet1.history.items += syncEntry(a, syncResult("a-tablet", at = 20, profile = "quick_brief"), id = "t1")
+        tablet1.history.items += syncEntry(b, syncResult("b", at = 5), id = "t2", pinned = true, pinnedAt = 6)
+        tablet2.history.items += syncEntry("https://example.com/c", syncResult("c", at = 7), id = "u1")
+
+        listOf(phone, tablet1, tablet2, phone, tablet1, tablet2).forEach { it.sync() }
+
+        assertEquals(phone.state, tablet1.state)
+        assertEquals(tablet1.state, tablet2.state)
+        assertEquals(3, phone.history.items.size)
+        assertTrue(phone.history.items.single { historyEntryKey(it) == "link:$b" }.pinned)
+        assertEquals(2, phone.history.items.single { historyEntryKey(it) == "link:$a" }.allResultsOldestFirst().size)
+    }
+
+    @Test
+    fun `a deletion travels to the other devices`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        phone.sync()
+        tablet.sync()
+
+        clock.now += 1000
+        phone.history.nowMillis = clock.now
+        phone.history.deleteSummary("p1")
+        phone.sync()
+        val outcome = tablet.sync()
+
+        assertEquals(SyncOutcome.Synced(added = 0, removed = 1), outcome)
+        assertTrue(tablet.history.items.isEmpty())
+        assertTrue(tablet.history.deletions.isEmpty(), "a deletion that came from another device is not recorded as ours")
+    }
+
+    @Test
+    fun `a stale device does not bring a deleted entry back`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        phone.sync()
+        tablet.sync()
+
+        clock.now += 1000
+        phone.history.nowMillis = clock.now
+        phone.history.deleteSummary("p1")
+        phone.sync()
+        // The tablet still holds the entry in its file and only now syncs.
+        tablet.sync()
+        phone.sync()
+
+        assertTrue(phone.history.items.isEmpty())
+        assertTrue(tablet.history.items.isEmpty())
+    }
+
+    @Test
+    fun `a summary made after the deletion brings the entry back`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.history.items += syncEntry(a, syncResult("old", at = 10), id = "p1")
+        phone.sync()
+        tablet.sync()
+        clock.now += 1000
+        phone.history.nowMillis = clock.now
+        phone.history.deleteSummary("p1")
+        phone.sync()
+
+        tablet.history.items.clear()
+        tablet.history.items += syncEntry(a, syncResult("new", at = clock.now + 500), id = "t9")
+        tablet.sync()
+        phone.sync()
+
+        assertEquals(listOf("new"), phone.history.items.single().allResultsOldestFirst().map { it.summary })
+        assertEquals(phone.state, tablet.state)
+    }
+
+    @Test
+    fun `the own file is written only when something changed`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+
+        phone.sync()
+        clock.now += 5_000
+        phone.sync()
+        assertEquals(1, folder.writes.size)
+
+        phone.history.items += syncEntry(b, syncResult("another", at = 20), id = "p2")
+        phone.sync()
+        assertEquals(2, folder.writes.size)
+    }
+
+    @Test
+    fun `a file of a newer version is reported and the others are still merged`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        phone.sync()
+        val newer = SyncFileCodec.encode(SyncFile(deviceId = "future", deviceName = "New tablet", writtenAt = 1L))
+            .replace("\"format\": $SYNC_FORMAT_VERSION", "\"format\": ${SYNC_FORMAT_VERSION + 1}")
+        folder.plant(syncFileName("future"), newer)
+
+        val outcome = tablet.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(added = 1, removed = 0, notices = listOf(SyncNotice.NewerVersion("New tablet"))),
+            outcome,
+        )
+        assertEquals(1, tablet.history.items.size)
+    }
+
+    @Test
+    fun `a damaged file is skipped with a notice`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        folder.plant(syncFileName("broken"), "{ this is not a sync file")
+
+        val outcome = phone.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(
+                added = 0,
+                removed = 0,
+                notices = listOf(SyncNotice.UnreadableFile(syncFileName("broken"))),
+            ),
+            outcome,
+        )
+        assertTrue(syncFileName("phone") in folder.files)
+    }
+
+    @Test
+    fun `other files in the folder are ignored`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        folder.plant("notes.txt", "hello")
+        folder.plant("history-backup.json.tmp", "x")
+
+        assertEquals(SyncOutcome.Synced(added = 0, removed = 0), phone.sync())
+    }
+
+    @Test
+    fun `an unreachable folder fails the sync and changes nothing`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val entry = syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        phone.history.items += entry
+        folder.unreachable = true
+
+        val outcome = phone.sync()
+
+        assertTrue(outcome is SyncOutcome.Failed)
+        assertEquals(listOf(entry), phone.history.items)
+        assertTrue(folder.writes.isEmpty())
+    }
+
+    @Test
+    fun `deletions older than 90 days are forgotten and no longer published`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
+        phone.history.nowMillis = clock.now
+        phone.history.deleteSummary("p1")
+        phone.sync()
+        assertTrue(readFile("phone").deletions.isNotEmpty())
+
+        clock.now += HISTORY_DELETION_RETENTION_MILLIS + 1
+        phone.sync()
+
+        assertTrue(phone.history.deletions.isEmpty())
+        assertTrue(readFile("phone").deletions.isEmpty())
+    }
+
+    @Test
+    fun `renaming a device rewrites its file under the same name`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.sync()
+        val renamed = SyncHistoryUseCase(phone.history, folder, clock, UnconfinedTestDispatcher(testScheduler))
+
+        renamed(SyncDevice("phone", "Old phone"))
+
+        assertEquals(1, folder.files.size)
+        assertEquals("Old phone", readFile("phone").deviceName)
+    }
+
+    private fun readFile(deviceId: String): SyncFile =
+        (SyncFileCodec.decode(folder.files.getValue(syncFileName(deviceId))) as SyncFileReadResult.Ok).file
+}

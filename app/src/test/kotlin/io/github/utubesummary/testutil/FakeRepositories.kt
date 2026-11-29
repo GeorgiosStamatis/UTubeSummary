@@ -3,9 +3,13 @@ package io.github.utubesummary.testutil
 import androidx.paging.PagingData
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
+import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
+import io.github.utubesummary.model.historyEntryKey
+import io.github.utubesummary.model.historyVariantKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -67,9 +71,18 @@ class FakeHistoryRepository : HistoryRepository {
         return emptyFlow()
     }
 
+    /** The time the fake uses for pin changes and deletions. */
+    var nowMillis = 0L
+
+    /** The deletions remembered for syncing, like the real store does. */
+    val deletions = mutableListOf<HistoryDeletion>()
+
     override suspend fun setPinned(id: String, pinned: Boolean) {
         pinCalls += id to pinned
         this.pinned[id] = pinned
+        items.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { index ->
+            items[index] = items[index].copy(pinned = pinned, pinnedAt = nowMillis)
+        }
     }
 
     override suspend fun addSummary(summary: HistorySummary) {
@@ -77,10 +90,20 @@ class FakeHistoryRepository : HistoryRepository {
         items.add(summary)
     }
 
-    override suspend fun replaceSummary(summary: HistorySummary) = addSummary(summary)
+    override suspend fun replaceSummary(summary: HistorySummary) {
+        forgetDeletionsOf(summary)
+        addSummary(summary)
+    }
 
     override suspend fun addSummaries(summaries: List<HistorySummary>) {
+        summaries.forEach { forgetDeletionsOf(it) }
         items.addAll(summaries)
+    }
+
+    private fun forgetDeletionsOf(summary: HistorySummary) {
+        val key = historyEntryKey(summary) ?: return
+        val variants = (summary.lengthResults.values + summary.alternatives).map { historyVariantKey(it) } + ""
+        deletions.removeAll { it.entryKey == key && it.variantKey in variants }
     }
 
     override suspend fun getAllSourceLinks(): List<String> = items.mapNotNull { it.sourceLink }
@@ -89,6 +112,24 @@ class FakeHistoryRepository : HistoryRepository {
 
     override suspend fun deleteSummary(id: String) {
         deleted += id
+        items.firstOrNull { it.id == id }?.let { entry ->
+            historyEntryKey(entry)?.let { deletions += HistoryDeletion(it, "", nowMillis) }
+        }
         items.removeAll { it.id == id }
+    }
+
+    override suspend fun recordResultRemoval(summary: HistorySummary, result: HistoryLengthResult) {
+        historyEntryKey(summary)?.let { deletions += HistoryDeletion(it, historyVariantKey(result), nowMillis) }
+    }
+
+    override suspend fun getDeletions(): List<HistoryDeletion> = deletions.toList()
+
+    override suspend fun pruneDeletions(olderThan: Long) {
+        deletions.removeAll { it.deletedAt < olderThan }
+    }
+
+    override suspend fun applySyncResult(upserts: List<HistorySummary>, deleteIds: List<String>) {
+        upserts.forEach { addSummary(it) }
+        items.removeAll { it.id in deleteIds }
     }
 }
