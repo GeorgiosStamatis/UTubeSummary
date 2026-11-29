@@ -581,6 +581,17 @@ and length the **newer** summary wins; other summaries are kept side by side; th
 deletion removes what was made before it (and is remembered for about 90 days), but a summary made afterwards
 brings the entry back.
 
+**Snapshots and Restore.** After a successful sync, once a day, the app also saves a dated copy of your whole History
+in the same folder (`snapshot-YYYY-MM-DD.json`). The last 7 days and one copy for each of the 3 months before are
+kept; older ones are deleted by the app. Open them with *Settings → Sync between devices → Snapshots*. Tap a snapshot
+to **Restore** it: the dialog names the day, the number of entries and the device that wrote it, and says what
+happens. **Restore replaces the History of this device with the snapshot, and at the next sync (it runs at once) your
+other devices follow:** entries that are not in the snapshot disappear everywhere. Before it replaces anything the
+app keeps the History you had as **Before the last restore** (the list shows it first), so a wrong restore can be
+undone by restoring that copy; only the copy of the last restore is kept. Entries that were only on a device that had
+not synced yet are not lost, and anything made after the restore is kept. Snapshots are plain, readable files like the
+device files: delete any of them in the cloud drive whenever you want.
+
 Other settings: **Wi-Fi only** makes the automatic syncs wait for Wi-Fi (**Sync now** always works, on any network).
 If a sync fails, the app does not retry on its own: the next automatic sync is the retry. Tap **Folder** to choose
 another folder (it is checked first), **This device** to rename it, **Turn off** to stop (also cancels a sync that
@@ -709,6 +720,8 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **The summary is outdated** | Open the entry in History and tap **Update**. |
 | **The app cannot write in this folder** / **This folder does not show the files…** / **The folder cannot be reached** (Sync) | Open the cloud app (Google Drive…) and check it is signed in and the folder still exists; choose the folder again (**Choose folder again**) or another folder. |
 | **Sync failed: …** | The folder was not reachable (offline, signed out, folder removed). Nothing was changed on this device; the next automatic sync tries again, or tap **Sync now**. |
+| **Restore failed: …** / **A sync is running…** / **Turn sync on first.** | Restore needs sync to be on and no sync running; the copy of the current History has to be written first, so the folder must be reachable and writable. Nothing was changed on this device; try again in a moment. |
+| The Snapshots list is empty | The first snapshot is written after the next successful sync (one per day, from any of your devices). |
 | A change does not sync by itself | Automatic syncs start a minute after a change, when you open or leave the app, and wait for a network (and for Wi-Fi with **Wi-Fi only**). Android can delay background work a few minutes in battery saver; tap **Sync now** to go at once. |
 | The other device's changes do not appear | Tap **Sync now** on **both** devices; a cloud drive can take a minute to show a new file. Check that both use the same folder. |
 | Text-to-speech messages | Install or update a speech engine in the Android settings. |

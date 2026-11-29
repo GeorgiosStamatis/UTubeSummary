@@ -191,4 +191,22 @@
     <string name="sync_wifi_only">Wi-Fi فقط</string>
     <string name="sync_wifi_only_hint">تنتظر المزامنة التلقائية شبكة Wi-Fi. زر «مزامنة الآن» يعمل دائمًا.</string>
     <string name="sync_automatic_hint">تعمل المزامنة تلقائيًا عند فتح التطبيق، وبعد دقيقة من أي تغيير، وعند مغادرة التطبيق. وإذا لم تتوفر شبكة فإنها تنتظر حتى تتوفر.</string>
+    <string name="sync_snapshots">اللقطات</string>
+    <string name="sync_snapshots_hint">نسخ مؤرخة من سجلك في المجلد. استرجع إحداها إذا حدث خطأ ما.</string>
+    <string name="snapshots_title">اللقطات</string>
+    <string name="snapshots_explain">تُحفظ نسخة من سجلك في مجلد المزامنة مرة واحدة يوميًا بعد مزامنة ناجحة. يتم الاحتفاظ بآخر 7 أيام ونسخة واحدة لكل شهر من الأشهر الثلاثة السابقة.</string>
+    <string name="snapshots_empty">لا توجد لقطة بعد. تُكتب أول لقطة بعد المزامنة الناجحة التالية.</string>
+    <string name="snapshots_before_restore">قبل آخر استرجاع</string>
+    <string name="snapshots_before_restore_hint">السجل الذي كان على هذا الجهاز قبل استبداله آخر مرة مباشرة</string>
+    <string name="snapshots_reload">إعادة التحميل</string>
+    <string name="snapshots_restore_title">استرجاع هذه اللقطة؟</string>
+    <string name="snapshots_restore_text">سيُستبدل السجل على هذا الجهاز بلقطة %1$s (%2$d عنصرًا، كتبها %3$s). تُحذف العناصر غير الموجودة فيها هنا، وعند المزامنة التالية على أجهزتك الأخرى أيضًا. تُحفظ نسخة من السجل الحالي باسم «قبل آخر استرجاع».</string>
+    <string name="snapshots_restore">استرجاع</string>
+    <string name="snapshots_restored">تم استرجاع %1$d عنصرًا.</string>
+    <string name="snapshots_busy">هناك مزامنة قيد التشغيل. حاول مرة أخرى بعد قليل.</string>
+    <string name="snapshots_sync_off">قم بتشغيل المزامنة أولًا.</string>
+    <string name="snapshots_too_new">كُتبت هذه اللقطة بإصدار أحدث من التطبيق. حدّث التطبيق لاسترجاعها.</string>
+    <string name="snapshots_invalid">لا يمكن قراءة هذه اللقطة.</string>
+    <string name="snapshots_error">تعذرت قراءة المجلد: %1$s</string>
+    <string name="snapshots_restore_failed">فشل الاسترجاع: %1$s</string>
 </resources>

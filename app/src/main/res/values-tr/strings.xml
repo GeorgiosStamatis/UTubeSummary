@@ -204,4 +204,22 @@
     <string name="sync_wifi_only">Yalnızca Wi-Fi</string>
     <string name="sync_wifi_only_hint">Otomatik eşitlemeler Wi-Fi’yi bekler. “Şimdi eşitle” her zaman çalışır.</string>
     <string name="sync_automatic_hint">Eşitleme, uygulamayı açtığınızda, bir değişiklikten bir dakika sonra ve uygulamadan çıktığınızda kendiliğinden çalışır. Ağ yoksa, bir ağ olana kadar bekler.</string>
+    <string name="sync_snapshots">Anlık görüntüler</string>
+    <string name="sync_snapshots_hint">Klasördeki geçmişinizin tarihli kopyaları. Bir şey ters giderse birini geri yükleyin.</string>
+    <string name="snapshots_title">Anlık görüntüler</string>
+    <string name="snapshots_explain">Başarılı bir eşitlemeden sonra günde bir kez geçmişinizin bir kopyası eşitleme klasörüne kaydedilir. Son 7 gün ve önceki 3 ayın her biri için bir kopya saklanır.</string>
+    <string name="snapshots_empty">Henüz anlık görüntü yok. İlki bir sonraki başarılı eşitlemeden sonra yazılır.</string>
+    <string name="snapshots_before_restore">Son geri yüklemeden önce</string>
+    <string name="snapshots_before_restore_hint">Bu cihazın en son değiştirilmeden hemen önce sahip olduğu geçmiş</string>
+    <string name="snapshots_reload">Yeniden yükle</string>
+    <string name="snapshots_restore_title">Bu anlık görüntü geri yüklensin mi?</string>
+    <string name="snapshots_restore_text">Bu cihazdaki geçmiş, %1$s tarihli anlık görüntüyle (%2$d kayıt, yazan: %3$s) değiştirilecek. İçinde olmayan kayıtlar burada ve bir sonraki eşitlemede diğer cihazlarınızda da silinir. Geçerli geçmişin bir kopyası “Son geri yüklemeden önce” olarak saklanır.</string>
+    <string name="snapshots_restore">Geri yükle</string>
+    <string name="snapshots_restored">%1$d kayıt geri yüklendi.</string>
+    <string name="snapshots_busy">Bir eşitleme çalışıyor. Birazdan tekrar deneyin.</string>
+    <string name="snapshots_sync_off">Önce eşitlemeyi açın.</string>
+    <string name="snapshots_too_new">Bu anlık görüntü uygulamanın daha yeni bir sürümüyle yazılmış. Geri yüklemek için uygulamayı güncelleyin.</string>
+    <string name="snapshots_invalid">Bu anlık görüntü okunamıyor.</string>
+    <string name="snapshots_error">Klasör okunamıyor: %1$s</string>
+    <string name="snapshots_restore_failed">Geri yükleme başarısız: %1$s</string>
 </resources>

@@ -188,5 +188,23 @@
     <string name="sync_wifi_only">Pouze Wi-Fi</string>
     <string name="sync_wifi_only_hint">Automatická synchronizace čeká na Wi-Fi. Tlačítko Synchronizovat nyní funguje vždy.</string>
     <string name="sync_automatic_hint">Synchronizace probíhá sama při otevření aplikace, minutu po změně a při opuštění aplikace. Bez sítě počká, až bude dostupná.</string>
+    <string name="sync_snapshots">Snímky</string>
+    <string name="sync_snapshots_hint">Datované kopie vaší historie ve složce. Pokud se něco pokazí, jednu z nich obnovte.</string>
+    <string name="snapshots_title">Snímky</string>
+    <string name="snapshots_explain">Kopie vaší historie se jednou denně po úspěšné synchronizaci uloží do synchronizační složky. Uchovává se posledních 7 dní a po jedné kopii za každý ze 3 předchozích měsíců.</string>
+    <string name="snapshots_empty">Zatím není žádný snímek. První se zapíše po příští úspěšné synchronizaci.</string>
+    <string name="snapshots_before_restore">Před poslední obnovou</string>
+    <string name="snapshots_before_restore_hint">Historie, kterou toto zařízení mělo těsně předtím, než byla naposledy nahrazena</string>
+    <string name="snapshots_reload">Načíst znovu</string>
+    <string name="snapshots_restore_title">Obnovit tento snímek?</string>
+    <string name="snapshots_restore_text">Historie v tomto zařízení bude nahrazena snímkem z %1$s (%2$d záznamů, zapsal %3$s). Záznamy, které v něm nejsou, se odstraní zde a při příští synchronizaci i na vašich dalších zařízeních. Kopie aktuální historie se uchová jako „Před poslední obnovou“.</string>
+    <string name="snapshots_restore">Obnovit</string>
+    <string name="snapshots_restored">Obnoveno záznamů: %1$d.</string>
+    <string name="snapshots_busy">Právě probíhá synchronizace. Zkuste to za chvíli znovu.</string>
+    <string name="snapshots_sync_off">Nejdřív zapněte synchronizaci.</string>
+    <string name="snapshots_too_new">Tento snímek zapsala novější verze aplikace. Chcete-li ho obnovit, aktualizujte aplikaci.</string>
+    <string name="snapshots_invalid">Tento snímek nelze přečíst.</string>
+    <string name="snapshots_error">Složku nelze přečíst: %1$s</string>
+    <string name="snapshots_restore_failed">Obnovení se nezdařilo: %1$s</string>
 </resources>
 

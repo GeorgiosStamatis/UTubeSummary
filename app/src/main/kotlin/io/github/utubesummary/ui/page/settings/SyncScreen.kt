@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
@@ -63,6 +64,7 @@ import io.github.utubesummary.vm.SyncViewModel
 @Composable
 fun SyncScreen(
     onBack: () -> Unit,
+    onOpenSnapshots: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SyncViewModel = hiltViewModel<SyncViewModel>(),
 ) {
@@ -217,7 +219,7 @@ fun SyncScreen(
                         SettingItem(
                             title = stringResource(R.string.sync_now),
                             subtitle = if (state.working) stringResource(R.string.sync_running) else lastText,
-                            position = GroupPosition.BOTTOM,
+                            position = GroupPosition.MIDDLE,
                             enabled = !state.working,
                             iconBadge = { SyncBadge { Icon(Icons.Rounded.Sync, null, Modifier.size(20.dp)) } },
                             trailingContent = if (state.working) {
@@ -226,6 +228,14 @@ fun SyncScreen(
                                 null
                             },
                             onClick = viewModel::onSyncNow,
+                        )
+                        SettingItem(
+                            title = stringResource(R.string.sync_snapshots),
+                            subtitle = stringResource(R.string.sync_snapshots_hint),
+                            position = GroupPosition.BOTTOM,
+                            enabled = !state.working,
+                            iconBadge = { SyncBadge { Icon(Icons.Rounded.History, null, Modifier.size(20.dp)) } },
+                            onClick = onOpenSnapshots,
                         )
                     }
                     Text(

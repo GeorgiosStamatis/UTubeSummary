@@ -85,7 +85,9 @@ deletion to your other devices). API keys, settings, profiles and thumbnails are
 read and written through your cloud provider's own app; the developers receive nothing. After you turn it
 on, the sync starts by itself (when you open or leave the App and shortly after a change) as a short background
 job of Android's WorkManager; it sends the same files as **Sync now** and nothing else, and you can limit it to
-Wi-Fi. Anyone who can open
+Wi-Fi. Once a day it also writes a dated copy of the whole History into the same folder (`snapshot-<date>.json`; the
+last 7 days and one per month for 3 months are kept, and the copy kept before a restore); they contain the same
+data as the device files and you can delete them in the cloud drive at any time. Anyone who can open
 that cloud account can read the files, and the cloud provider handles them under its own policy. Turn the
 option off at any time (the files stay in the folder until you delete them there).
 

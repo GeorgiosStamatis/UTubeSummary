@@ -252,4 +252,22 @@
     <string name="sync_wifi_only">仅限 Wi-Fi</string>
     <string name="sync_wifi_only_hint">自动同步会等待 Wi-Fi。“立即同步”始终可用。</string>
     <string name="sync_automatic_hint">打开应用时、更改内容一分钟后以及离开应用时，同步会自动运行。没有网络时，会等到有网络再运行。</string>
+    <string name="sync_snapshots">快照</string>
+    <string name="sync_snapshots_hint">文件夹中带日期的历史记录副本。出问题时可以恢复其中一个。</string>
+    <string name="snapshots_title">快照</string>
+    <string name="snapshots_explain">每天在一次成功同步之后，会在同步文件夹中保存一份历史记录副本。保留最近 7 天的副本，以及之前 3 个月中每个月的一份。</string>
+    <string name="snapshots_empty">还没有快照。第一个快照会在下一次成功同步后写入。</string>
+    <string name="snapshots_before_restore">上次恢复之前</string>
+    <string name="snapshots_before_restore_hint">此设备在上次被替换之前的历史记录</string>
+    <string name="snapshots_reload">重新加载</string>
+    <string name="snapshots_restore_title">恢复此快照？</string>
+    <string name="snapshots_restore_text">此设备上的历史记录将被 %1$s 的快照替换（%2$d 条记录，由 %3$s 写入）。不在其中的条目会在此处删除，并在下次同步时从你的其他设备上一并删除。当前历史记录的副本会保留为“上次恢复之前”。</string>
+    <string name="snapshots_restore">恢复</string>
+    <string name="snapshots_restored">已恢复 %1$d 条记录。</string>
+    <string name="snapshots_busy">同步正在进行。请稍后再试。</string>
+    <string name="snapshots_sync_off">请先开启同步。</string>
+    <string name="snapshots_too_new">此快照由更新版本的应用写入。请更新应用后再恢复。</string>
+    <string name="snapshots_invalid">无法读取此快照。</string>
+    <string name="snapshots_error">无法读取文件夹：%1$s</string>
+    <string name="snapshots_restore_failed">恢复失败：%1$s</string>
 </resources>

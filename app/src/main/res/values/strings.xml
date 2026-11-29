@@ -315,4 +315,22 @@
     <string name="sync_wifi_only">Wi-Fi only</string>
     <string name="sync_wifi_only_hint">Automatic syncs wait for Wi-Fi. Sync now always works.</string>
     <string name="sync_automatic_hint">Sync runs by itself when you open the app, a minute after you change something and when you leave the app. Without a network it waits until there is one.</string>
+    <string name="sync_snapshots">Snapshots</string>
+    <string name="sync_snapshots_hint">Dated copies of your History in the folder. Restore one if something went wrong.</string>
+    <string name="snapshots_title">Snapshots</string>
+    <string name="snapshots_explain">A copy of your History is saved in the sync folder once a day, after a successful sync. The last 7 days and one copy for each of the 3 months before are kept.</string>
+    <string name="snapshots_empty">There is no snapshot yet. The first one is written after the next successful sync.</string>
+    <string name="snapshots_before_restore">Before the last restore</string>
+    <string name="snapshots_before_restore_hint">The History this device had just before it was last replaced</string>
+    <string name="snapshots_reload">Reload</string>
+    <string name="snapshots_restore_title">Restore this snapshot?</string>
+    <string name="snapshots_restore_text">The History on this device is replaced with the snapshot of %1$s (%2$d entries, written by %3$s). Entries that are not in it are removed here and, at the next sync, on your other devices too. A copy of the current History is kept as “Before the last restore”.</string>
+    <string name="snapshots_restore">Restore</string>
+    <string name="snapshots_restored">Restored %1$d entries.</string>
+    <string name="snapshots_busy">A sync is running. Try again in a moment.</string>
+    <string name="snapshots_sync_off">Turn sync on first.</string>
+    <string name="snapshots_too_new">This snapshot was written by a newer version of the app. Update the app to restore it.</string>
+    <string name="snapshots_invalid">This snapshot cannot be read.</string>
+    <string name="snapshots_error">The folder cannot be read: %1$s</string>
+    <string name="snapshots_restore_failed">Restore failed: %1$s</string>
 </resources>

@@ -728,6 +728,30 @@ sync runs by itself shortly after the network is back; no error is shown for the
 **19.17 `P2` Turn off stops it.** **Turn off**, make a change, leave the app. *Expected:* no sync runs (the files
 in the folder do not change) and **Last sync** keeps its old time. Turn on again: the first sync runs at once.
 
+**19.18 `P0` A snapshot appears, once a day.** After the update, **Sync now** on A. *Expected:* the Drive folder holds
+`snapshot-<today>.json` next to the `history-….json` files; **Sync now** again (and on B) does not add another one.
+*Settings → Sync between devices → Snapshots* lists today's day.
+
+**19.19 `P0` Restore on one device.** On A delete two entries and summarize something new, then open **Snapshots**,
+tap today's snapshot. *Expected:* the dialog names the day, the number of entries and the device, and says that
+entries not in it are removed here and on the other devices; after **Restore** the two entries are back, the new one
+is gone, a message says how many entries were restored, and **Before the last restore** appears first in the list.
+
+**19.20 `P0` The other devices follow.** After 19.19, **Sync now** on B (and on C). *Expected:* B shows exactly the
+restored History: the two entries are back, the new one is gone, pins as in the snapshot; syncing again on A and B
+changes nothing. Something made on B after the restore stays and reaches A.
+
+**19.21 `P1` Undo a restore.** Restore **Before the last restore**, sync both. *Expected:* the History is again as it
+was before 19.19 on A and on B.
+
+**19.22 `P1` Restore failures.** (a) Airplane mode, tap a snapshot: a clear "folder cannot be read" message, no crash.
+(b) Airplane mode right after the dialog, **Restore**: "Restore failed", the History is unchanged. (c) While a sync is
+running (tap **Sync now** and **Restore** quickly): "A sync is running", nothing changed.
+
+**19.23 `P2` Retention.** Change the phone's date forward day by day (or wait): at most one snapshot per day appears;
+after more than 7 days the older ones are deleted, except the newest of each of the last 3 months. The `history-….json`
+files and **Before the last restore** are never deleted.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -751,7 +775,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

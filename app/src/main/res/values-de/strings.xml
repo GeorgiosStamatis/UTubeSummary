@@ -291,4 +291,22 @@
     <string name="sync_wifi_only">Nur WLAN</string>
     <string name="sync_wifi_only_hint">Automatische Synchronisierungen warten auf WLAN. „Jetzt synchronisieren“ funktioniert immer.</string>
     <string name="sync_automatic_hint">Die Synchronisierung läuft von selbst, wenn du die App öffnest, eine Minute nach einer Änderung und wenn du die App verlässt. Ohne Netzwerk wartet sie, bis eines da ist.</string>
+    <string name="sync_snapshots">Schnappschüsse</string>
+    <string name="sync_snapshots_hint">Datierte Kopien deines Verlaufs im Ordner. Stelle einen wieder her, wenn etwas schiefgelaufen ist.</string>
+    <string name="snapshots_title">Schnappschüsse</string>
+    <string name="snapshots_explain">Einmal am Tag nach einer erfolgreichen Synchronisierung wird eine Kopie deines Verlaufs im Synchronisierungsordner gespeichert. Aufbewahrt werden die letzten 7 Tage und je eine Kopie der 3 Monate davor.</string>
+    <string name="snapshots_empty">Es gibt noch keinen Schnappschuss. Der erste wird nach der nächsten erfolgreichen Synchronisierung geschrieben.</string>
+    <string name="snapshots_before_restore">Vor der letzten Wiederherstellung</string>
+    <string name="snapshots_before_restore_hint">Der Verlauf, den dieses Gerät direkt vor dem letzten Ersetzen hatte</string>
+    <string name="snapshots_reload">Neu laden</string>
+    <string name="snapshots_restore_title">Diesen Schnappschuss wiederherstellen?</string>
+    <string name="snapshots_restore_text">Der Verlauf auf diesem Gerät wird durch den Schnappschuss vom %1$s ersetzt (%2$d Einträge, geschrieben von %3$s). Einträge, die darin nicht enthalten sind, werden hier und bei der nächsten Synchronisierung auch auf deinen anderen Geräten entfernt. Eine Kopie des aktuellen Verlaufs bleibt als „Vor der letzten Wiederherstellung“ erhalten.</string>
+    <string name="snapshots_restore">Wiederherstellen</string>
+    <string name="snapshots_restored">%1$d Einträge wiederhergestellt.</string>
+    <string name="snapshots_busy">Eine Synchronisierung läuft gerade. Versuche es gleich noch einmal.</string>
+    <string name="snapshots_sync_off">Schalte zuerst die Synchronisierung ein.</string>
+    <string name="snapshots_too_new">Dieser Schnappschuss wurde von einer neueren Version der App geschrieben. Aktualisiere die App, um ihn wiederherzustellen.</string>
+    <string name="snapshots_invalid">Dieser Schnappschuss kann nicht gelesen werden.</string>
+    <string name="snapshots_error">Der Ordner kann nicht gelesen werden: %1$s</string>
+    <string name="snapshots_restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
 </resources>

@@ -214,6 +214,8 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`domain/provider/SyncFolder.kt`** / **`data/provider/SafSyncFolder.kt`**: the shared folder through the Storage Access Framework; deletions are remembered in the `history_deletions` table (90 days)
 - **`domain/sync/SyncTrigger.kt`**: when it syncs by itself (app foreground after 5 min, 60 s after a change, at once on leaving the app with a change pending); the repository tells it about user changes (`HistoryChangeListener`), never about sync results
 - **`domain/provider/SyncScheduler.kt`** / **`data/provider/WorkManagerSyncScheduler.kt`** / **`data/work/SyncWorker.kt`**: one unique WorkManager job (network constraint, Wi-Fi only switch), no retry by itself; the worker reaches `SyncNowUseCase` through a Hilt entry point
+- **`domain/usecase/SnapshotUseCases.kt`**: daily snapshot after a successful sync (`SnapshotHistoryUseCase`, `snapshot-YYYY-MM-DD.json`, retention in `domain/sync/SnapshotRetention.kt`: 7 newest + newest of the 3 months before), list, read, **Restore**; **`domain/sync/RestorePlan.kt`**: a restore records an entry deletion at time T for every current entry and re-stamps the snapshot's summaries and pins after T, so the other devices follow at the next merge (`HistoryRepository.restoreHistory`); the copy before the last restore is `snapshot-before-restore.json`
+- **`ui/page/settings/SnapshotsScreen.kt`** + **`vm/SnapshotsViewModel.kt`**: the Snapshots screen
 - **`ui/page/settings/SyncScreen.kt`** + **`vm/SyncViewModel.kt`**: the Sync screen
 
 #### LLM Integration (`llm/`)

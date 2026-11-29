@@ -322,4 +322,22 @@
     <string name="sync_wifi_only">Somente Wi-Fi</string>
     <string name="sync_wifi_only_hint">As sincronizações automáticas esperam pelo Wi-Fi. «Sincronizar agora» sempre funciona.</string>
     <string name="sync_automatic_hint">A sincronização acontece sozinha ao abrir o app, um minuto depois de uma alteração e ao sair do app. Sem rede, ela espera até haver uma.</string>
+    <string name="sync_snapshots">Instantâneos</string>
+    <string name="sync_snapshots_hint">Cópias datadas do seu histórico na pasta. Restaure uma se algo der errado.</string>
+    <string name="snapshots_title">Instantâneos</string>
+    <string name="snapshots_explain">Uma vez por dia, após uma sincronização bem-sucedida, uma cópia do seu histórico é salva na pasta de sincronização. São mantidos os últimos 7 dias e uma cópia de cada um dos 3 meses anteriores.</string>
+    <string name="snapshots_empty">Ainda não há nenhum instantâneo. O primeiro é gravado após a próxima sincronização bem-sucedida.</string>
+    <string name="snapshots_before_restore">Antes da última restauração</string>
+    <string name="snapshots_before_restore_hint">O histórico que este dispositivo tinha logo antes de ser substituído pela última vez</string>
+    <string name="snapshots_reload">Recarregar</string>
+    <string name="snapshots_restore_title">Restaurar este instantâneo?</string>
+    <string name="snapshots_restore_text">O histórico deste dispositivo será substituído pelo instantâneo de %1$s (%2$d entradas, gravado por %3$s). As entradas que não estão nele serão removidas aqui e, na próxima sincronização, também nos seus outros dispositivos. Uma cópia do histórico atual é mantida como “Antes da última restauração”.</string>
+    <string name="snapshots_restore">Restaurar</string>
+    <string name="snapshots_restored">%1$d entradas restauradas.</string>
+    <string name="snapshots_busy">Há uma sincronização em andamento. Tente novamente em instantes.</string>
+    <string name="snapshots_sync_off">Ative a sincronização primeiro.</string>
+    <string name="snapshots_too_new">Este instantâneo foi gravado por uma versão mais recente do app. Atualize o app para restaurá-lo.</string>
+    <string name="snapshots_invalid">Não é possível ler este instantâneo.</string>
+    <string name="snapshots_error">Não é possível ler a pasta: %1$s</string>
+    <string name="snapshots_restore_failed">Falha na restauração: %1$s</string>
 </resources>

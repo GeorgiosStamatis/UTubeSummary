@@ -322,4 +322,22 @@
     <string name="sync_wifi_only">Solo Wi-Fi</string>
     <string name="sync_wifi_only_hint">Las sincronizaciones automáticas esperan a una red Wi-Fi. «Sincronizar ahora» siempre funciona.</string>
     <string name="sync_automatic_hint">La sincronización se hace sola al abrir la app, un minuto después de cambiar algo y al salir de la app. Sin red, espera hasta que haya una.</string>
+    <string name="sync_snapshots">Instantáneas</string>
+    <string name="sync_snapshots_hint">Copias con fecha de tu historial en la carpeta. Restaura una si algo salió mal.</string>
+    <string name="snapshots_title">Instantáneas</string>
+    <string name="snapshots_explain">Una vez al día, tras una sincronización correcta, se guarda una copia de tu historial en la carpeta de sincronización. Se conservan los últimos 7 días y una copia de cada uno de los 3 meses anteriores.</string>
+    <string name="snapshots_empty">Todavía no hay ninguna instantánea. La primera se escribe tras la próxima sincronización correcta.</string>
+    <string name="snapshots_before_restore">Antes de la última restauración</string>
+    <string name="snapshots_before_restore_hint">El historial que tenía este dispositivo justo antes de ser reemplazado por última vez</string>
+    <string name="snapshots_reload">Recargar</string>
+    <string name="snapshots_restore_title">¿Restaurar esta instantánea?</string>
+    <string name="snapshots_restore_text">El historial de este dispositivo se reemplazará por la instantánea del %1$s (%2$d entradas, escrita por %3$s). Las entradas que no estén en ella se eliminarán aquí y, en la próxima sincronización, también en tus otros dispositivos. Se conserva una copia del historial actual como «Antes de la última restauración».</string>
+    <string name="snapshots_restore">Restaurar</string>
+    <string name="snapshots_restored">Se restauraron %1$d entradas.</string>
+    <string name="snapshots_busy">Hay una sincronización en curso. Inténtalo de nuevo en un momento.</string>
+    <string name="snapshots_sync_off">Activa primero la sincronización.</string>
+    <string name="snapshots_too_new">Esta instantánea fue escrita por una versión más reciente de la app. Actualiza la app para restaurarla.</string>
+    <string name="snapshots_invalid">No se puede leer esta instantánea.</string>
+    <string name="snapshots_error">No se puede leer la carpeta: %1$s</string>
+    <string name="snapshots_restore_failed">Error al restaurar: %1$s</string>
 </resources>

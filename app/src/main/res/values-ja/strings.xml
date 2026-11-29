@@ -216,4 +216,22 @@
     <string name="sync_wifi_only">Wi-Fi のみ</string>
     <string name="sync_wifi_only_hint">自動同期は Wi-Fi を待ってから実行されます。「今すぐ同期」はいつでも使えます。</string>
     <string name="sync_automatic_hint">同期は、アプリを開いたとき、変更の 1 分後、アプリを離れたときに自動で実行されます。ネットワークがないときは、接続されるまで待ちます。</string>
+    <string name="sync_snapshots">スナップショット</string>
+    <string name="sync_snapshots_hint">フォルダー内の履歴の日付付きコピーです。問題が起きたときは、どれかを復元してください。</string>
+    <string name="snapshots_title">スナップショット</string>
+    <string name="snapshots_explain">同期が成功した後、履歴のコピーが 1 日に 1 回、同期フォルダーに保存されます。直近 7 日分と、その前の 3 か月それぞれ 1 件ずつが保持されます。</string>
+    <string name="snapshots_empty">スナップショットはまだありません。最初のものは、次に同期が成功した後に作成されます。</string>
+    <string name="snapshots_before_restore">前回の復元の前</string>
+    <string name="snapshots_before_restore_hint">このデバイスが前回置き換えられる直前に持っていた履歴</string>
+    <string name="snapshots_reload">再読み込み</string>
+    <string name="snapshots_restore_title">このスナップショットを復元しますか？</string>
+    <string name="snapshots_restore_text">このデバイスの履歴は、%1$s のスナップショット（%2$d 件、作成: %3$s）に置き換えられます。その中にない項目はここで削除され、次回の同期で他のデバイスからも削除されます。現在の履歴のコピーは「前回の復元の前」として残ります。</string>
+    <string name="snapshots_restore">復元</string>
+    <string name="snapshots_restored">%1$d 件を復元しました。</string>
+    <string name="snapshots_busy">同期を実行中です。しばらくしてからもう一度お試しください。</string>
+    <string name="snapshots_sync_off">先に同期をオンにしてください。</string>
+    <string name="snapshots_too_new">このスナップショットは新しいバージョンのアプリで作成されました。復元するにはアプリを更新してください。</string>
+    <string name="snapshots_invalid">このスナップショットを読み取れません。</string>
+    <string name="snapshots_error">フォルダーを読み取れません: %1$s</string>
+    <string name="snapshots_restore_failed">復元に失敗しました: %1$s</string>
 </resources>

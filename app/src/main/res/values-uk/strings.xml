@@ -185,4 +185,22 @@
     <string name="sync_wifi_only">Лише Wi-Fi</string>
     <string name="sync_wifi_only_hint">Автоматична синхронізація чекає на Wi-Fi. «Синхронізувати зараз» працює завжди.</string>
     <string name="sync_automatic_hint">Синхронізація запускається сама, коли ви відкриваєте застосунок, через хвилину після змін і коли ви виходите із застосунку. Без мережі вона чекає, доки мережа з’явиться.</string>
+    <string name="sync_snapshots">Знімки</string>
+    <string name="sync_snapshots_hint">Датовані копії вашої історії в папці. Відновіть одну з них, якщо щось пішло не так.</string>
+    <string name="snapshots_title">Знімки</string>
+    <string name="snapshots_explain">Раз на день після успішної синхронізації копія вашої історії зберігається в папці синхронізації. Зберігаються останні 7 днів і по одній копії за кожен із 3 попередніх місяців.</string>
+    <string name="snapshots_empty">Знімків ще немає. Перший буде записано після наступної успішної синхронізації.</string>
+    <string name="snapshots_before_restore">Перед останнім відновленням</string>
+    <string name="snapshots_before_restore_hint">Історія, яку цей пристрій мав безпосередньо перед тим, як її востаннє замінили</string>
+    <string name="snapshots_reload">Оновити</string>
+    <string name="snapshots_restore_title">Відновити цей знімок?</string>
+    <string name="snapshots_restore_text">Історію на цьому пристрої буде замінено знімком від %1$s (%2$d записів, записав %3$s). Записи, яких у ньому немає, буде видалено тут і під час наступної синхронізації на ваших інших пристроях. Копію поточної історії буде збережено як «Перед останнім відновленням».</string>
+    <string name="snapshots_restore">Відновити</string>
+    <string name="snapshots_restored">Відновлено записів: %1$d.</string>
+    <string name="snapshots_busy">Триває синхронізація. Спробуйте ще раз за мить.</string>
+    <string name="snapshots_sync_off">Спершу увімкніть синхронізацію.</string>
+    <string name="snapshots_too_new">Цей знімок записала новіша версія застосунку. Оновіть застосунок, щоб відновити його.</string>
+    <string name="snapshots_invalid">Цей знімок неможливо прочитати.</string>
+    <string name="snapshots_error">Не вдається прочитати папку: %1$s</string>
+    <string name="snapshots_restore_failed">Не вдалося відновити: %1$s</string>
 </resources>
