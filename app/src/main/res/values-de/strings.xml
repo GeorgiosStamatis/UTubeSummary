@@ -309,4 +309,17 @@
     <string name="snapshots_invalid">Dieser Schnappschuss kann nicht gelesen werden.</string>
     <string name="snapshots_error">Der Ordner kann nicht gelesen werden: %1$s</string>
     <string name="snapshots_restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
+    <string name="sync_devices">Andere Geräte</string>
+    <string name="sync_devices_hint">Zeige die Geräte, die diesen Ordner nutzen, und entferne alte</string>
+    <string name="devices_title">Andere Geräte</string>
+    <string name="devices_explain">Jedes Gerät schreibt seine eigene Datei in den Synchronisierungsordner. Vergiss ein Gerät, das du nicht mehr nutzt: Seine Datei wird gelöscht und alles, was es hatte, bleibt auf diesem Gerät.</string>
+    <string name="devices_empty">Noch kein anderes Gerät nutzt diesen Ordner.</string>
+    <string name="devices_last">Zuletzt synchronisiert %1$s · %2$d Einträge</string>
+    <string name="devices_problem_newer">Von einer neueren Version der App geschrieben</string>
+    <string name="devices_problem_unreadable">Die Datei kann nicht gelesen werden</string>
+    <string name="devices_forget">Vergessen</string>
+    <string name="devices_forget_title">%1$s vergessen?</string>
+    <string name="devices_forget_text">Die Datei %1$s wird aus dem Ordner gelöscht. Ihre Einträge bleiben auf diesem Gerät, weil sie bereits zusammengeführt sind. Wird das Gerät noch benutzt, schreibt es seine Datei bei der nächsten Synchronisierung erneut und ist wieder dabei.</string>
+    <string name="devices_forgotten">Das Gerät wurde vergessen und seine Datei gelöscht.</string>
+    <string name="devices_forget_failed">Das Gerät konnte nicht vergessen werden: %1$s</string>
 </resources>

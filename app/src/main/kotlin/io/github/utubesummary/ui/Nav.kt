@@ -24,6 +24,9 @@ sealed interface Nav : NavKey {
     data object Snapshots : Nav
 
     @Serializable
+    data object Devices : Nav
+
+    @Serializable
     data object AdvancedSummarySetup : Nav
 
     @Serializable

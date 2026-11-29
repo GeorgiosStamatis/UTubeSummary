@@ -37,6 +37,12 @@ interface HistoryRepository {
      */
     suspend fun recordResultRemoval(summary: HistorySummary, result: HistoryLengthResult)
 
+    /**
+     * Remembers deletions that other devices made (when one of them is forgotten), so this device keeps passing
+     * them on. For the same entry or summary the newest deletion time is kept.
+     */
+    suspend fun recordDeletions(deletions: List<HistoryDeletion>)
+
     /** The remembered deletions of this device. */
     suspend fun getDeletions(): List<HistoryDeletion>
 

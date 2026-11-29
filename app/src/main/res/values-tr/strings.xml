@@ -222,4 +222,17 @@
     <string name="snapshots_invalid">Bu anlık görüntü okunamıyor.</string>
     <string name="snapshots_error">Klasör okunamıyor: %1$s</string>
     <string name="snapshots_restore_failed">Geri yükleme başarısız: %1$s</string>
+    <string name="sync_devices">Diğer cihazlar</string>
+    <string name="sync_devices_hint">Bu klasörü kullanan cihazları görün ve eskileri unutun</string>
+    <string name="devices_title">Diğer cihazlar</string>
+    <string name="devices_explain">Her cihaz eşitleme klasörüne kendi dosyasını yazar. Artık kullanmadığınız bir cihazı unutun: dosyası silinir ve sahip olduğu her şey bu cihazda kalır.</string>
+    <string name="devices_empty">Bu klasörü henüz kullanan başka cihaz yok.</string>
+    <string name="devices_last">Son eşitleme %1$s · %2$d kayıt</string>
+    <string name="devices_problem_newer">Uygulamanın daha yeni bir sürümüyle yazılmış</string>
+    <string name="devices_problem_unreadable">Dosya okunamıyor</string>
+    <string name="devices_forget">Unut</string>
+    <string name="devices_forget_title">%1$s unutulsun mu?</string>
+    <string name="devices_forget_text">%1$s dosyası klasörden silinir. Kayıtları zaten birleştirildiği için bu cihazda kalır. O cihaz hâlâ kullanılıyorsa bir sonraki eşitlemede dosyasını yeniden yazar ve geri döner.</string>
+    <string name="devices_forgotten">Cihaz unutuldu ve dosyası silindi.</string>
+    <string name="devices_forget_failed">Cihaz unutulamadı: %1$s</string>
 </resources>

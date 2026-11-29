@@ -203,4 +203,17 @@
     <string name="snapshots_invalid">Цей знімок неможливо прочитати.</string>
     <string name="snapshots_error">Не вдається прочитати папку: %1$s</string>
     <string name="snapshots_restore_failed">Не вдалося відновити: %1$s</string>
+    <string name="sync_devices">Інші пристрої</string>
+    <string name="sync_devices_hint">Перегляньте пристрої, що використовують цю папку, і забудьте старі</string>
+    <string name="devices_title">Інші пристрої</string>
+    <string name="devices_explain">Кожен пристрій записує власний файл у папку синхронізації. Забудьте пристрій, яким більше не користуєтеся: його файл буде видалено, а все, що він мав, залишиться на цьому пристрої.</string>
+    <string name="devices_empty">Цю папку ще не використовує жоден інший пристрій.</string>
+    <string name="devices_last">Остання синхронізація %1$s · %2$d записів</string>
+    <string name="devices_problem_newer">Записано новішою версією застосунку</string>
+    <string name="devices_problem_unreadable">Файл неможливо прочитати</string>
+    <string name="devices_forget">Забути</string>
+    <string name="devices_forget_title">Забути %1$s?</string>
+    <string name="devices_forget_text">Файл %1$s буде видалено з папки. Його записи залишаться на цьому пристрої, бо вже об’єднані. Якщо цей пристрій досі використовується, він знову запише свій файл під час наступної синхронізації й повернеться.</string>
+    <string name="devices_forgotten">Пристрій забуто, його файл видалено.</string>
+    <string name="devices_forget_failed">Не вдалося забути пристрій: %1$s</string>
 </resources>

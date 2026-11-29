@@ -206,5 +206,18 @@
     <string name="snapshots_invalid">Tento snímek nelze přečíst.</string>
     <string name="snapshots_error">Složku nelze přečíst: %1$s</string>
     <string name="snapshots_restore_failed">Obnovení se nezdařilo: %1$s</string>
+    <string name="sync_devices">Další zařízení</string>
+    <string name="sync_devices_hint">Zobrazí zařízení používající tuto složku a umožní zapomenout stará</string>
+    <string name="devices_title">Další zařízení</string>
+    <string name="devices_explain">Každé zařízení zapisuje do synchronizační složky vlastní soubor. Zařízení, které už nepoužíváte, zapomeňte: jeho soubor se smaže a vše, co mělo, zůstane v tomto zařízení.</string>
+    <string name="devices_empty">Tuto složku zatím nepoužívá žádné jiné zařízení.</string>
+    <string name="devices_last">Naposledy synchronizováno %1$s · %2$d záznamů</string>
+    <string name="devices_problem_newer">Zapsáno novější verzí aplikace</string>
+    <string name="devices_problem_unreadable">Soubor nelze přečíst</string>
+    <string name="devices_forget">Zapomenout</string>
+    <string name="devices_forget_title">Zapomenout zařízení %1$s?</string>
+    <string name="devices_forget_text">Soubor %1$s se ze složky smaže. Jeho záznamy zůstanou v tomto zařízení, protože už jsou sloučené. Pokud se toto zařízení stále používá, při další synchronizaci svůj soubor zapíše znovu a vrátí se.</string>
+    <string name="devices_forgotten">Zařízení bylo zapomenuto a jeho soubor smazán.</string>
+    <string name="devices_forget_failed">Zařízení se nepodařilo zapomenout: %1$s</string>
 </resources>
 

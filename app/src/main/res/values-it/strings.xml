@@ -335,4 +335,17 @@
     <string name="snapshots_invalid">Impossibile leggere questa istantanea.</string>
     <string name="snapshots_error">Impossibile leggere la cartella: %1$s</string>
     <string name="snapshots_restore_failed">Ripristino non riuscito: %1$s</string>
+    <string name="sync_devices">Altri dispositivi</string>
+    <string name="sync_devices_hint">Vedi i dispositivi che usano questa cartella e dimentica quelli vecchi</string>
+    <string name="devices_title">Altri dispositivi</string>
+    <string name="devices_explain">Ogni dispositivo scrive il proprio file nella cartella di sincronizzazione. Dimentica un dispositivo che non usi più: il suo file viene eliminato e tutto ciò che aveva resta su questo dispositivo.</string>
+    <string name="devices_empty">Nessun altro dispositivo usa ancora questa cartella.</string>
+    <string name="devices_last">Ultima sincronizzazione %1$s · %2$d voci</string>
+    <string name="devices_problem_newer">Scritto da una versione più recente dell’app</string>
+    <string name="devices_problem_unreadable">Il file non può essere letto</string>
+    <string name="devices_forget">Dimentica</string>
+    <string name="devices_forget_title">Dimenticare %1$s?</string>
+    <string name="devices_forget_text">Il file %1$s viene eliminato dalla cartella. Le sue voci restano su questo dispositivo perché sono già state unite. Se quel dispositivo è ancora in uso, riscriverà il suo file alla prossima sincronizzazione e tornerà.</string>
+    <string name="devices_forgotten">Il dispositivo è stato dimenticato e il suo file eliminato.</string>
+    <string name="devices_forget_failed">Impossibile dimenticare il dispositivo: %1$s</string>
 </resources>

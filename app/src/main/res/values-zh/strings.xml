@@ -270,4 +270,17 @@
     <string name="snapshots_invalid">无法读取此快照。</string>
     <string name="snapshots_error">无法读取文件夹：%1$s</string>
     <string name="snapshots_restore_failed">恢复失败：%1$s</string>
+    <string name="sync_devices">其他设备</string>
+    <string name="sync_devices_hint">查看使用此文件夹的设备，并忘记旧设备</string>
+    <string name="devices_title">其他设备</string>
+    <string name="devices_explain">每台设备都会向同步文件夹写入自己的文件。忘记不再使用的设备：它的文件会被删除，它拥有的所有内容仍保留在此设备上。</string>
+    <string name="devices_empty">还没有其他设备使用此文件夹。</string>
+    <string name="devices_last">上次同步 %1$s · %2$d 条记录</string>
+    <string name="devices_problem_newer">由更新版本的应用写入</string>
+    <string name="devices_problem_unreadable">无法读取该文件</string>
+    <string name="devices_forget">忘记</string>
+    <string name="devices_forget_title">忘记 %1$s？</string>
+    <string name="devices_forget_text">文件 %1$s 将从文件夹中删除。它的条目已经合并，因此会保留在此设备上。如果该设备仍在使用，它会在下次同步时重新写入文件并回来。</string>
+    <string name="devices_forgotten">已忘记该设备并删除其文件。</string>
+    <string name="devices_forget_failed">无法忘记该设备：%1$s</string>
 </resources>

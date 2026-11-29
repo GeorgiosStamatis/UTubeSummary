@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Sync
@@ -65,6 +66,7 @@ import io.github.utubesummary.vm.SyncViewModel
 fun SyncScreen(
     onBack: () -> Unit,
     onOpenSnapshots: () -> Unit,
+    onOpenDevices: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SyncViewModel = hiltViewModel<SyncViewModel>(),
 ) {
@@ -232,10 +234,18 @@ fun SyncScreen(
                         SettingItem(
                             title = stringResource(R.string.sync_snapshots),
                             subtitle = stringResource(R.string.sync_snapshots_hint),
-                            position = GroupPosition.BOTTOM,
+                            position = GroupPosition.MIDDLE,
                             enabled = !state.working,
                             iconBadge = { SyncBadge { Icon(Icons.Rounded.History, null, Modifier.size(20.dp)) } },
                             onClick = onOpenSnapshots,
+                        )
+                        SettingItem(
+                            title = stringResource(R.string.sync_devices),
+                            subtitle = stringResource(R.string.sync_devices_hint),
+                            position = GroupPosition.BOTTOM,
+                            enabled = !state.working,
+                            iconBadge = { SyncBadge { Icon(Icons.Rounded.Devices, null, Modifier.size(20.dp)) } },
+                            onClick = onOpenDevices,
                         )
                     }
                     Text(

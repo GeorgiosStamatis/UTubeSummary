@@ -175,6 +175,15 @@ class HistoryRepositoryImpl @Inject constructor(
         changes.onHistoryChanged()
     }
 
+    override suspend fun recordDeletions(deletions: List<HistoryDeletion>) {
+        writeMutex.withLock {
+            val known = historyDao.getDeletions().associateBy { it.entryKey to it.variantKey }
+            deletions
+                .filter { deletion -> (known[deletion.entryKey to deletion.variantKey]?.deletedAt ?: Long.MIN_VALUE) < deletion.deletedAt }
+                .forEach { historyDao.insertDeletion(it.toDeletionEntity()) }
+        }
+    }
+
     override suspend fun getDeletions(): List<HistoryDeletion> = historyDao.getDeletions().map { it.toDeletion() }
 
     override suspend fun pruneDeletions(olderThan: Long) = historyDao.pruneDeletions(olderThan)

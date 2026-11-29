@@ -340,4 +340,17 @@
     <string name="snapshots_invalid">No se puede leer esta instantánea.</string>
     <string name="snapshots_error">No se puede leer la carpeta: %1$s</string>
     <string name="snapshots_restore_failed">Error al restaurar: %1$s</string>
+    <string name="sync_devices">Otros dispositivos</string>
+    <string name="sync_devices_hint">Mira los dispositivos que usan esta carpeta y olvida los antiguos</string>
+    <string name="devices_title">Otros dispositivos</string>
+    <string name="devices_explain">Cada dispositivo escribe su propio archivo en la carpeta de sincronización. Olvida un dispositivo que ya no usas: se borra su archivo y todo lo que tenía se queda en este dispositivo.</string>
+    <string name="devices_empty">Todavía ningún otro dispositivo usa esta carpeta.</string>
+    <string name="devices_last">Última sincronización %1$s · %2$d entradas</string>
+    <string name="devices_problem_newer">Escrito por una versión más reciente de la app</string>
+    <string name="devices_problem_unreadable">No se puede leer el archivo</string>
+    <string name="devices_forget">Olvidar</string>
+    <string name="devices_forget_title">¿Olvidar %1$s?</string>
+    <string name="devices_forget_text">El archivo %1$s se borra de la carpeta. Sus entradas se quedan en este dispositivo porque ya están combinadas. Si ese dispositivo sigue en uso, volverá a escribir su archivo en su próxima sincronización y reaparecerá.</string>
+    <string name="devices_forgotten">El dispositivo se olvidó y su archivo se borró.</string>
+    <string name="devices_forget_failed">No se pudo olvidar el dispositivo: %1$s</string>
 </resources>

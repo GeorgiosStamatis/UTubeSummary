@@ -23,6 +23,7 @@ import io.github.utubesummary.ui.page.onboarding.OnboardingScreen
 import io.github.utubesummary.ui.page.settings.AdvancedSummarySetupScreen
 import io.github.utubesummary.ui.page.settings.SummaryProfilesScreen
 import io.github.utubesummary.ui.page.settings.SettingsScreen
+import io.github.utubesummary.ui.page.settings.DevicesScreen
 import io.github.utubesummary.ui.page.settings.SnapshotsScreen
 import io.github.utubesummary.ui.page.settings.SyncScreen
 import io.github.utubesummary.vm.AppStartAction
@@ -110,7 +111,12 @@ fun AppNavigation(
                 SyncScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onOpenSnapshots = { backStack.add(Nav.Snapshots) },
+                    onOpenDevices = { backStack.add(Nav.Devices) },
                 )
+            }
+
+            entry<Nav.Devices> {
+                DevicesScreen(onBack = { backStack.removeLastOrNull() })
             }
 
             entry<Nav.Snapshots> {

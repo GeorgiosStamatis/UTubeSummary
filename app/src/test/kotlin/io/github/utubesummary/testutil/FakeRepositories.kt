@@ -122,6 +122,16 @@ class FakeHistoryRepository : HistoryRepository {
         historyEntryKey(summary)?.let { deletions += HistoryDeletion(it, historyVariantKey(result), nowMillis) }
     }
 
+    override suspend fun recordDeletions(deletions: List<HistoryDeletion>) {
+        deletions.forEach { new ->
+            val old = this.deletions.firstOrNull { it.entryKey == new.entryKey && it.variantKey == new.variantKey }
+            if (old == null || old.deletedAt < new.deletedAt) {
+                this.deletions.remove(old)
+                this.deletions += new
+            }
+        }
+    }
+
     override suspend fun getDeletions(): List<HistoryDeletion> = deletions.toList()
 
     override suspend fun pruneDeletions(olderThan: Long) {

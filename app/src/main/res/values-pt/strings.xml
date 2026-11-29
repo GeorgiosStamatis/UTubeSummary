@@ -340,4 +340,17 @@
     <string name="snapshots_invalid">Não é possível ler este instantâneo.</string>
     <string name="snapshots_error">Não é possível ler a pasta: %1$s</string>
     <string name="snapshots_restore_failed">Falha na restauração: %1$s</string>
+    <string name="sync_devices">Outros dispositivos</string>
+    <string name="sync_devices_hint">Veja os dispositivos que usam esta pasta e esqueça os antigos</string>
+    <string name="devices_title">Outros dispositivos</string>
+    <string name="devices_explain">Cada dispositivo grava seu próprio arquivo na pasta de sincronização. Esqueça um dispositivo que você não usa mais: o arquivo dele é apagado e tudo o que ele tinha permanece neste dispositivo.</string>
+    <string name="devices_empty">Nenhum outro dispositivo usa esta pasta ainda.</string>
+    <string name="devices_last">Última sincronização %1$s · %2$d entradas</string>
+    <string name="devices_problem_newer">Gravado por uma versão mais recente do app</string>
+    <string name="devices_problem_unreadable">Não é possível ler o arquivo</string>
+    <string name="devices_forget">Esquecer</string>
+    <string name="devices_forget_title">Esquecer %1$s?</string>
+    <string name="devices_forget_text">O arquivo %1$s é apagado da pasta. As entradas dele permanecem neste dispositivo, pois já foram mescladas. Se esse dispositivo ainda estiver em uso, ele gravará o arquivo novamente na próxima sincronização e voltará.</string>
+    <string name="devices_forgotten">O dispositivo foi esquecido e o arquivo dele foi apagado.</string>
+    <string name="devices_forget_failed">Não foi possível esquecer o dispositivo: %1$s</string>
 </resources>

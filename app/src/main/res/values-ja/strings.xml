@@ -234,4 +234,17 @@
     <string name="snapshots_invalid">このスナップショットを読み取れません。</string>
     <string name="snapshots_error">フォルダーを読み取れません: %1$s</string>
     <string name="snapshots_restore_failed">復元に失敗しました: %1$s</string>
+    <string name="sync_devices">他のデバイス</string>
+    <string name="sync_devices_hint">このフォルダーを使っているデバイスを表示し、古いものを削除します</string>
+    <string name="devices_title">他のデバイス</string>
+    <string name="devices_explain">各デバイスは同期フォルダーに自分のファイルを書き込みます。使わなくなったデバイスを削除すると、そのファイルが削除され、そのデバイスが持っていた内容はこのデバイスに残ります。</string>
+    <string name="devices_empty">このフォルダーを使っている他のデバイスはまだありません。</string>
+    <string name="devices_last">最終同期 %1$s · %2$d 件</string>
+    <string name="devices_problem_newer">新しいバージョンのアプリで書き込まれました</string>
+    <string name="devices_problem_unreadable">ファイルを読み取れません</string>
+    <string name="devices_forget">削除</string>
+    <string name="devices_forget_title">%1$s を削除しますか？</string>
+    <string name="devices_forget_text">フォルダーからファイル %1$s が削除されます。そのエントリはすでに統合済みなので、このデバイスに残ります。そのデバイスがまだ使われている場合は、次回の同期でファイルを書き直し、再び一覧に戻ります。</string>
+    <string name="devices_forgotten">デバイスを削除し、そのファイルを削除しました。</string>
+    <string name="devices_forget_failed">デバイスを削除できませんでした: %1$s</string>
 </resources>

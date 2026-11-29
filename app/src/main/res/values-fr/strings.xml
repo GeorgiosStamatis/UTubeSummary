@@ -338,4 +338,17 @@
     <string name="snapshots_invalid">Cet instantané est illisible.</string>
     <string name="snapshots_error">Le dossier est illisible : %1$s</string>
     <string name="snapshots_restore_failed">Échec de la restauration : %1$s</string>
+    <string name="sync_devices">Autres appareils</string>
+    <string name="sync_devices_hint">Voir les appareils qui utilisent ce dossier et oublier les anciens</string>
+    <string name="devices_title">Autres appareils</string>
+    <string name="devices_explain">Chaque appareil écrit son propre fichier dans le dossier de synchronisation. Oubliez un appareil que vous n’utilisez plus : son fichier est supprimé et tout ce qu’il contenait reste sur cet appareil.</string>
+    <string name="devices_empty">Aucun autre appareil n’utilise encore ce dossier.</string>
+    <string name="devices_last">Dernière synchronisation %1$s · %2$d entrées</string>
+    <string name="devices_problem_newer">Écrit par une version plus récente de l’app</string>
+    <string name="devices_problem_unreadable">Le fichier est illisible</string>
+    <string name="devices_forget">Oublier</string>
+    <string name="devices_forget_title">Oublier %1$s ?</string>
+    <string name="devices_forget_text">Le fichier %1$s est supprimé du dossier. Ses entrées restent sur cet appareil car elles sont déjà fusionnées. Si cet appareil est toujours utilisé, il réécrira son fichier à sa prochaine synchronisation et reviendra.</string>
+    <string name="devices_forgotten">L’appareil a été oublié et son fichier supprimé.</string>
+    <string name="devices_forget_failed">Impossible d’oublier l’appareil : %1$s</string>
 </resources>

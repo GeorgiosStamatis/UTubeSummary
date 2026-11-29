@@ -333,4 +333,17 @@
     <string name="snapshots_invalid">This snapshot cannot be read.</string>
     <string name="snapshots_error">The folder cannot be read: %1$s</string>
     <string name="snapshots_restore_failed">Restore failed: %1$s</string>
+    <string name="sync_devices">Other devices</string>
+    <string name="sync_devices_hint">See the devices that use this folder and forget old ones</string>
+    <string name="devices_title">Other devices</string>
+    <string name="devices_explain">Each device writes its own file into the sync folder. Forget a device you no longer use: its file is deleted and everything it had stays on this device.</string>
+    <string name="devices_empty">No other device uses this folder yet.</string>
+    <string name="devices_last">Last synced %1$s · %2$d entries</string>
+    <string name="devices_problem_newer">Written by a newer version of the app</string>
+    <string name="devices_problem_unreadable">The file cannot be read</string>
+    <string name="devices_forget">Forget</string>
+    <string name="devices_forget_title">Forget %1$s?</string>
+    <string name="devices_forget_text">The file %1$s is deleted from the folder. Its entries stay on this device because they are already merged. If that device is still in use, it writes its file again at its next sync and comes back.</string>
+    <string name="devices_forgotten">The device was forgotten and its file deleted.</string>
+    <string name="devices_forget_failed">Could not forget the device: %1$s</string>
 </resources>
