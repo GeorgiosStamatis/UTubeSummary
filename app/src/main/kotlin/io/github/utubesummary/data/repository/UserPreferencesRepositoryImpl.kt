@@ -117,4 +117,22 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setSelectedProfileId(value: String) =
         updatePreferences { it.copy(selectedProfileId = value) }
+
+    override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
+        updatePreferences {
+            it.copy(
+                syncEnabled = enabled,
+                syncFolderUri = folderUri,
+                syncDeviceId = deviceId,
+                syncDeviceName = deviceName,
+            )
+        }
+
+    override suspend fun setSyncDeviceName(value: String) =
+        updatePreferences { it.copy(syncDeviceName = value) }
+
+    override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
+        updatePreferences {
+            it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)
+        }
 }

@@ -16,4 +16,7 @@ interface SyncFolder {
 
     /** Creates or replaces the file called [name]. */
     suspend fun write(name: String, content: String)
+
+    /** Deletes the file called [name]; nothing happens if it does not exist. */
+    suspend fun delete(name: String)
 }

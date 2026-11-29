@@ -40,4 +40,21 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setProfileEntries(value: List<ProfileEntry>) = update { it.copy(profileEntries = value) }
     override suspend fun setSelectedProfileId(value: String) = update { it.copy(selectedProfileId = value) }
+
+    override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
+        update {
+            it.copy(
+                syncEnabled = enabled,
+                syncFolderUri = folderUri,
+                syncDeviceId = deviceId,
+                syncDeviceName = deviceName,
+            )
+        }
+
+    override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
+
+    override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
+        update {
+            it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)
+        }
 }

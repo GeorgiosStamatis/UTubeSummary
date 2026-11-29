@@ -1,0 +1,276 @@
+package io.github.utubesummary.domain.usecase
+
+import io.github.utubesummary.model.SyncDevice
+import io.github.utubesummary.model.SyncFolderCheck
+import io.github.utubesummary.model.SyncOutcome
+import io.github.utubesummary.model.syncFileName
+import io.github.utubesummary.testutil.CountingIdGenerator
+import io.github.utubesummary.testutil.FakeDeviceNameProvider
+import io.github.utubesummary.testutil.FakeHistoryRepository
+import io.github.utubesummary.testutil.FakeSyncFolder
+import io.github.utubesummary.testutil.FakeSyncFolderAccess
+import io.github.utubesummary.testutil.FakeUserPreferencesRepository
+import io.github.utubesummary.testutil.TestClock
+import io.github.utubesummary.testutil.syncEntry
+import io.github.utubesummary.testutil.syncResult
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SyncSetupUseCasesTest {
+
+    private val folder = FakeSyncFolder()
+    private val preferences = FakeUserPreferencesRepository()
+    private val history = FakeHistoryRepository()
+    private val access = FakeSyncFolderAccess()
+    private val clock = TestClock(now = 9_000L)
+    private val treeUri = "content://drive/tree/folder"
+
+    private inner class Setup(scope: TestScope) {
+        private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
+        val check = CheckSyncFolderUseCase(folder, dispatcher)
+        val syncNow = SyncNowUseCase(preferences, SyncHistoryUseCase(history, folder, clock, dispatcher), clock)
+        val enable = EnableSyncUseCase(
+            preferences, access, check, syncNow, FakeDeviceNameProvider("Pixel 9"), CountingIdGenerator(), dispatcher,
+        )
+        val settings = GetSyncSettingsUseCase(preferences, access, dispatcher)
+    }
+
+    // --- the folder check ---
+
+    @Test
+    fun `a working folder passes the check and is left clean`() = runTest {
+        val result = Setup(this).check()
+
+        assertEquals(SyncFolderCheck.Ok, result)
+        assertTrue(folder.files.isEmpty(), "the test file is removed again")
+    }
+
+    @Test
+    fun `an unreachable folder is reported with its reason`() = runTest {
+        folder.unreachable = true
+
+        val result = Setup(this).check()
+
+        assertTrue(result is SyncFolderCheck.Unreachable)
+    }
+
+    @Test
+    fun `a folder that cannot be written fails the check`() = runTest {
+        folder.failWrites = true
+
+        assertEquals(SyncFolderCheck.CannotWrite, Setup(this).check())
+    }
+
+    @Test
+    fun `a folder that does not list new files fails the check`() = runTest {
+        folder.hideListing = true
+
+        assertEquals(SyncFolderCheck.CannotList, Setup(this).check())
+    }
+
+    @Test
+    fun `a folder that reads back something else fails the check`() = runTest {
+        folder.corruptReads = true
+
+        assertEquals(SyncFolderCheck.CannotReadBack, Setup(this).check())
+    }
+
+    // --- turning sync on ---
+
+    @Test
+    fun `turning sync on stores the setup and runs the first sync`() = runTest {
+        history.items += syncEntry("https://example.com/a", syncResult("mine", at = 10), id = "x")
+        val setup = Setup(this)
+
+        val result = setup.enable(treeUri, "  Kitchen tablet ")
+
+        assertEquals(EnableSyncResult.Enabled(SyncOutcome.Synced(added = 0, removed = 0)), result)
+        val prefs = preferences.prefs.value
+        assertTrue(prefs.syncEnabled)
+        assertEquals(treeUri, prefs.syncFolderUri)
+        assertEquals("Kitchen tablet", prefs.syncDeviceName)
+        assertEquals(12, prefs.syncDeviceId.length)
+        assertFalse(prefs.syncDeviceId.contains("-"))
+        assertEquals(listOf(treeUri), access.granted)
+        assertEquals(9_000L, prefs.syncLastTime)
+        assertEquals("", prefs.syncLastError)
+        assertTrue(syncFileName(prefs.syncDeviceId) in folder.files)
+    }
+
+    @Test
+    fun `a blank name gets the phone model`() = runTest {
+        Setup(this).enable(treeUri, "   ")
+
+        assertEquals("Pixel 9", preferences.prefs.value.syncDeviceName)
+    }
+
+    @Test
+    fun `the first sync brings in what the folder already holds`() = runTest {
+        val other = FakeHistoryRepository().apply {
+            items += syncEntry("https://example.com/b", syncResult("theirs", at = 5), id = "t1")
+        }
+        val otherDispatcher = UnconfinedTestDispatcher(testScheduler)
+        SyncHistoryUseCase(other, folder, clock, otherDispatcher)(SyncDevice("tablet", "Tablet"))
+
+        val result = Setup(this).enable(treeUri, "Phone")
+
+        assertEquals(EnableSyncResult.Enabled(SyncOutcome.Synced(added = 1, removed = 0)), result)
+        assertEquals(1, history.items.size)
+        assertEquals(1, preferences.prefs.value.syncLastAdded)
+    }
+
+    @Test
+    fun `a folder that fails the check leaves sync off and the settings unchanged`() = runTest {
+        folder.hideListing = true
+
+        val result = Setup(this).enable(treeUri, "Phone")
+
+        assertEquals(EnableSyncResult.FolderRejected(SyncFolderCheck.CannotList), result)
+        val prefs = preferences.prefs.value
+        assertFalse(prefs.syncEnabled)
+        assertEquals("", prefs.syncFolderUri)
+        assertEquals("", prefs.syncDeviceId)
+    }
+
+    @Test
+    fun `a rejected new folder keeps the old working one`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        val before = preferences.prefs.value
+        folder.failWrites = true
+
+        val result = setup.enable("content://other/tree/x", "Phone")
+
+        assertTrue(result is EnableSyncResult.FolderRejected)
+        assertEquals(before, preferences.prefs.value)
+    }
+
+    @Test
+    fun `choosing another folder keeps the device id`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        val id = preferences.prefs.value.syncDeviceId
+
+        setup.enable("content://other/tree/x", "Phone")
+
+        assertEquals(id, preferences.prefs.value.syncDeviceId)
+        assertEquals("content://other/tree/x", preferences.prefs.value.syncFolderUri)
+    }
+
+    @Test
+    fun `a folder permission that cannot be kept is reported as unreachable`() = runTest {
+        access.failGrant = true
+
+        val result = Setup(this).enable(treeUri, "Phone")
+
+        assertTrue((result as EnableSyncResult.FolderRejected).check is SyncFolderCheck.Unreachable)
+        assertFalse(preferences.prefs.value.syncEnabled)
+    }
+
+    // --- Sync now ---
+
+    @Test
+    fun `sync now does nothing while sync is off`() = runTest {
+        assertEquals(SyncNowResult.NotEnabled, Setup(this).syncNow())
+        assertTrue(folder.writes.isEmpty())
+    }
+
+    @Test
+    fun `sync now stores the time and the counts`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        clock.now = 20_000L
+
+        val result = setup.syncNow()
+
+        assertEquals(SyncNowResult.Done(SyncOutcome.Synced(added = 0, removed = 0)), result)
+        assertEquals(20_000L, preferences.prefs.value.syncLastTime)
+        assertEquals("", preferences.prefs.value.syncLastError)
+    }
+
+    @Test
+    fun `a failed sync stores the reason and keeps sync on`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        folder.unreachable = true
+        clock.now = 30_000L
+
+        val result = setup.syncNow() as SyncNowResult.Done
+
+        assertTrue(result.outcome is SyncOutcome.Failed)
+        val prefs = preferences.prefs.value
+        assertTrue(prefs.syncEnabled)
+        assertEquals(30_000L, prefs.syncLastTime)
+        assertTrue(prefs.syncLastError.isNotBlank())
+    }
+
+    @Test
+    fun `a second sync now while one is running is ignored`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        val release = CompletableDeferred<Unit>()
+        folder.onList = { release.await() }
+
+        val first = launch(UnconfinedTestDispatcher(testScheduler)) { setup.syncNow() }
+        runCurrent()
+        val second = setup.syncNow()
+        release.complete(Unit)
+        first.join()
+
+        assertEquals(SyncNowResult.AlreadyRunning, second)
+    }
+
+    // --- the other settings ---
+
+    @Test
+    fun `renaming a device stores the trimmed name and ignores a blank one`() = runTest {
+        val rename = RenameSyncDeviceUseCase(preferences)
+
+        rename("  Phone upstairs ")
+        rename("   ")
+
+        assertEquals("Phone upstairs", preferences.prefs.value.syncDeviceName)
+    }
+
+    @Test
+    fun `turning sync off keeps the folder, the device and the history`() = runTest {
+        val setup = Setup(this)
+        history.items += syncEntry("https://example.com/a", syncResult("mine", at = 10), id = "x")
+        setup.enable(treeUri, "Phone")
+        val id = preferences.prefs.value.syncDeviceId
+
+        DisableSyncUseCase(preferences)()
+
+        val prefs = preferences.prefs.value
+        assertFalse(prefs.syncEnabled)
+        assertEquals(treeUri, prefs.syncFolderUri)
+        assertEquals(id, prefs.syncDeviceId)
+        assertEquals(1, history.items.size)
+        assertEquals(SyncNowResult.NotEnabled, setup.syncNow())
+    }
+
+    @Test
+    fun `the settings show the folder by its name`() = runTest {
+        val setup = Setup(this)
+        access.names[treeUri] = "Summaries"
+        setup.enable(treeUri, "Phone")
+
+        val shown = setup.settings().first()
+
+        assertTrue(shown.enabled)
+        assertEquals("Summaries", shown.folderName)
+        assertEquals("Phone", shown.deviceName)
+        assertEquals(9_000L, shown.lastTime)
+    }
+}

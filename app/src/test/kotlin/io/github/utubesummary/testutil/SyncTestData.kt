@@ -85,24 +85,45 @@ class FakeSyncFolder : SyncFolder {
     /** Makes every call fail like an unreachable folder. */
     var unreachable = false
 
+    /** Makes writes fail while the folder can still be read (a folder without write permission). */
+    var failWrites = false
+
+    /** Writes work but the file never shows up in the listing (a cloud folder that does not list). */
+    var hideListing = false
+
+    /** Reads return something else than was written. */
+    var corruptReads = false
+
+    /** Called at the start of every listing; a test can make it wait to hold a sync half way. */
+    var onList: (suspend () -> Unit)? = null
+
     private var clock = 0L
     private val modified = mutableMapOf<String, Long>()
 
     override suspend fun list(): List<SyncFolderFile> {
+        onList?.invoke()
         if (unreachable) throw IOException("The folder cannot be reached.")
+        if (hideListing) return emptyList()
         return files.keys.map { SyncFolderFile(it, modified.getValue(it)) }
     }
 
     override suspend fun read(name: String): String {
         if (unreachable) throw IOException("The folder cannot be reached.")
-        return files[name] ?: throw IOException("No such file: $name")
+        val content = files[name] ?: throw IOException("No such file: $name")
+        return if (corruptReads) content + "?" else content
     }
 
     override suspend fun write(name: String, content: String) {
-        if (unreachable) throw IOException("The folder cannot be reached.")
+        if (unreachable || failWrites) throw IOException("The folder cannot be written.")
         files[name] = content
         writes += name
         modified[name] = ++clock
+    }
+
+    override suspend fun delete(name: String) {
+        if (unreachable) throw IOException("The folder cannot be reached.")
+        files.remove(name)
+        modified.remove(name)
     }
 
     /** Puts a file there as if another app version or a damaged copy had written it. */

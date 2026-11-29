@@ -34,6 +34,19 @@ data class UserPreferences(
     @ProtoNumber(17) val selectedProfileId: String = DEFAULT_PROFILE_ID,
     // "" = never chosen (falls back to useOriginalLanguage), see SummaryLanguage.kt
     @ProtoNumber(18) val summaryLanguage: String = "",
+    // History sync between devices (see SyncHistoryUseCase). Off until the user turns it on.
+    @ProtoNumber(19) val syncEnabled: Boolean = false,
+    /** The folder chosen with the file picker (a content address); never logged. */
+    @ProtoNumber(20) val syncFolderUri: String = "",
+    /** Random id of this device; names its file in the folder. Created when sync is first turned on. */
+    @ProtoNumber(21) val syncDeviceId: String = "",
+    @ProtoNumber(22) val syncDeviceName: String = "",
+    /** When the last sync ended (milliseconds since 1970), 0 if none. */
+    @ProtoNumber(23) val syncLastTime: Long = 0L,
+    @ProtoNumber(24) val syncLastAdded: Int = 0,
+    @ProtoNumber(25) val syncLastRemoved: Int = 0,
+    /** Why the last sync failed; empty when it worked. */
+    @ProtoNumber(26) val syncLastError: String = "",
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */

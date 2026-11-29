@@ -25,4 +25,12 @@ interface UserPreferencesRepository {
     suspend fun setAdditionalSystemPrompt(value: String)
     suspend fun setProfileEntries(value: List<ProfileEntry>)
     suspend fun setSelectedProfileId(value: String)
+
+    /** Turns History sync on or off and stores the folder and this device's id and name. */
+    suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String)
+
+    suspend fun setSyncDeviceName(value: String)
+
+    /** Stores how the last sync went; an empty [error] means it worked. */
+    suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String)
 }

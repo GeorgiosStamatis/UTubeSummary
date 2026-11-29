@@ -5,11 +5,16 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.utubesummary.data.provider.AndroidAppLocaleProvider
+import io.github.utubesummary.data.provider.AndroidDeviceNameProvider
 import io.github.utubesummary.data.provider.AndroidDocumentMetadataProvider
+import io.github.utubesummary.data.provider.SafSyncFolder
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
 import io.github.utubesummary.domain.provider.AppLocaleProvider
+import io.github.utubesummary.domain.provider.DeviceNameProvider
+import io.github.utubesummary.domain.provider.SyncFolder
+import io.github.utubesummary.domain.provider.SyncFolderAccess
 import io.github.utubesummary.domain.provider.ProviderConnectionChecker
 import io.github.utubesummary.data.provider.AndroidTextFileReader
 import io.github.utubesummary.data.provider.AndroidTextFileWriter
@@ -93,4 +98,15 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSummarizeContentUseCase(impl: SummarizeContentUseCaseImpl): SummarizeContentUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindSyncFolder(impl: SafSyncFolder): SyncFolder
+
+    @Binds
+    @Singleton
+    abstract fun bindSyncFolderAccess(impl: SafSyncFolder): SyncFolderAccess
+
+    @Binds
+    abstract fun bindDeviceNameProvider(impl: AndroidDeviceNameProvider): DeviceNameProvider
 }
