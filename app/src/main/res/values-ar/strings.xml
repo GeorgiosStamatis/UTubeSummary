@@ -231,4 +231,16 @@
     <string name="sync_backup_same_folder">اختر مجلدًا مختلفًا عن مجلد المزامنة.</string>
     <string name="snapshots_main_section">مجلد المزامنة</string>
     <string name="snapshots_backup_section">مجلد النسخ الاحتياطي</string>
+    <string name="saved_texts_title">النصوص المحفوظة</string>
+    <string name="saved_texts_description">احتفظ بنص الملخصات لطرح الأسئلة لاحقًا</string>
+    <string name="saved_texts_keep">الاحتفاظ بنص الملخصات</string>
+    <string name="saved_texts_keep_hint">يحفظ نص النسخة المكتوبة أو المقال على هذا الجهاز لتتمكن من طرح أسئلة عن عناصر السجل لاحقًا. يبقى على هذا الجهاز: ليس في النسخ الاحتياطي ولا في ملفات المزامنة.</string>
+    <string name="saved_texts_usage">%1$d نصًا محفوظًا · %2$s</string>
+    <string name="saved_texts_empty">لا توجد نصوص محفوظة</string>
+    <string name="saved_texts_clear">مسح النصوص المحفوظة</string>
+    <string name="saved_texts_clear_title">مسح كل النصوص المحفوظة؟</string>
+    <string name="saved_texts_clear_text">تبقى عناصر السجل. يُجلب نص العنصر مجددًا من رابطه عند طرح سؤال عنه في المرة القادمة.</string>
+    <string name="saved_texts_cleared">تم مسح النصوص المحفوظة.</string>
+    <string name="askSummaryOnly">أُجيب من الملخص فقط</string>
+    <string name="askUseSummary">أجب من الملخص بدلًا من ذلك</string>
 </resources>

@@ -69,6 +69,10 @@ data class ChatTurn(
     val question: String,
     val answer: String? = null,
     val error: SummaryException? = null,
+    /** The answer was made from the stored summaries because the text could not be read again. */
+    val summaryOnly: Boolean = false,
+    /** The text could not be read again, so the answer can be offered from the summaries. */
+    val sourceUnavailable: Boolean = false,
 )
 
 data class ChatState(

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Palette
@@ -105,6 +106,8 @@ fun rememberSettingsSearchState(
     val importSummariesSubtitle = stringResource(R.string.importSummariesDescription)
     val syncTitle = stringResource(R.string.sync_title)
     val syncSubtitle = stringResource(R.string.sync_description)
+    val savedTextsTitle = stringResource(R.string.saved_texts_title)
+    val savedTextsSubtitle = stringResource(R.string.saved_texts_description)
     val useAutoExtractLinkTitle = stringResource(R.string.useAutoExtractLink)
     val useAutoExtractLinkSubtitle = stringResource(R.string.useAutoExtractLinkDescription)
     val tutorialTitle = stringResource(R.string.tutorial)
@@ -359,6 +362,23 @@ fun rememberSettingsSearchState(
                     }
                 },
                 onClick = { onNav(Nav.Sync) }
+            ),
+            SearchableSetting(
+                id = "saved_texts",
+                title = savedTextsTitle,
+                subtitle = savedTextsSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Description,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = { onNav(Nav.SavedTexts) }
             ),
             SearchableSetting(
                 id = "auto_extract_url",

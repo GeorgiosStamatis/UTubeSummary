@@ -1,0 +1,88 @@
+package io.github.utubesummary.vm
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.utubesummary.domain.usecase.AskAboutHistoryEntryUseCase
+import io.github.utubesummary.domain.usecase.HistoryAnswer
+import io.github.utubesummary.model.ChatExchange
+import io.github.utubesummary.model.HistorySummary
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * The questions asked about History entries: one conversation per entry, kept in memory while the History screen
+ * is open and gone after that.
+ */
+@HiltViewModel
+class HistoryChatViewModel @Inject constructor(
+    private val askAboutHistoryEntry: AskAboutHistoryEntryUseCase,
+) : ViewModel() {
+
+    private val _chats = MutableStateFlow<Map<String, ChatState>>(emptyMap())
+    val chats: StateFlow<Map<String, ChatState>> = _chats.asStateFlow()
+
+    fun ask(entry: HistorySummary, question: String) {
+        val trimmed = question.trim()
+        val chat = chatOf(entry.id)
+        if (trimmed.isEmpty() || chat.isAsking) return
+        val earlier = exchangesOf(chat.turns)
+        update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true) }
+        viewModelScope.launch {
+            val answer = askAboutHistoryEntry(entry, earlier, trimmed)
+            finish(entry.id, chat.turns.size, answer)
+        }
+    }
+
+    /** The text of the entry could not be read again: answers the question of turn [turnIndex] from the summaries. */
+    fun answerFromSummary(entry: HistorySummary, turnIndex: Int) {
+        val chat = chatOf(entry.id)
+        val turn = chat.turns.getOrNull(turnIndex) ?: return
+        if (chat.isAsking || !turn.sourceUnavailable) return
+        val earlier = exchangesOf(chat.turns.take(turnIndex))
+        update(entry.id) { state ->
+            state.copy(
+                turns = state.turns.mapIndexed { index, t ->
+                    if (index == turnIndex) t.copy(error = null, sourceUnavailable = false) else t
+                },
+                isAsking = true,
+            )
+        }
+        viewModelScope.launch {
+            val answer = askAboutHistoryEntry(entry, earlier, turn.question, summaryOnly = true)
+            finish(entry.id, turnIndex, answer)
+        }
+    }
+
+    private fun chatOf(entryId: String): ChatState = _chats.value[entryId] ?: ChatState(canAsk = true)
+
+    private fun exchangesOf(turns: List<ChatTurn>): List<ChatExchange> =
+        turns.mapNotNull { turn -> turn.answer?.let { ChatExchange(turn.question, it) } }
+
+    private fun finish(entryId: String, turnIndex: Int, answer: HistoryAnswer) {
+        update(entryId) { state ->
+            val turns = state.turns.mapIndexed { index, turn ->
+                if (index != turnIndex) {
+                    turn
+                } else {
+                    when (answer) {
+                        is HistoryAnswer.Answer ->
+                            turn.copy(answer = answer.text, summaryOnly = answer.summaryOnly, error = null, sourceUnavailable = false)
+
+                        is HistoryAnswer.SourceUnavailable -> turn.copy(error = answer.error, sourceUnavailable = true)
+                        is HistoryAnswer.Failed -> turn.copy(error = answer.error, sourceUnavailable = false)
+                    }
+                }
+            }
+            state.copy(turns = turns, isAsking = false)
+        }
+    }
+
+    private fun update(entryId: String, transform: (ChatState) -> ChatState) {
+        _chats.update { it + (entryId to transform(it[entryId] ?: ChatState(canAsk = true))) }
+    }
+}

@@ -782,6 +782,41 @@ Delete two entries, restore today's snapshot from the backup section. *Expected:
 19.19). **Stop backing up** removes the section; the files in the cloud stay. With the cloud app signed out, **Sync now**
 still works and the Sync screen shows **Backup failed**.
 
+## 20. Ask about entries in History
+
+Needs a working AI provider. Use a YouTube video with subtitles and an article.
+
+**20.1 `P0` A new summary, then ask later.** Summarize a video. Close the app completely and open it again. Open the
+entry in **History** and scroll to the end. *Expected:* the box **Ask about this content** is there; a question about a
+detail of the video (not in the summary) is answered from the full text without a delay for fetching; *Settings →
+Saved texts* shows 1 text and its size.
+
+**20.2 `P0` An old entry fetches the text again.** Open an entry made **before** this version (or tap **Clear saved
+texts** first) and ask a question. *Expected:* the answer comes after a short wait (the text is fetched again); the
+next question is quick; *Saved texts* now counts that entry.
+
+**20.3 `P0` The text cannot be fetched.** Clear the saved texts, turn on airplane mode, ask a question about a video
+entry. *Expected:* the turn shows the reason and a button **Answer from the summary instead**; tapping it (with
+the network back or not) gives an answer marked **Answered from the summary only**.
+
+**20.4 `P1` Articles and pasted text.** Ask about an article entry (fetch or saved text) and about an entry made from
+pasted text (answer from its own text, nothing is fetched and nothing appears in *Saved texts*).
+
+**20.5 `P1` One conversation per entry.** Ask two questions on entry A, open entry B, ask one, go back to A. *Expected:*
+A shows its two questions and answers, B only its own; the second question uses the first as context. Leave the
+History screen and return: the conversations are gone. Tablet: the same in the right pane, and the typed text does
+not move to another entry.
+
+**20.6 `P1` Delete and clear.** Delete an entry: its text disappears from the count in *Saved texts*. **Clear saved
+texts** (confirm): the count is 0, the entries stay, the next question fetches again.
+
+**20.7 `P1` The switch.** Switch **Keep the text of summaries** off, summarize a video, then ask about it in History.
+*Expected:* it works (fetch, in memory only) and *Saved texts* still counts 0 for it. Switch it on again.
+
+**20.8 `P1` Not synced, not in the backup.** With sync on, check the Drive folder: the `history-….json` files and
+snapshots contain no transcript text (small files). On a second device the first question about the same entry
+fetches the text itself.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -805,7 +840,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

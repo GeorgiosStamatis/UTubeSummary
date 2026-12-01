@@ -244,4 +244,16 @@
     <string name="sync_backup_same_folder">Eşitleme klasöründen farklı bir klasör seçin.</string>
     <string name="snapshots_main_section">Eşitleme klasörü</string>
     <string name="snapshots_backup_section">Yedekleme klasörü</string>
+    <string name="saved_texts_title">Kaydedilen metinler</string>
+    <string name="saved_texts_description">Daha sonra soru sormak için özetlerin metnini sakla</string>
+    <string name="saved_texts_keep">Özetlerin metnini sakla</string>
+    <string name="saved_texts_keep_hint">Geçmiş kayıtları hakkında daha sonra soru sorabilmeniz için döküm veya makale metnini bu cihaza kaydeder. Bu cihazda kalır: yedeğe ve eşitleme dosyalarına girmez.</string>
+    <string name="saved_texts_usage">%1$d metin kayıtlı · %2$s</string>
+    <string name="saved_texts_empty">Kaydedilmiş metin yok</string>
+    <string name="saved_texts_clear">Kaydedilen metinleri temizle</string>
+    <string name="saved_texts_clear_title">Tüm kaydedilen metinler temizlensin mi?</string>
+    <string name="saved_texts_clear_text">Geçmiş kayıtlarınız kalır. Bir kaydın metni, onunla ilgili bir sonraki soruda bağlantısından yeniden alınır.</string>
+    <string name="saved_texts_cleared">Kaydedilen metinler temizlendi.</string>
+    <string name="askSummaryOnly">Yalnızca özetten yanıtlandı</string>
+    <string name="askUseSummary">Bunun yerine özetten yanıtla</string>
 </resources>

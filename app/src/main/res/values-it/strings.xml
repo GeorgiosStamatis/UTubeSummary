@@ -357,4 +357,16 @@
     <string name="sync_backup_same_folder">Scegli una cartella diversa da quella di sincronizzazione.</string>
     <string name="snapshots_main_section">Cartella di sincronizzazione</string>
     <string name="snapshots_backup_section">Cartella di backup</string>
+    <string name="saved_texts_title">Testi salvati</string>
+    <string name="saved_texts_description">Conserva il testo dei riassunti per fare domande più tardi</string>
+    <string name="saved_texts_keep">Conserva il testo dei riassunti</string>
+    <string name="saved_texts_keep_hint">Salva la trascrizione o il testo dell’articolo su questo dispositivo, così potrai fare domande sulle voci della cronologia più tardi. Resta su questo dispositivo: non è nel backup né nei file di sincronizzazione.</string>
+    <string name="saved_texts_usage">%1$d testi salvati · %2$s</string>
+    <string name="saved_texts_empty">Nessun testo salvato</string>
+    <string name="saved_texts_clear">Cancella i testi salvati</string>
+    <string name="saved_texts_clear_title">Cancellare tutti i testi salvati?</string>
+    <string name="saved_texts_clear_text">Le voci della cronologia restano. Il testo di una voce viene scaricato di nuovo dal suo link alla prossima domanda che la riguarda.</string>
+    <string name="saved_texts_cleared">Testi salvati cancellati.</string>
+    <string name="askSummaryOnly">Risposta basata solo sul riassunto</string>
+    <string name="askUseSummary">Rispondi invece dal riassunto</string>
 </resources>

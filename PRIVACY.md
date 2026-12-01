@@ -106,6 +106,13 @@ property, or (iii) protect the personal safety of users of the Application or th
   language and your other settings are stored only on your device.
   With each summary of a video or web page the App also stores a short fingerprint (a hash, not the
   text) of the content it was made from, so that "Update" can tell whether the source has changed.
+* **Saved texts (for questions about History entries):** the App saves the text it extracted for a summary
+  (a video transcript, an article, the text of a document) in a private folder of the App on your device, so you can
+  ask questions about the entry later (up to about 300 KB per entry). This folder is excluded from Android's cloud
+  backup and from device transfer, is never part of the sync files, the snapshots or the backup folder, and a text is
+  deleted together with its entry. The text leaves your device only when you ask a question, and then only to the AI
+  provider you configured, together with your question. In *Settings, Saved texts* you can switch the saving off and
+  clear all saved texts at any time.
 * **Things you start yourself:** sharing a summary or a profile, saving a summary as a Markdown file
   and exporting your History happen only when you choose them, and the file or text goes only where
   you send it. The App does not upload these.

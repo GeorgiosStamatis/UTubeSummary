@@ -225,4 +225,16 @@
     <string name="sync_backup_same_folder">Виберіть іншу папку, ніж папка синхронізації.</string>
     <string name="snapshots_main_section">Папка синхронізації</string>
     <string name="snapshots_backup_section">Папка резервних копій</string>
+    <string name="saved_texts_title">Збережені тексти</string>
+    <string name="saved_texts_description">Зберігати текст підсумків, щоб ставити запитання пізніше</string>
+    <string name="saved_texts_keep">Зберігати текст підсумків</string>
+    <string name="saved_texts_keep_hint">Зберігає транскрипцію або текст статті на цьому пристрої, щоб ви могли пізніше ставити запитання про записи історії. Він залишається на цьому пристрої: не потрапляє ні до резервної копії, ні до файлів синхронізації.</string>
+    <string name="saved_texts_usage">Збережено текстів: %1$d · %2$s</string>
+    <string name="saved_texts_empty">Немає збережених текстів</string>
+    <string name="saved_texts_clear">Очистити збережені тексти</string>
+    <string name="saved_texts_clear_title">Очистити всі збережені тексти?</string>
+    <string name="saved_texts_clear_text">Записи історії залишаться. Текст запису буде завантажено знову за його посиланням під час наступного запитання про нього.</string>
+    <string name="saved_texts_cleared">Збережені тексти очищено.</string>
+    <string name="askSummaryOnly">Відповідь лише за підсумком</string>
+    <string name="askUseSummary">Натомість відповісти за підсумком</string>
 </resources>

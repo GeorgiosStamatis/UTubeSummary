@@ -331,4 +331,16 @@
     <string name="sync_backup_same_folder">Wähle einen anderen Ordner als den Synchronisierungsordner.</string>
     <string name="snapshots_main_section">Synchronisierungsordner</string>
     <string name="snapshots_backup_section">Sicherungsordner</string>
+    <string name="saved_texts_title">Gespeicherte Texte</string>
+    <string name="saved_texts_description">Text der Zusammenfassungen für spätere Fragen behalten</string>
+    <string name="saved_texts_keep">Text der Zusammenfassungen behalten</string>
+    <string name="saved_texts_keep_hint">Speichert das Transkript oder den Artikeltext auf diesem Gerät, damit du später Fragen zu Verlaufseinträgen stellen kannst. Er bleibt auf diesem Gerät: nicht in der Sicherung und nicht in den Synchronisierungsdateien.</string>
+    <string name="saved_texts_usage">%1$d Texte gespeichert · %2$s</string>
+    <string name="saved_texts_empty">Keine gespeicherten Texte</string>
+    <string name="saved_texts_clear">Gespeicherte Texte löschen</string>
+    <string name="saved_texts_clear_title">Alle gespeicherten Texte löschen?</string>
+    <string name="saved_texts_clear_text">Deine Verlaufseinträge bleiben. Der Text eines Eintrags wird bei der nächsten Frage dazu erneut von seinem Link geladen.</string>
+    <string name="saved_texts_cleared">Gespeicherte Texte gelöscht.</string>
+    <string name="askSummaryOnly">Nur aus der Zusammenfassung beantwortet</string>
+    <string name="askUseSummary">Stattdessen aus der Zusammenfassung antworten</string>
 </resources>

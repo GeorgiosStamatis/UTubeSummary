@@ -114,8 +114,9 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   - Custom provider (any OpenAI-compatible endpoint: URL + optional token)
 
 - **Ask questions about a summary**: right after summarizing a video, article or document, ask
-  follow-up questions. The extracted text (e.g. the transcript) stays in memory only and is sent with
-  your question to your LLM provider; nothing extra is stored on the device
+  follow-up questions, also later about entries already in History. The extracted text (e.g. the
+  transcript) is sent with your question to your LLM provider; it is saved on the device for History entries
+  (private folder, outside the backup and the sync, switch and Clear in Settings, Saved texts)
 
 - **Import video summaries from another app**: Settings > Import video summaries reads a JSON backup
   and adds the videos to your History, skipping those already there
@@ -213,7 +214,8 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
 - **Share as Markdown**: title, author, source link, overview, key points, summary and tags
 - **Instant summary dialog**: profile and language pickers; changing one summarizes the text again
 - **Ask questions about a summary**: follow-up questions about the video, article or document you just
-  summarized, with earlier answers as context. The text is kept in memory only (last 3 inputs)
+  summarized or about any History entry, with earlier answers as context. The text is saved on the device
+  (Settings, Saved texts) and fetched again from the link when an old entry has none
 - **Import video summaries**: import another app's JSON backup from Settings; videos already in the
   History are skipped (same URL, and for YouTube the same video in any link form), original dates
   are kept

@@ -419,6 +419,7 @@ private fun SettingsContent(
                         onImportSummaries = onImportSummaries,
                         onExportHistory = onExportHistory,
                         onOpenSync = { onNav(Nav.Sync) },
+                        onOpenSavedTexts = { onNav(Nav.SavedTexts) },
                     )
                 }
 

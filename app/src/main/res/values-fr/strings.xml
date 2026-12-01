@@ -360,4 +360,16 @@
     <string name="sync_backup_same_folder">Choisissez un autre dossier que le dossier de synchronisation.</string>
     <string name="snapshots_main_section">Dossier de synchronisation</string>
     <string name="snapshots_backup_section">Dossier de sauvegarde</string>
+    <string name="saved_texts_title">Textes enregistrés</string>
+    <string name="saved_texts_description">Garder le texte des résumés pour poser des questions plus tard</string>
+    <string name="saved_texts_keep">Garder le texte des résumés</string>
+    <string name="saved_texts_keep_hint">Enregistre la transcription ou le texte de l’article sur cet appareil pour que vous puissiez poser des questions sur les entrées de l’historique plus tard. Il reste sur cet appareil : ni dans la sauvegarde ni dans les fichiers de synchronisation.</string>
+    <string name="saved_texts_usage">%1$d textes enregistrés · %2$s</string>
+    <string name="saved_texts_empty">Aucun texte enregistré</string>
+    <string name="saved_texts_clear">Effacer les textes enregistrés</string>
+    <string name="saved_texts_clear_title">Effacer tous les textes enregistrés ?</string>
+    <string name="saved_texts_clear_text">Vos entrées de l’historique restent. Le texte d’une entrée est récupéré de nouveau depuis son lien à la prochaine question qui la concerne.</string>
+    <string name="saved_texts_cleared">Textes enregistrés effacés.</string>
+    <string name="askSummaryOnly">Réponse à partir du résumé seulement</string>
+    <string name="askUseSummary">Répondre à partir du résumé</string>
 </resources>

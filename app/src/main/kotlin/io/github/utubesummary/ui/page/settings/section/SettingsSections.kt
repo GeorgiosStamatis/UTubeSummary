@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Palette
@@ -313,6 +314,7 @@ fun DataSettingsGroup(
     modifier: Modifier = Modifier,
     onExportHistory: () -> Unit = {},
     onOpenSync: () -> Unit = {},
+    onOpenSavedTexts: () -> Unit = {},
 ) {
     SettingsGroup(modifier = modifier) {
         SettingItem(
@@ -350,7 +352,7 @@ fun DataSettingsGroup(
         SettingItem(
             title = stringResource(id = R.string.sync_title),
             subtitle = stringResource(id = R.string.sync_description),
-            position = GroupPosition.BOTTOM,
+            position = GroupPosition.MIDDLE,
             iconBadge = {
                 val (bg, fg) = SettingBadges.advancedColors()
                 SettingIconBadge(bg, fg) {
@@ -362,6 +364,22 @@ fun DataSettingsGroup(
                 }
             },
             onClick = onOpenSync
+        )
+        SettingItem(
+            title = stringResource(id = R.string.saved_texts_title),
+            subtitle = stringResource(id = R.string.saved_texts_description),
+            position = GroupPosition.BOTTOM,
+            iconBadge = {
+                val (bg, fg) = SettingBadges.advancedColors()
+                SettingIconBadge(bg, fg) {
+                    Icon(
+                        Icons.Rounded.Description,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            },
+            onClick = onOpenSavedTexts
         )
     }
 }

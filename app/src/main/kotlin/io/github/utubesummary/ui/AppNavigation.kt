@@ -24,6 +24,7 @@ import io.github.utubesummary.ui.page.settings.AdvancedSummarySetupScreen
 import io.github.utubesummary.ui.page.settings.SummaryProfilesScreen
 import io.github.utubesummary.ui.page.settings.SettingsScreen
 import io.github.utubesummary.ui.page.settings.DevicesScreen
+import io.github.utubesummary.ui.page.settings.SavedTextsScreen
 import io.github.utubesummary.ui.page.settings.SnapshotsScreen
 import io.github.utubesummary.ui.page.settings.SyncScreen
 import io.github.utubesummary.vm.AppStartAction
@@ -113,6 +114,10 @@ fun AppNavigation(
                     onOpenSnapshots = { backStack.add(Nav.Snapshots) },
                     onOpenDevices = { backStack.add(Nav.Devices) },
                 )
+            }
+
+            entry<Nav.SavedTexts> {
+                SavedTextsScreen(onBack = { backStack.removeLastOrNull() })
             }
 
             entry<Nav.Devices> {

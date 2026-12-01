@@ -42,6 +42,7 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import androidx.compose.ui.res.stringResource
 import io.github.utubesummary.R
+import io.github.utubesummary.ui.page.home.result.QuestionSection
 import java.util.Date
 import java.text.DateFormat
 import kotlinx.coroutines.delay
@@ -72,6 +73,7 @@ fun HistoryDetailSheet(
     updateProgress: UpdateUiState.Running? = null,
     updateBusy: Boolean = false,
     onCancelUpdate: () -> Unit = {},
+    chat: HistoryChat? = null,
     sheetState: SheetState = rememberBottomSheetState(
         initialValue = SheetValue.Expanded,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -99,7 +101,8 @@ fun HistoryDetailSheet(
                 onUpdate = onUpdate,
                 updateProgress = updateProgress,
                 updateBusy = updateBusy,
-                onCancelUpdate = onCancelUpdate
+                onCancelUpdate = onCancelUpdate,
+                chat = chat,
             )
         }
     }
@@ -122,6 +125,7 @@ fun HistoryDetailContent(
     updateProgress: UpdateUiState.Running? = null,
     updateBusy: Boolean = false,
     onCancelUpdate: () -> Unit = {},
+    chat: HistoryChat? = null,
 ) {
     // Every result of the item, oldest first: a new summary is appended after the last one.
     val results = remember(summary) { summary.allResultsOldestFirst() }
@@ -251,6 +255,19 @@ fun HistoryDetailContent(
                     onCancel = onCancelUpdate,
                     modifier = Modifier.padding(top = 8.dp)
                 )
+            }
+
+            if (chat != null) {
+                // One conversation per entry: the typed text does not move to another entry.
+                key(summary.id) {
+                    QuestionSection(
+                        chatState = chat.state,
+                        onAsk = chat.onAsk,
+                        onCopyAnswer = chat.onCopyAnswer,
+                        onAnswerFromSummary = chat.onAnswerFromSummary,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
             }
         }
     }

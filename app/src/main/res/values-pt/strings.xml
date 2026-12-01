@@ -362,4 +362,16 @@
     <string name="sync_backup_same_folder">Escolha uma pasta diferente da pasta de sincronização.</string>
     <string name="snapshots_main_section">Pasta de sincronização</string>
     <string name="snapshots_backup_section">Pasta de backup</string>
+    <string name="saved_texts_title">Textos salvos</string>
+    <string name="saved_texts_description">Manter o texto dos resumos para fazer perguntas depois</string>
+    <string name="saved_texts_keep">Manter o texto dos resumos</string>
+    <string name="saved_texts_keep_hint">Salva a transcrição ou o texto do artigo neste dispositivo, para que você possa fazer perguntas sobre as entradas do histórico depois. Ele fica neste dispositivo: não vai para o backup nem para os arquivos de sincronização.</string>
+    <string name="saved_texts_usage">%1$d textos salvos · %2$s</string>
+    <string name="saved_texts_empty">Nenhum texto salvo</string>
+    <string name="saved_texts_clear">Limpar textos salvos</string>
+    <string name="saved_texts_clear_title">Limpar todos os textos salvos?</string>
+    <string name="saved_texts_clear_text">As entradas do histórico permanecem. O texto de uma entrada é baixado de novo pelo link dela na próxima pergunta sobre ela.</string>
+    <string name="saved_texts_cleared">Textos salvos limpos.</string>
+    <string name="askSummaryOnly">Respondido apenas com o resumo</string>
+    <string name="askUseSummary">Responder com o resumo</string>
 </resources>

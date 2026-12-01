@@ -256,4 +256,16 @@
     <string name="sync_backup_same_folder">同期フォルダーとは別のフォルダーを選んでください。</string>
     <string name="snapshots_main_section">同期フォルダー</string>
     <string name="snapshots_backup_section">バックアップフォルダー</string>
+    <string name="saved_texts_title">保存されたテキスト</string>
+    <string name="saved_texts_description">後で質問できるように要約のテキストを保持します</string>
+    <string name="saved_texts_keep">要約のテキストを保持</string>
+    <string name="saved_texts_keep_hint">後で履歴の項目について質問できるように、文字起こしや記事のテキストをこのデバイスに保存します。保存先はこのデバイス内のみで、バックアップにも同期ファイルにも含まれません。</string>
+    <string name="saved_texts_usage">保存済みテキスト %1$d 件 · %2$s</string>
+    <string name="saved_texts_empty">保存されたテキストはありません</string>
+    <string name="saved_texts_clear">保存されたテキストを消去</string>
+    <string name="saved_texts_clear_title">保存されたテキストをすべて消去しますか？</string>
+    <string name="saved_texts_clear_text">履歴の項目は残ります。項目のテキストは、次にその項目について質問するときにリンクから再取得されます。</string>
+    <string name="saved_texts_cleared">保存されたテキストを消去しました。</string>
+    <string name="askSummaryOnly">要約のみに基づく回答</string>
+    <string name="askUseSummary">代わりに要約から回答する</string>
 </resources>

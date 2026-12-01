@@ -228,5 +228,17 @@
     <string name="sync_backup_same_folder">Vyberte jinou složku, než je synchronizační.</string>
     <string name="snapshots_main_section">Synchronizační složka</string>
     <string name="snapshots_backup_section">Složka pro zálohy</string>
+    <string name="saved_texts_title">Uložené texty</string>
+    <string name="saved_texts_description">Uchovat text shrnutí pro pozdější otázky</string>
+    <string name="saved_texts_keep">Uchovat text shrnutí</string>
+    <string name="saved_texts_keep_hint">Uloží přepis nebo text článku do tohoto zařízení, abyste se mohli později ptát na záznamy v historii. Zůstane jen v tomto zařízení: není v záloze ani v synchronizačních souborech.</string>
+    <string name="saved_texts_usage">Uložených textů: %1$d · %2$s</string>
+    <string name="saved_texts_empty">Žádné uložené texty</string>
+    <string name="saved_texts_clear">Smazat uložené texty</string>
+    <string name="saved_texts_clear_title">Smazat všechny uložené texty?</string>
+    <string name="saved_texts_clear_text">Záznamy v historii zůstanou. Text záznamu se při další otázce znovu stáhne z jeho odkazu.</string>
+    <string name="saved_texts_cleared">Uložené texty byly smazány.</string>
+    <string name="askSummaryOnly">Odpověď jen ze shrnutí</string>
+    <string name="askUseSummary">Odpovědět raději ze shrnutí</string>
 </resources>
 

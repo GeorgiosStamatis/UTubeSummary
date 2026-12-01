@@ -23,6 +23,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,8 @@ fun QuestionSection(
     onAsk: (String) -> Unit,
     onCopyAnswer: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** For a question whose text could not be read again: answers it from the summaries (History only). */
+    onAnswerFromSummary: ((turnIndex: Int) -> Unit)? = null,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     // Scroll the field into view once the keyboard has opened, so it is never hidden behind it.
@@ -72,7 +75,7 @@ fun QuestionSection(
             style = MaterialTheme.typography.titleMedium,
         )
 
-        chatState.turns.forEach { turn ->
+        chatState.turns.forEachIndexed { turnIndex, turn ->
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
@@ -100,6 +103,14 @@ fun QuestionSection(
                         SelectionContainer {
                             Text(text = answer, style = MaterialTheme.typography.bodyMedium)
                         }
+                        if (turn.summaryOnly) {
+                            Text(
+                                text = stringResource(R.string.askSummaryOnly),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End
@@ -116,6 +127,11 @@ fun QuestionSection(
             }
 
             turn.error?.let { ErrorMessage(error = it) }
+            if (turn.sourceUnavailable && onAnswerFromSummary != null && !chatState.isAsking) {
+                TextButton(onClick = { onAnswerFromSummary(turnIndex) }) {
+                    Text(stringResource(R.string.askUseSummary))
+                }
+            }
         }
 
         if (chatState.isAsking) {

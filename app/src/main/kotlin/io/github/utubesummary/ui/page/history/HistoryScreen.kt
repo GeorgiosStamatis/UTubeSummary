@@ -54,7 +54,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.content.ClipData
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -77,8 +80,11 @@ import io.github.utubesummary.ui.page.history.section.HistoryItemRow
 import io.github.utubesummary.ui.page.history.section.HistorySectionHeader
 import io.github.utubesummary.ui.page.history.section.groupPositionOf
 import io.github.utubesummary.ui.page.history.section.historySectionKey
+import io.github.utubesummary.ui.page.history.sheet.HistoryChat
 import io.github.utubesummary.ui.page.history.sheet.HistoryDetailContent
 import io.github.utubesummary.ui.page.history.sheet.HistoryDetailSheet
+import io.github.utubesummary.vm.ChatState
+import io.github.utubesummary.vm.HistoryChatViewModel
 import io.github.utubesummary.vm.HistoryViewModel
 import io.github.utubesummary.ui.component.ContentMaxWidth
 import androidx.compose.ui.platform.LocalContext
@@ -109,6 +115,27 @@ fun HistoryScreen(
     val historySummaries = viewModel.historySummaries.collectAsLazyPagingItems()
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
+    val chatViewModel: HistoryChatViewModel = hiltViewModel<HistoryChatViewModel>()
+    val chats by chatViewModel.chats.collectAsState()
+    // The question box of an entry that has a source to read again (a link or its own text).
+    val chatOf: (HistorySummary?) -> HistoryChat? = { entry ->
+        if (entry == null || (entry.sourceLink.isNullOrBlank() && entry.sourceText.isNullOrBlank())) {
+            null
+        } else {
+            HistoryChat(
+                state = chats[entry.id] ?: ChatState(canAsk = true),
+                onAsk = { question -> chatViewModel.ask(entry, question) },
+                onAnswerFromSummary = { turnIndex -> chatViewModel.answerFromSummary(entry, turnIndex) },
+                onCopyAnswer = { text ->
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    scope.launch {
+                        clipboard.setClipEntry(ClipData.newPlainText("Answer", text).toClipEntry())
+                    }
+                },
+            )
+        }
+    }
     val lazyListState = rememberLazyListState()
 
     // Only the id is saved, so the open entry survives rotation without a large saved state.
@@ -276,7 +303,8 @@ fun HistoryScreen(
                 onUpdate = onUpdateAction,
                 updateProgress = runningUpdate,
                 updateBusy = updateState is UpdateUiState.Running,
-                onCancelUpdate = viewModel::cancelUpdate
+                onCancelUpdate = viewModel::cancelUpdate,
+                chat = chatOf(selectedSummary),
             )
         }
 
@@ -491,7 +519,8 @@ fun HistoryScreen(
                             onUpdate = onUpdateAction,
                             updateProgress = runningUpdate,
                             updateBusy = updateState is UpdateUiState.Running,
-                            onCancelUpdate = viewModel::cancelUpdate
+                            onCancelUpdate = viewModel::cancelUpdate,
+                            chat = chatOf(selected),
                         )
                     }
                 }

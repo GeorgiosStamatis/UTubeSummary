@@ -422,8 +422,9 @@ Right after a summary, the box **Ask about this content** appears under the card
 2. Tap **Send question**.
 3. The answer appears above the field; **Copy answer** copies it.
 
-The text of the video, article or document stays in memory only and is sent with your question to your provider.
-Earlier questions and answers count as context. A new input starts a new conversation.
+The text of the video, article or document is sent with your question to your provider. Earlier questions and
+answers count as context. A new input starts a new conversation. You can also ask about entries that are already in
+History, see [8.10](#810-ask-about-an-entry-in-history).
 
 ---
 
@@ -544,6 +545,27 @@ summary, which is how it knows nothing changed.
 If you summarize the **same** link or file again in the same session (for example with another profile), the app
 reuses the text it already downloaded instead of fetching it again. Use **Update** when you want fresh content;
 closing and reopening the app also starts fresh.
+
+### 8.10 Ask about an entry in History
+
+At the end of every History entry (below the summaries, on phones in the sheet, on tablets in the right pane) there
+is the same box **Ask about this content**. Each entry has its own conversation; it is not kept when you leave the
+History screen.
+
+1. Open an entry and type your question; tap **Send question**.
+2. The app uses the text it saved when the summary was made. For an entry made before this feature, or when the saved
+   text was cleared, the first question **fetches the text again** from the link (a video's transcript, a web page,
+   a document you can still open) and saves it, so the next questions are quick. Pasted-text entries use their own text.
+3. If the text cannot be fetched (no network, the video was removed, YouTube refuses), the question shows the reason
+   and a button **Answer from the summary instead**: the answer is then made from the stored summaries only and is
+   marked **Answered from the summary only**.
+
+**Saved texts.** The text of each summary (transcript, article or document text, up to about 300 KB) is saved in a
+private folder of the app, outside the backup and **not** in the sync files, snapshots or the backup folder. Another
+device fetches it again the first time you ask there. *Settings → Saved texts* shows how many texts are saved and how
+much space they take, lets you switch off **Keep the text of summaries** (nothing new is saved; questions on History
+entries then fetch the text again every time, kept in memory only) and **Clear saved texts**. Deleting an entry deletes
+its saved text.
 
 ### 8.8 Export and import
 
@@ -763,7 +785,8 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | Add my own prompt | *Settings → Advanced Summary Setup → Append Custom Prompt*. |
 | Make a new style | *Settings → Advanced Summary Setup → Summarization profiles → +*. |
 | Hide the length buttons | *Settings → Advanced Summary Setup → Use Length Options*. |
-| Ask a follow-up question | The box **Ask about this content** under the summary. |
+| Ask a follow-up question | The box **Ask about this content** under the summary, or at the end of a History entry. |
+| See or clear the saved texts | *Settings → Saved texts*. |
 | Refresh an old summary | History → entry → **Update**. |
 | Remove several entries | Long-press an entry in History, tick more, tap the bin. |
 | Move my videos to another phone | *Export History* on one phone, *Import video summaries* on the other. |

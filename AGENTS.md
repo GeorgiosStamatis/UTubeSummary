@@ -221,6 +221,11 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`ui/page/settings/SnapshotsScreen.kt`** + **`vm/SnapshotsViewModel.kt`**: the Snapshots screen
 - **`ui/page/settings/SyncScreen.kt`** + **`vm/SyncViewModel.kt`**: the Sync screen
 
+#### Ask about History entries
+- **`domain/provider/SourceTextArchive.kt`** / **`data/provider/FileSourceTextArchive.kt`**: the extracted text of each link entry, one file per `historyEntryKey` in `noBackupFilesDir/source_texts` (outside the backup, never in sync files or snapshots), cut at 300,000 characters; saved by `SummarizeContentUseCaseImpl` and `UpdateHistoryEntryUseCaseImpl` when `UserPreferences.keepSourceText` is on, deleted by the delete use cases and by `SweepSavedTextsUseCase` at app start
+- **`domain/usecase/AskAboutHistoryEntryUseCase.kt`**: text of the entry itself (pasted text), saved text, memory, or fetched again (`LlmGateway.extractContent`) and saved; `SourceUnavailable` lets the UI offer an answer from the stored summaries (`summaryOnly`)
+- **`vm/HistoryChatViewModel.kt`**: one session-only conversation per entry id; the box is the shared `QuestionSection` at the end of `HistoryDetailContent`; **`ui/page/settings/SavedTextsScreen.kt`** + **`vm/SavedTextsViewModel.kt`**: switch, usage and Clear
+
 #### LLM Integration (`llm/`)
 - **`LLMHandler.kt`**: Slim facade coordinating executor caching, configuration, tool registration, and agent invocation
 - **`LLMExecutorFactory.kt`**: Factory and LRU cache (`MAX_EXECUTOR_CACHE_SIZE`) for Koog `PromptExecutor` instances

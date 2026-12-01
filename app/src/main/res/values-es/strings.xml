@@ -362,4 +362,16 @@
     <string name="sync_backup_same_folder">Elige una carpeta distinta de la de sincronización.</string>
     <string name="snapshots_main_section">Carpeta de sincronización</string>
     <string name="snapshots_backup_section">Carpeta de copia de seguridad</string>
+    <string name="saved_texts_title">Textos guardados</string>
+    <string name="saved_texts_description">Conservar el texto de los resúmenes para hacer preguntas más tarde</string>
+    <string name="saved_texts_keep">Conservar el texto de los resúmenes</string>
+    <string name="saved_texts_keep_hint">Guarda la transcripción o el texto del artículo en este dispositivo para que puedas hacer preguntas sobre las entradas del historial más tarde. Se queda en este dispositivo: no está en la copia de seguridad ni en los archivos de sincronización.</string>
+    <string name="saved_texts_usage">%1$d textos guardados · %2$s</string>
+    <string name="saved_texts_empty">No hay textos guardados</string>
+    <string name="saved_texts_clear">Borrar los textos guardados</string>
+    <string name="saved_texts_clear_title">¿Borrar todos los textos guardados?</string>
+    <string name="saved_texts_clear_text">Las entradas del historial se quedan. El texto de una entrada se vuelve a descargar de su enlace la próxima vez que hagas una pregunta sobre ella.</string>
+    <string name="saved_texts_cleared">Textos guardados borrados.</string>
+    <string name="askSummaryOnly">Respondido solo con el resumen</string>
+    <string name="askUseSummary">Responder con el resumen</string>
 </resources>

@@ -355,4 +355,16 @@
     <string name="sync_backup_same_folder">Choose a different folder than the sync folder.</string>
     <string name="snapshots_main_section">Sync folder</string>
     <string name="snapshots_backup_section">Backup folder</string>
+    <string name="saved_texts_title">Saved texts</string>
+    <string name="saved_texts_description">Keep the text of summaries to ask questions later</string>
+    <string name="saved_texts_keep">Keep the text of summaries</string>
+    <string name="saved_texts_keep_hint">Saves the transcript or article text on this device, so you can ask questions about History entries later. It stays on this device: not in the backup and not in the sync files.</string>
+    <string name="saved_texts_usage">%1$d texts saved · %2$s</string>
+    <string name="saved_texts_empty">No saved texts</string>
+    <string name="saved_texts_clear">Clear saved texts</string>
+    <string name="saved_texts_clear_title">Clear all saved texts?</string>
+    <string name="saved_texts_clear_text">Your History entries stay. The text of an entry is fetched again from its link the next time you ask a question about it.</string>
+    <string name="saved_texts_cleared">Saved texts cleared.</string>
+    <string name="askSummaryOnly">Answered from the summary only</string>
+    <string name="askUseSummary">Answer from the summary instead</string>
 </resources>

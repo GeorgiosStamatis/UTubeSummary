@@ -292,4 +292,16 @@
     <string name="sync_backup_same_folder">请选择与同步文件夹不同的文件夹。</string>
     <string name="snapshots_main_section">同步文件夹</string>
     <string name="snapshots_backup_section">备份文件夹</string>
+    <string name="saved_texts_title">已保存的文本</string>
+    <string name="saved_texts_description">保留摘要的文本，以便之后提问</string>
+    <string name="saved_texts_keep">保留摘要的文本</string>
+    <string name="saved_texts_keep_hint">将字幕或文章文本保存在此设备上，以便你之后对历史记录中的条目提问。它只保留在此设备上：不在备份中，也不在同步文件中。</string>
+    <string name="saved_texts_usage">已保存 %1$d 个文本 · %2$s</string>
+    <string name="saved_texts_empty">没有已保存的文本</string>
+    <string name="saved_texts_clear">清除已保存的文本</string>
+    <string name="saved_texts_clear_title">清除所有已保存的文本？</string>
+    <string name="saved_texts_clear_text">历史记录条目会保留。下次对某个条目提问时，会重新从其链接获取该条目的文本。</string>
+    <string name="saved_texts_cleared">已清除已保存的文本。</string>
+    <string name="askSummaryOnly">仅根据摘要回答</string>
+    <string name="askUseSummary">改为根据摘要回答</string>
 </resources>
