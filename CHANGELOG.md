@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
-- Sync History between your devices through a cloud folder (Settings, Sync between devices): automatic at app start, after changes and when you leave the app, optional Wi-Fi only, daily snapshots with Restore, profiles sync, Forget device, optional backup folder
-- Ask questions about entries already in History (the text of summaries is saved on the device; Settings, Saved texts)
+- Sync History between your devices through a cloud folder (Settings, Sync between devices): automatic, optional Wi-Fi only, daily snapshots with Restore, profiles, Other devices with Forget, optional backup folder
+- Ask questions about entries already in History; the text of summaries is saved on the device (Settings, Saved texts)
 
 ## [0.1.1] - 2026-11-24
 

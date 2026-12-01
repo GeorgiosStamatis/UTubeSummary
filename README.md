@@ -305,6 +305,10 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   changelog under 2.2.0
 - **0.1.1** (versionCode 2): the NVIDIA provider and the model search; release notes are now filled in
   automatically from the changelog
+- **0.2.0** (versionCode 3): History sync between your devices through a cloud folder (automatic, daily
+  snapshots with Restore, profiles, Forget device, optional backup folder) and questions about entries
+  already in History (the text of summaries is saved on the device, Settings, Saved texts). A test release:
+  the sync and the new question box have passed the CI but not yet a long run on devices
 - Renamed to UTubeSummary with a new app id (`io.github.utubesummary`): it installs next to the
   original app and does not share its data
 - Storage identifiers renamed: Room database `utubesummary_db` and Keystore alias
