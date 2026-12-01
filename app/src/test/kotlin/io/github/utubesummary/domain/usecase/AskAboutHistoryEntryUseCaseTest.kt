@@ -9,6 +9,7 @@ import io.github.utubesummary.llm.SummarizationOutcome
 import io.github.utubesummary.llm.SummarizationRequest
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.ExtractedContent
+import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
@@ -20,6 +21,7 @@ import io.github.utubesummary.testutil.FakeProviderConfigRepository
 import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -39,11 +41,16 @@ class AskAboutHistoryEntryUseCaseTest {
         var content = ExtractedContent(content = "fetched transcript")
         var extractFailure: Throwable? = null
         var askFailure: Throwable? = null
+
+        /** Virtual time the fetch and the answer take, so a test can make them hang. */
+        var extractDelayMillis = 0L
+        var askDelayMillis = 0L
         val extracted = mutableListOf<SummarySource>()
         val asked = mutableListOf<String>()
 
         override suspend fun extractContent(source: SummarySource): ExtractedContent {
             extracted += source
+            if (extractDelayMillis > 0) delay(extractDelayMillis)
             extractFailure?.let { throw it }
             return content
         }
@@ -58,6 +65,7 @@ class AskAboutHistoryEntryUseCaseTest {
             history: List<ChatExchange>,
             question: String,
         ): String {
+            if (askDelayMillis > 0) delay(askDelayMillis)
             askFailure?.let { throw it }
             asked += sourceText
             return "answer to $question"
@@ -244,5 +252,45 @@ class AskAboutHistoryEntryUseCaseTest {
         val failed = useCase(this)(entry(), emptyList(), "Q?") as HistoryAnswer.Failed
 
         assertTrue("sk-secret" !in failed.error.technicalDetails.orEmpty())
+    }
+
+    // --- never waiting for ever ---
+
+    @Test
+    fun `a text that takes too long to fetch is unavailable after the timeout`() = runTest {
+        gateway.extractDelayMillis = 3_600_000L
+
+        val answer = useCase(this)(entry(), emptyList(), "Q?")
+
+        assertTrue((answer as HistoryAnswer.SourceUnavailable).error is SummaryException.TimeoutException)
+        assertTrue(gateway.asked.isEmpty())
+    }
+
+    @Test
+    fun `an answer that takes too long fails after the timeout`() = runTest {
+        archive.texts[key] = "saved transcript"
+        gateway.askDelayMillis = 3_600_000L
+
+        val answer = useCase(this)(entry(), emptyList(), "Q?")
+
+        assertTrue((answer as HistoryAnswer.Failed).error is SummaryException.TimeoutException)
+    }
+
+    @Test
+    fun `the phases are reported in order`() = runTest {
+        val phases = mutableListOf<HistoryAskPhase>()
+
+        useCase(this)(entry(), emptyList(), "Q?", onPhase = { phases += it })
+
+        assertEquals(listOf(HistoryAskPhase.LoadingText, HistoryAskPhase.Answering), phases)
+    }
+
+    @Test
+    fun `the summary only answer skips the loading phase`() = runTest {
+        val phases = mutableListOf<HistoryAskPhase>()
+
+        useCase(this)(entry(), emptyList(), "Q?", summaryOnly = true, onPhase = { phases += it })
+
+        assertEquals(listOf(HistoryAskPhase.Answering), phases)
     }
 }

@@ -237,4 +237,7 @@
     <string name="saved_texts_cleared">Збережені тексти очищено.</string>
     <string name="askSummaryOnly">Відповідь лише за підсумком</string>
     <string name="askUseSummary">Натомість відповісти за підсумком</string>
+    <string name="requestTimedOut">Запит тривав занадто довго. Спробуйте пізніше.</string>
+    <string name="askLoadingText">Завантаження тексту цього запису…</string>
+    <string name="askWaitingAnswer">Очікування відповіді…</string>
 </resources>

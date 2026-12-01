@@ -243,4 +243,7 @@
     <string name="saved_texts_cleared">تم مسح النصوص المحفوظة.</string>
     <string name="askSummaryOnly">أُجيب من الملخص فقط</string>
     <string name="askUseSummary">أجب من الملخص بدلًا من ذلك</string>
+    <string name="requestTimedOut">استغرق الطلب وقتًا طويلًا. حاول مرة أخرى لاحقًا.</string>
+    <string name="askLoadingText">جارٍ تحميل نص هذا العنصر…</string>
+    <string name="askWaitingAnswer">في انتظار الإجابة…</string>
 </resources>

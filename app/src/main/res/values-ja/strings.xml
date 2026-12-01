@@ -268,4 +268,7 @@
     <string name="saved_texts_cleared">保存されたテキストを消去しました。</string>
     <string name="askSummaryOnly">要約のみに基づく回答</string>
     <string name="askUseSummary">代わりに要約から回答する</string>
+    <string name="requestTimedOut">リクエストに時間がかかりすぎました。後でもう一度お試しください。</string>
+    <string name="askLoadingText">この項目のテキストを読み込んでいます…</string>
+    <string name="askWaitingAnswer">回答を待っています…</string>
 </resources>

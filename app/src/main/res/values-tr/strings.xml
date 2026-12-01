@@ -256,4 +256,7 @@
     <string name="saved_texts_cleared">Kaydedilen metinler temizlendi.</string>
     <string name="askSummaryOnly">Yalnızca özetten yanıtlandı</string>
     <string name="askUseSummary">Bunun yerine özetten yanıtla</string>
+    <string name="requestTimedOut">İstek çok uzun sürdü. Daha sonra tekrar deneyin.</string>
+    <string name="askLoadingText">Bu kaydın metni yükleniyor…</string>
+    <string name="askWaitingAnswer">Yanıt bekleniyor…</string>
 </resources>

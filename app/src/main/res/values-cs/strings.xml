@@ -240,5 +240,8 @@
     <string name="saved_texts_cleared">Uložené texty byly smazány.</string>
     <string name="askSummaryOnly">Odpověď jen ze shrnutí</string>
     <string name="askUseSummary">Odpovědět raději ze shrnutí</string>
+    <string name="requestTimedOut">Požadavek trval příliš dlouho. Zkuste to později.</string>
+    <string name="askLoadingText">Načítá se text tohoto záznamu…</string>
+    <string name="askWaitingAnswer">Čeká se na odpověď…</string>
 </resources>
 

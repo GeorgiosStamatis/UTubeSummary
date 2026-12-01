@@ -5,6 +5,7 @@ import io.github.utubesummary.model.SUMMARY_LANGUAGE_CONTENT
 import io.github.utubesummary.model.SummarizationPhase
 import io.github.utubesummary.model.SummaryProfile
 import io.github.utubesummary.exception.SummaryException
+import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.ImportResult
 import io.github.utubesummary.model.ProviderConfig
@@ -80,6 +81,8 @@ data class ChatState(
     val canAsk: Boolean = false,
     val turns: List<ChatTurn> = emptyList(),
     val isAsking: Boolean = false,
+    /** What a question about a History entry waits for right now; null when nothing is asked. */
+    val phase: HistoryAskPhase? = null,
 )
 
 enum class ImportFailure { INVALID_FILE, TOO_LARGE, UNREADABLE }

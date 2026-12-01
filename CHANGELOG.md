@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
+### Fixed
+
+- The release build closed at start (R8 minifying is switched off for now)
+- Questions about History entries no longer wait for ever: they say what they wait for, time out and offer the summary
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

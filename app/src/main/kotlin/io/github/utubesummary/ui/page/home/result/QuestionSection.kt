@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.utubesummary.R
+import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.ui.component.ErrorMessage
 import io.github.utubesummary.vm.ChatState
 import kotlinx.coroutines.delay
@@ -136,6 +137,21 @@ fun QuestionSection(
 
         if (chatState.isAsking) {
             LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+            when (chatState.phase) {
+                HistoryAskPhase.LoadingText -> Text(
+                    text = stringResource(R.string.askLoadingText),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                HistoryAskPhase.Answering -> Text(
+                    text = stringResource(R.string.askWaitingAnswer),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                null -> Unit
+            }
         }
 
         OutlinedTextField(

@@ -304,4 +304,7 @@
     <string name="saved_texts_cleared">已清除已保存的文本。</string>
     <string name="askSummaryOnly">仅根据摘要回答</string>
     <string name="askUseSummary">改为根据摘要回答</string>
+    <string name="requestTimedOut">请求耗时过长。请稍后再试。</string>
+    <string name="askLoadingText">正在加载此条目的文本…</string>
+    <string name="askWaitingAnswer">正在等待回答…</string>
 </resources>

@@ -23,6 +23,11 @@ sealed class SummaryException(message: String) : Exception(message) {
         override fun getUserMessageResId(apiKey: String?) = R.string.noInternet
     }
 
+    /** The text of an entry, or the answer of the provider, did not arrive in time. */
+    class TimeoutException : SummaryException("The request took too long.") {
+        override fun getUserMessageResId(apiKey: String?) = R.string.requestTimedOut
+    }
+
     class InvalidLinkException : SummaryException("The provided link is invalid.") {
         override fun getUserMessageResId(apiKey: String?) = R.string.invalidURL
     }

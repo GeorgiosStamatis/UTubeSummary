@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.utubesummary"
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -59,8 +59,11 @@ android {
             versionNameSuffix = if (runNumber != null && commit != null) "-ci$runNumber+$commit" else "-dev"
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // 0.2.0 closed at start-up with R8 on (the debug build, which has no R8, ran). R8 and the resource
+            // shrinker stay off until the release smoke test (.github/scripts/release-smoke-test.workflow.yml)
+            // shows the cause; the APK is larger, nothing else changes.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

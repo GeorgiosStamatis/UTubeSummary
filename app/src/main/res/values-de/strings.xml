@@ -343,4 +343,7 @@
     <string name="saved_texts_cleared">Gespeicherte Texte gelöscht.</string>
     <string name="askSummaryOnly">Nur aus der Zusammenfassung beantwortet</string>
     <string name="askUseSummary">Stattdessen aus der Zusammenfassung antworten</string>
+    <string name="requestTimedOut">Die Anfrage hat zu lange gedauert. Versuche es später erneut.</string>
+    <string name="askLoadingText">Der Text dieses Eintrags wird geladen…</string>
+    <string name="askWaitingAnswer">Warte auf die Antwort…</string>
 </resources>

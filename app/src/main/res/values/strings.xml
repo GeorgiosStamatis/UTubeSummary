@@ -367,4 +367,7 @@
     <string name="saved_texts_cleared">Saved texts cleared.</string>
     <string name="askSummaryOnly">Answered from the summary only</string>
     <string name="askUseSummary">Answer from the summary instead</string>
+    <string name="requestTimedOut">The request took too long. Try again later.</string>
+    <string name="askLoadingText">Loading the text of this entry…</string>
+    <string name="askWaitingAnswer">Waiting for the answer…</string>
 </resources>

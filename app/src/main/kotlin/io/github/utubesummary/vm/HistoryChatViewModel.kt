@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.utubesummary.domain.usecase.AskAboutHistoryEntryUseCase
 import io.github.utubesummary.domain.usecase.HistoryAnswer
 import io.github.utubesummary.model.ChatExchange
+import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.model.HistorySummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,9 +32,9 @@ class HistoryChatViewModel @Inject constructor(
         val chat = chatOf(entry.id)
         if (trimmed.isEmpty() || chat.isAsking) return
         val earlier = exchangesOf(chat.turns)
-        update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true) }
+        update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true, phase = HistoryAskPhase.LoadingText) }
         viewModelScope.launch {
-            val answer = askAboutHistoryEntry(entry, earlier, trimmed)
+            val answer = askAboutHistoryEntry(entry, earlier, trimmed, onPhase = { phase -> setPhase(entry.id, phase) })
             finish(entry.id, chat.turns.size, answer)
         }
     }
@@ -50,10 +51,11 @@ class HistoryChatViewModel @Inject constructor(
                     if (index == turnIndex) t.copy(error = null, sourceUnavailable = false) else t
                 },
                 isAsking = true,
+                phase = HistoryAskPhase.Answering,
             )
         }
         viewModelScope.launch {
-            val answer = askAboutHistoryEntry(entry, earlier, turn.question, summaryOnly = true)
+            val answer = askAboutHistoryEntry(entry, earlier, turn.question, summaryOnly = true, onPhase = { phase -> setPhase(entry.id, phase) })
             finish(entry.id, turnIndex, answer)
         }
     }
@@ -78,8 +80,12 @@ class HistoryChatViewModel @Inject constructor(
                     }
                 }
             }
-            state.copy(turns = turns, isAsking = false)
+            state.copy(turns = turns, isAsking = false, phase = null)
         }
+    }
+
+    private fun setPhase(entryId: String, phase: HistoryAskPhase) {
+        update(entryId) { it.copy(phase = phase) }
     }
 
     private fun update(entryId: String, transform: (ChatState) -> ChatState) {

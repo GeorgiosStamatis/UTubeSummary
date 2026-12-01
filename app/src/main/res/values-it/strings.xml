@@ -369,4 +369,7 @@
     <string name="saved_texts_cleared">Testi salvati cancellati.</string>
     <string name="askSummaryOnly">Risposta basata solo sul riassunto</string>
     <string name="askUseSummary">Rispondi invece dal riassunto</string>
+    <string name="requestTimedOut">La richiesta ha impiegato troppo tempo. Riprova più tardi.</string>
+    <string name="askLoadingText">Caricamento del testo di questa voce…</string>
+    <string name="askWaitingAnswer">In attesa della risposta…</string>
 </resources>

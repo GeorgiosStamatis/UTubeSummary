@@ -372,4 +372,7 @@
     <string name="saved_texts_cleared">Textes enregistrés effacés.</string>
     <string name="askSummaryOnly">Réponse à partir du résumé seulement</string>
     <string name="askUseSummary">Répondre à partir du résumé</string>
+    <string name="requestTimedOut">La requête a pris trop de temps. Réessayez plus tard.</string>
+    <string name="askLoadingText">Chargement du texte de cette entrée…</string>
+    <string name="askWaitingAnswer">En attente de la réponse…</string>
 </resources>

@@ -309,6 +309,8 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   snapshots with Restore, profiles, Forget device, optional backup folder) and questions about entries
   already in History (the text of summaries is saved on the device, Settings, Saved texts). A test release:
   the sync and the new question box have passed the CI but not yet a long run on devices
+- **0.2.1** (versionCode 4): fixes the release build that closed at start (R8 minifying is off for now, so
+  the APK is larger) and questions about History entries that waited for ever
 - Renamed to UTubeSummary with a new app id (`io.github.utubesummary`): it installs next to the
   original app and does not share its data
 - Storage identifiers renamed: Room database `utubesummary_db` and Keystore alias

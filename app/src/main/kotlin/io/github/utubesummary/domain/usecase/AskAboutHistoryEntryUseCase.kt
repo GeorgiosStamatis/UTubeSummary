@@ -10,13 +10,16 @@ import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.exception.toSummaryException
 import io.github.utubesummary.llm.LlmGateway
 import io.github.utubesummary.model.ChatExchange
+import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.historyEntryKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -31,6 +34,12 @@ sealed interface HistoryAnswer {
     /** The question could not be answered (no provider, no network, the provider refused). */
     data class Failed(val error: SummaryException) : HistoryAnswer
 }
+
+/** The text of an entry is read again from its source for at most this long. */
+internal const val LOAD_TEXT_TIMEOUT_MILLIS = 90_000L
+
+/** The provider has this long to answer. */
+internal const val ANSWER_TIMEOUT_MILLIS = 180_000L
 
 /**
  * Answers a question about an entry that is already in History. The text comes from the entry itself (pasted
@@ -52,6 +61,7 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
         history: List<ChatExchange>,
         question: String,
         summaryOnly: Boolean = false,
+        onPhase: (HistoryAskPhase) -> Unit = {},
     ): HistoryAnswer = withContext(ioDispatcher) {
         var requestContext = ""
         try {
@@ -63,30 +73,40 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
             val sourceText = if (summaryOnly) {
                 summaryAsText(entry)
             } else {
+                onPhase(HistoryAskPhase.LoadingText)
                 try {
-                    resolveSourceText(entry, prefs.keepSourceText)
+                    withTimeout(LOAD_TEXT_TIMEOUT_MILLIS) { resolveSourceText(entry, prefs.keepSourceText) }
+                } catch (e: TimeoutCancellationException) {
+                    return@withContext HistoryAnswer.SourceUnavailable(SummaryException.TimeoutException())
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     return@withContext HistoryAnswer.SourceUnavailable(e.toSummaryException())
                 }
             }
 
-            val answer = llmGateway.askQuestion(
-                provider = active.provider,
-                apiKey = active.apiKey,
-                baseUrl = active.baseUrl,
-                model = active.model,
-                appLanguage = appLocaleProvider.getCurrentLocale(),
-                sourceText = sourceText,
-                history = history,
-                question = question,
-            )
+            onPhase(HistoryAskPhase.Answering)
+            val answer = try {
+                withTimeout(ANSWER_TIMEOUT_MILLIS) {
+                    llmGateway.askQuestion(
+                        provider = active.provider,
+                        apiKey = active.apiKey,
+                        baseUrl = active.baseUrl,
+                        model = active.model,
+                        appLanguage = appLocaleProvider.getCurrentLocale(),
+                        sourceText = sourceText,
+                        history = history,
+                        question = question,
+                    )
+                }
+            } catch (e: TimeoutCancellationException) {
+                throw SummaryException.TimeoutException()
+            }
             if (answer.isBlank()) throw SummaryException.NoContentException()
             HistoryAnswer.Answer(answer, summaryOnly)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             val exception = e.toSummaryException()
             if (requestContext.isNotEmpty()) {
                 exception.technicalDetails = requestContext + "\n" + exception.technicalDetails.orEmpty()
