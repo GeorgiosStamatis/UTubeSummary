@@ -57,6 +57,8 @@ data class UserPreferences(
     @ProtoNumber(30) val syncBackupLastTime: Long = 0L,
     /** Why the last backup failed; empty when it worked. */
     @ProtoNumber(31) val syncBackupLastError: String = "",
+    /** Save the extracted text of summaries on the device, so questions can be asked about History entries later. */
+    @ProtoNumber(32) val keepSourceText: Boolean = true,
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */

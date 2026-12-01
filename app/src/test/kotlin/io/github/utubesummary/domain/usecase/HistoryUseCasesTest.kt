@@ -12,12 +12,16 @@ import io.github.utubesummary.model.ProviderTestResult
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.testutil.FakeHistoryRepository
+import io.github.utubesummary.testutil.FakeSourceTextArchive
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.Locale
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HistoryUseCasesTest {
 
     private val history = FakeHistoryRepository()
@@ -39,6 +43,43 @@ class HistoryUseCasesTest {
 
         assertEquals(listOf("a", "c"), deleted.map { it.id })
         assertEquals(listOf("a", "c"), history.deleted)
+    }
+
+    @Test
+    fun `deleting an entry also deletes its saved text`() = runTest {
+        history.added += listOf(entry("a", "https://example.com/a"), entry("b", "https://example.com/b"))
+        val archive = FakeSourceTextArchive()
+        archive.texts["link:https://example.com/a"] = "text a"
+        archive.texts["link:https://example.com/b"] = "text b"
+
+        DeleteHistorySummaryUseCase(history, archive)("a")
+
+        assertEquals(mapOf("link:https://example.com/b" to "text b"), archive.texts)
+        assertEquals(listOf("a"), history.deleted)
+    }
+
+    @Test
+    fun `bulk delete also deletes the saved texts`() = runTest {
+        history.added += listOf(entry("a", "https://example.com/a"), entry("b", "https://example.com/b"), entry("c"))
+        val archive = FakeSourceTextArchive()
+        archive.texts["link:https://example.com/a"] = "text a"
+        archive.texts["link:https://example.com/b"] = "text b"
+
+        DeleteHistorySummariesUseCase(history, archive)(listOf("a", "c"))
+
+        assertEquals(setOf("link:https://example.com/b"), archive.texts.keys)
+    }
+
+    @Test
+    fun `the sweep keeps only the texts of entries that are still in History`() = runTest {
+        history.added += entry("a", "https://example.com/a")
+        val archive = FakeSourceTextArchive()
+        archive.texts["link:https://example.com/a"] = "text a"
+        archive.texts["link:https://example.com/gone"] = "text of a removed entry"
+
+        SweepSavedTextsUseCase(history, archive, UnconfinedTestDispatcher(testScheduler))()
+
+        assertEquals(setOf("link:https://example.com/a"), archive.texts.keys)
     }
 
     @Test

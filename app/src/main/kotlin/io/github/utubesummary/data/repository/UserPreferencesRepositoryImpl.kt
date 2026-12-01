@@ -135,6 +135,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)
         }
 
+    override suspend fun setKeepSourceText(value: Boolean) =
+        updatePreferences { it.copy(keepSourceText = value) }
+
     override suspend fun setBackupFolder(folderUri: String) =
         updatePreferences { it.copy(syncBackupFolderUri = folderUri) }
 

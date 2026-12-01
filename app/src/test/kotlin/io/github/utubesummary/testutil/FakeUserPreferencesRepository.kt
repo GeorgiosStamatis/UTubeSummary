@@ -54,6 +54,8 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 
+    override suspend fun setKeepSourceText(value: Boolean) = update { it.copy(keepSourceText = value) }
+
     override suspend fun setBackupFolder(folderUri: String) = update { it.copy(syncBackupFolderUri = folderUri) }
 
     override suspend fun setBackupStatus(time: Long, error: String) =

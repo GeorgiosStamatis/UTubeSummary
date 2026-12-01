@@ -38,6 +38,9 @@ interface UserPreferencesRepository {
     /** Lets automatic syncs run on an unmetered network (Wi-Fi) only. */
     suspend fun setSyncWifiOnly(value: Boolean)
 
+    /** Turns saving the text of summaries (for questions about History entries) on or off. */
+    suspend fun setKeepSourceText(value: Boolean)
+
     /** Sets the optional backup folder; an empty [folderUri] means none. */
     suspend fun setBackupFolder(folderUri: String)
 

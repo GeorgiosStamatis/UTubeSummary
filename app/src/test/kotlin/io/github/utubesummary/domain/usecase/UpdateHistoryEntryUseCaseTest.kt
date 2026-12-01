@@ -18,6 +18,7 @@ import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.contentFingerprint
+import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -102,7 +103,8 @@ class UpdateHistoryEntryUseCaseTest {
     private val store = MapStore()
     private val summarize = FakeSummarize()
     private val prefs = FakeUserPreferencesRepository()
-    private val useCase = UpdateHistoryEntryUseCaseImpl(gateway, summarize, store, prefs)
+    private val archive = FakeSourceTextArchive()
+    private val useCase = UpdateHistoryEntryUseCaseImpl(gateway, summarize, store, prefs, archive)
 
     private fun result(
         profile: String?,
@@ -150,6 +152,22 @@ class UpdateHistoryEntryUseCaseTest {
             summarize.calls.map { it.profileId }
         )
         assertEquals(UpdateOutcome(updated = 3, upToDate = 0, skipped = 0, failed = 0), outcome)
+    }
+
+    @Test
+    fun `the fresh text is saved for questions about the entry`() = runTest {
+        useCase(threeProfiles)
+
+        assertEquals(mapOf("link:$link" to "new text"), archive.texts)
+    }
+
+    @Test
+    fun `the fresh text is not saved when keeping texts is switched off`() = runTest {
+        prefs.prefs.value = prefs.prefs.value.copy(keepSourceText = false)
+
+        useCase(threeProfiles)
+
+        assertTrue(archive.texts.isEmpty())
     }
 
     @Test

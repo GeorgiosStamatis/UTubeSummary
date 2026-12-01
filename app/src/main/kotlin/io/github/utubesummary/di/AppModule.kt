@@ -30,6 +30,8 @@ import io.github.utubesummary.domain.provider.IdGenerator
 import io.github.utubesummary.domain.provider.RandomIdGenerator
 import io.github.utubesummary.domain.provider.SystemClock
 import io.github.utubesummary.domain.provider.IoDispatcher
+import io.github.utubesummary.domain.provider.SourceTextArchive
+import io.github.utubesummary.data.provider.FileSourceTextArchive
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
@@ -44,6 +46,12 @@ object AppModule {
     @Provides
     @Singleton
     fun provideClock(): Clock = SystemClock
+
+    /** The saved texts live in the folder Android leaves out of the backup. */
+    @Provides
+    @Singleton
+    fun provideSourceTextArchive(@ApplicationContext context: Context): SourceTextArchive =
+        FileSourceTextArchive(context.noBackupFilesDir.resolve("source_texts"))
 
     @Provides
     @Singleton

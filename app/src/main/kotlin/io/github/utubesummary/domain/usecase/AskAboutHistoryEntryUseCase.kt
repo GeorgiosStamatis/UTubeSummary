@@ -1,0 +1,134 @@
+package io.github.utubesummary.domain.usecase
+
+import io.github.utubesummary.domain.provider.AppLocaleProvider
+import io.github.utubesummary.domain.provider.IoDispatcher
+import io.github.utubesummary.domain.provider.SourceTextArchive
+import io.github.utubesummary.domain.provider.SourceTextStore
+import io.github.utubesummary.domain.repository.AIProviderConfigRepository
+import io.github.utubesummary.domain.repository.UserPreferencesRepository
+import io.github.utubesummary.exception.SummaryException
+import io.github.utubesummary.exception.toSummaryException
+import io.github.utubesummary.llm.LlmGateway
+import io.github.utubesummary.model.ChatExchange
+import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.SummarySource
+import io.github.utubesummary.model.SummaryType
+import io.github.utubesummary.model.historyEntryKey
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/** What asking a question about a History entry gave. */
+sealed interface HistoryAnswer {
+    /** [summaryOnly] is true when the answer was made from the stored summaries, not from the full text. */
+    data class Answer(val text: String, val summaryOnly: Boolean) : HistoryAnswer
+
+    /** The text of the entry could not be read again; the summaries can still be used ([ask] with `summaryOnly`). */
+    data class SourceUnavailable(val error: SummaryException) : HistoryAnswer
+
+    /** The question could not be answered (no provider, no network, the provider refused). */
+    data class Failed(val error: SummaryException) : HistoryAnswer
+}
+
+/**
+ * Answers a question about an entry that is already in History. The text comes from the entry itself (pasted
+ * text), from the text saved on this device, from memory, or is fetched again from the link, in this order; a
+ * fetched text is saved (when that is switched on) so the next question needs no fetch. With `summaryOnly`
+ * the answer is made from the stored summaries instead.
+ */
+class AskAboutHistoryEntryUseCase @Inject constructor(
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val aiProviderConfigRepository: AIProviderConfigRepository,
+    private val llmGateway: LlmGateway,
+    private val appLocaleProvider: AppLocaleProvider,
+    private val sourceTextStore: SourceTextStore,
+    private val sourceTextArchive: SourceTextArchive,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) {
+    suspend operator fun invoke(
+        entry: HistorySummary,
+        history: List<ChatExchange>,
+        question: String,
+        summaryOnly: Boolean = false,
+    ): HistoryAnswer = withContext(ioDispatcher) {
+        var requestContext = ""
+        try {
+            val prefs = userPreferencesRepository.preferencesFlow.first()
+            val configs = aiProviderConfigRepository.providerConfigsFlow.first()
+            val active = resolveActiveProvider(prefs, configs)
+            requestContext = active.description
+
+            val sourceText = if (summaryOnly) {
+                summaryAsText(entry)
+            } else {
+                try {
+                    resolveSourceText(entry, prefs.keepSourceText)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    return@withContext HistoryAnswer.SourceUnavailable(e.toSummaryException())
+                }
+            }
+
+            val answer = llmGateway.askQuestion(
+                provider = active.provider,
+                apiKey = active.apiKey,
+                baseUrl = active.baseUrl,
+                model = active.model,
+                appLanguage = appLocaleProvider.getCurrentLocale(),
+                sourceText = sourceText,
+                history = history,
+                question = question,
+            )
+            if (answer.isBlank()) throw SummaryException.NoContentException()
+            HistoryAnswer.Answer(answer, summaryOnly)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val exception = e.toSummaryException()
+            if (requestContext.isNotEmpty()) {
+                exception.technicalDetails = requestContext + "\n" + exception.technicalDetails.orEmpty()
+            }
+            HistoryAnswer.Failed(exception)
+        }
+    }
+
+    private suspend fun resolveSourceText(entry: HistorySummary, keep: Boolean): String {
+        if (entry.type == SummaryType.TEXT) {
+            return entry.sourceText?.takeIf { it.isNotBlank() } ?: throw SummaryException.NoContentException()
+        }
+        val link = entry.sourceLink?.trim()?.takeIf { it.isNotEmpty() } ?: throw SummaryException.InvalidLinkException()
+        val key = historyEntryKey(entry) ?: throw SummaryException.InvalidLinkException()
+
+        sourceTextArchive.load(key)?.let { return it }
+        sourceTextStore.get(link)?.let { return it }
+
+        val source = when (entry.type) {
+            SummaryType.VIDEO -> SummarySource.Video(link)
+            SummaryType.ARTICLE -> SummarySource.Article(link)
+            SummaryType.DOCUMENT -> SummarySource.Document(filename = entry.title, uri = link)
+            SummaryType.TEXT -> throw SummaryException.InvalidLinkException()
+        }
+        val fresh = llmGateway.extractContent(source)
+        if (fresh.content.isBlank()) throw SummaryException.NoContentException()
+        sourceTextStore.putContent(link, fresh)
+        if (keep) runCatching { sourceTextArchive.save(key, fresh.content) }
+        return fresh.content
+    }
+}
+
+/** The stored summaries of an entry as one text: title, author, then every summary with its overview and key points. */
+internal fun summaryAsText(entry: HistorySummary): String = buildString {
+    append(entry.title)
+    if (entry.author.isNotBlank()) append(" (").append(entry.author).append(")")
+    entry.allResultsOldestFirst().forEach { result ->
+        append("\n\n")
+        result.overview?.takeIf { it.isNotBlank() }?.let { append(it).append("\n") }
+        if (result.keyPoints.isNotEmpty()) {
+            result.keyPoints.forEach { append("- ").append(it).append("\n") }
+        }
+        append(result.summary)
+    }
+}.trim()

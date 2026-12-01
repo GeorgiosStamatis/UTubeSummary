@@ -11,6 +11,7 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import io.github.utubesummary.domain.sync.SyncTrigger
+import io.github.utubesummary.domain.usecase.SweepSavedTextsUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,10 +24,15 @@ class App : Application(), ImageLoaderFactory {
     @Inject
     lateinit var syncTrigger: SyncTrigger
 
+    @Inject
+    lateinit var sweepSavedTexts: SweepSavedTextsUseCase
+
     override fun onCreate() {
         super.onCreate()
         // History sync: sync when the app comes to the foreground, and when it is left with a change pending.
         val process = ProcessLifecycleOwner.get()
+        // Saved texts of entries that were removed in the meantime (by a sync, a restore or an import).
+        process.lifecycleScope.launch { sweepSavedTexts() }
         process.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 process.lifecycleScope.launch { syncTrigger.onAppForeground() }

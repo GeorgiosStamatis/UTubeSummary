@@ -10,6 +10,8 @@ import io.github.utubesummary.domain.provider.AppLocaleProvider
 import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.SystemClock
 import io.github.utubesummary.domain.provider.DocumentMetadataProvider
+import io.github.utubesummary.domain.provider.NoSourceTextArchive
+import io.github.utubesummary.domain.provider.SourceTextArchive
 import io.github.utubesummary.domain.provider.SourceTextStore
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
@@ -29,6 +31,7 @@ import io.github.utubesummary.model.effectiveSummaryLanguage
 import io.github.utubesummary.model.summaryPromptLocale
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.model.SummaryProfile
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.VideoSubtype
@@ -52,6 +55,7 @@ class SummarizeContentUseCaseImpl @Inject constructor(
     private val appLocaleProvider: AppLocaleProvider,
     private val sourceTextStore: SourceTextStore,
     private val progress: SummarizationProgress,
+    private val sourceTextArchive: SourceTextArchive = NoSourceTextArchive,
     private val clock: Clock = SystemClock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : SummarizeContentUseCase {
@@ -114,7 +118,14 @@ class SummarizeContentUseCaseImpl @Inject constructor(
             }
             val summaryOutput = outcome.summary
             // Kept in memory only, so questions can be asked about this content.
-            sourceTextStore.putContent(text, outcome.extracted ?: ExtractedContent(content = outcome.sourceText))
+            val extractedContent = outcome.extracted ?: ExtractedContent(content = outcome.sourceText)
+            sourceTextStore.putContent(text, extractedContent)
+            if (prefs.keepSourceText) {
+                // Saved on the device for questions about the History entry later; a failure here never fails the summary.
+                savedTextKey(source)?.let { key ->
+                    runCatching { sourceTextArchive.save(key, extractedContent.content) }
+                }
+            }
 
             saveSummaryToHistory(
                 summaryOutput = summaryOutput,
@@ -268,3 +279,12 @@ private val urlRegex = Regex(
 
 private fun extractHttpUrl(text: String): String =
     urlRegex.find(text)?.value?.trim() ?: text
+
+/** The key under which the text of [source] is saved: the key of the History entry it makes; null for pasted text. */
+internal fun savedTextKey(source: SummarySource): String? = when (source) {
+    is SummarySource.Video -> historyEntryKey(source.url, null)
+    is SummarySource.Article -> historyEntryKey(source.url, null)
+    is SummarySource.Document -> historyEntryKey(source.uri, null)
+    is SummarySource.Extracted -> savedTextKey(source.original)
+    is SummarySource.Text, SummarySource.None -> null
+}

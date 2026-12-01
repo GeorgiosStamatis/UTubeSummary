@@ -20,6 +20,7 @@ import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeProviderConfigRepository
+import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
@@ -91,6 +92,7 @@ class SummarizeContentUseCaseImplTest {
     private val gateway = FakeGateway(progress)
     private val history = FakeHistoryRepository()
     private val store = MapSourceTextStore()
+    private val archive = FakeSourceTextArchive()
     private val prefs = FakeUserPreferencesRepository()
     private val configs = FakeProviderConfigRepository(
         mapOf(AIProvider.OPENAI.name to ProviderConfig(apiKey = "sk-secret", activeModel = "gpt-test"))
@@ -115,6 +117,7 @@ class SummarizeContentUseCaseImplTest {
         },
         sourceTextStore = store,
         progress = progress,
+        sourceTextArchive = archive,
         clock = clock,
         ioDispatcher = dispatcher,
     )
@@ -178,6 +181,48 @@ class SummarizeContentUseCaseImplTest {
             listOf(1_700_000_000_000L, 1_800_000_000_000L),
             history.added.map { it.activeResult!!.createdOn }
         )
+    }
+
+    @Test
+    fun `the text of a link is saved on the device for questions about the entry later`() = runTest {
+        selectOpenAi()
+        gateway.result = { outcome(extracted = ExtractedContent(content = "the whole transcript")) }
+
+        useCase("https://example.com/post")
+
+        assertEquals(mapOf("link:https://example.com/post" to "the whole transcript"), archive.texts)
+    }
+
+    @Test
+    fun `nothing is saved when keeping texts is switched off`() = runTest {
+        prefs.prefs.value = UserPreferences(activeProvider = AIProvider.OPENAI.name, keepSourceText = false)
+        gateway.result = { outcome(extracted = ExtractedContent(content = "the whole transcript")) }
+
+        useCase("https://example.com/post")
+
+        assertTrue(archive.texts.isEmpty())
+    }
+
+    @Test
+    fun `pasted text is not saved apart because the entry holds it`() = runTest {
+        selectOpenAi()
+        gateway.result = { outcome() }
+
+        useCase("just some words that are not a link")
+
+        assertTrue(archive.texts.isEmpty())
+    }
+
+    @Test
+    fun `a text that cannot be saved does not fail the summary`() = runTest {
+        selectOpenAi()
+        archive.failSave = true
+        gateway.result = { outcome(extracted = ExtractedContent(content = "the whole transcript")) }
+
+        val result = useCase("https://example.com/post")
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, history.added.size)
     }
 
     @Test

@@ -1,6 +1,8 @@
 package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.IoDispatcher
+import io.github.utubesummary.domain.provider.NoSourceTextArchive
+import io.github.utubesummary.domain.provider.SourceTextArchive
 import io.github.utubesummary.domain.provider.SourceTextStore
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.exception.SummaryException
@@ -11,6 +13,7 @@ import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummarySource
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.contentFingerprint
 import io.github.utubesummary.model.isSameVariant
@@ -70,6 +73,7 @@ class UpdateHistoryEntryUseCaseImpl @Inject constructor(
     private val summarizeContent: SummarizeContentUseCase,
     private val sourceTextStore: SourceTextStore,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val sourceTextArchive: SourceTextArchive = NoSourceTextArchive,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : UpdateHistoryEntryUseCase {
 
@@ -89,6 +93,9 @@ class UpdateHistoryEntryUseCaseImpl @Inject constructor(
             val fresh = llmGateway.extractContent(source)
             // Kept for the summaries below: they find the new text here, so it is fetched only once.
             sourceTextStore.putContent(link, fresh)
+            if (prefs.keepSourceText) {
+                historyEntryKey(link, null)?.let { key -> runCatching { sourceTextArchive.save(key, fresh.content) } }
+            }
 
             val plan = planUpdate(
                 entry = entry,
