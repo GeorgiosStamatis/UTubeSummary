@@ -10,9 +10,13 @@ ideas are in [REFACTORING_BACKLOG.md](REFACTORING_BACKLOG.md); manual test cases
 
 ## Suggested order
 
-7 (device id after a restore), 6 (backup rules), 21 and 22 (smoke test covers more, both flavors), 17 (question
-text too long for the model), 4 (memory with thousands of entries), then 2 and 1 (size), 10 (clocks), 29 and 16
-(encryption).
+**Done:** 1 to 5 (storage and size: 0.3.1 and 0.4.0), 18 (cut text note) and 23 (the smoke test upgrades the previous
+release). Items 1, 2 and 4 keep a "maybe later" idea (a limit, gzip, a streaming merge) that is only worth doing if the
+size ever matters.
+
+**Next:** 7 (device id after a restore), 6 (backup rules), 8 and 9 (a new phone), then 22 (smoke test of the standalone
+flavor), 21 (smoke test opens the main screens), 17 (question text too long for the model), 35 (Settings search),
+10 (clocks), 29 and 16 (encryption).
 
 ## Storage and size
 
