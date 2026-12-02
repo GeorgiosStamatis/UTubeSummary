@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The release build closed at start (R8 minifying is switched off for now)
+- The release build closed at start: R8 removed the constructor of WorkManager's database (keep rule added)
 - Questions about History entries no longer wait for ever: they say what they wait for, time out and offer the summary
 
 ## [0.2.0] - 2026-12-01

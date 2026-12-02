@@ -71,3 +71,9 @@
 
 # 5. Structured LLM response model (inspected reflectively for schema generation)
 -keep class io.github.utubesummary.model.LlmSummaryResponse { *; }
+
+# 6. Room databases are created by reflection (Class.forName + no-argument constructor). R8 full mode
+# does not keep that constructor with a plain "-keep class", which closed the 0.2.0 release at start
+# (NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>, WorkManager's own database).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }

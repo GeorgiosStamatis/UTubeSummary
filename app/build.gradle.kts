@@ -59,11 +59,8 @@ android {
             versionNameSuffix = if (runNumber != null && commit != null) "-ci$runNumber+$commit" else "-dev"
         }
         release {
-            // 0.2.0 closed at start-up with R8 on (the debug build, which has no R8, ran). R8 and the resource
-            // shrinker stay off until the release smoke test (.github/scripts/release-smoke-test.workflow.yml)
-            // shows the cause; the APK is larger, nothing else changes.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
