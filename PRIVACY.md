@@ -27,7 +27,9 @@ We collect the content you provide to the App for the purpose of summarization. 
 
 The App does not include analytics or crash-reporting services, and the developers do not collect
 usage data. Your settings, API keys (stored encrypted on your device) and summary history stay on
-your device.
+your device. The App opts out of Android's backup and of phone-to-phone transfer, so none of it is
+copied to your Google account or to a new phone by Android (the optional sync folder you choose is the
+only way your History leaves the phone).
 
 ### 2. How We Use Your Information
 
@@ -81,7 +83,7 @@ If you turn on **Sync between devices** in Settings, the App writes your History
 your own cloud drive that you choose with Android's file picker (for example in Google Drive). The files
 are plain, readable text files with one JSON object per line (`history-<device>.json`, one per device, the last line shows the file is complete) and contain your History entries
 with their summaries, source links, pasted text, pins and the entries you deleted (to carry the
-deletion to your other devices). API keys, settings, profiles and thumbnails are not written. The files are
+deletion to your other devices). API keys, settings and thumbnails are not written (custom profiles are, see below). The files are
 read and written through your cloud provider's own app; the developers receive nothing. After you turn it
 on, the sync starts by itself (when you open or leave the App and shortly after a change) as a short background
 job of Android's WorkManager; it sends the same files as **Sync now** and nothing else, and you can limit it to

@@ -295,6 +295,8 @@
     <string name="sync_choose_folder">Scegli cartella</string>
     <string name="sync_folder">Cartella</string>
     <string name="sync_folder_unreadable">Cartella scelta</string>
+    <string name="sync_folder_access_lost">Accesso perso: tocca per scegliere di nuovo la cartella</string>
+    <string name="sync_backup_access_lost">Cartella di backup: accesso perso, tocca per sceglierla di nuovo</string>
     <string name="sync_device">Questo dispositivo</string>
     <string name="sync_now">Sincronizza ora</string>
     <string name="sync_running">Sincronizzazione…</string>

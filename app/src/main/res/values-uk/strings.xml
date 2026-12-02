@@ -163,6 +163,8 @@
     <string name="sync_choose_folder">Вибрати папку</string>
     <string name="sync_folder">Папка</string>
     <string name="sync_folder_unreadable">Папку вибрано</string>
+    <string name="sync_folder_access_lost">Доступ втрачено: торкніться, щоб знову вибрати папку</string>
+    <string name="sync_backup_access_lost">Папка резервних копій: доступ втрачено, торкніться, щоб вибрати знову</string>
     <string name="sync_device">Цей пристрій</string>
     <string name="sync_now">Синхронізувати зараз</string>
     <string name="sync_running">Синхронізація…</string>

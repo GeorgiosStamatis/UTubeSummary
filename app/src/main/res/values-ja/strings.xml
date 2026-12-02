@@ -194,6 +194,8 @@
     <string name="sync_choose_folder">フォルダーを選択</string>
     <string name="sync_folder">フォルダー</string>
     <string name="sync_folder_unreadable">フォルダーを選択済み</string>
+    <string name="sync_folder_access_lost">アクセス権が失われました。タップしてフォルダーを選び直してください</string>
+    <string name="sync_backup_access_lost">バックアップフォルダー：アクセス権が失われました。タップして選び直してください</string>
     <string name="sync_device">このデバイス</string>
     <string name="sync_now">今すぐ同期</string>
     <string name="sync_running">同期中…</string>

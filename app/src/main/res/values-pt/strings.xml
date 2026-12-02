@@ -300,6 +300,8 @@
     <string name="sync_choose_folder">Escolher pasta</string>
     <string name="sync_folder">Pasta</string>
     <string name="sync_folder_unreadable">Pasta escolhida</string>
+    <string name="sync_folder_access_lost">Acesso perdido: toque para escolher a pasta novamente</string>
+    <string name="sync_backup_access_lost">Pasta de backup: acesso perdido, toque para escolhê-la novamente</string>
     <string name="sync_device">Este dispositivo</string>
     <string name="sync_now">Sincronizar agora</string>
     <string name="sync_running">A sincronizar…</string>

@@ -14,7 +14,9 @@ ideas are in [REFACTORING_BACKLOG.md](REFACTORING_BACKLOG.md); manual test cases
 release). Items 1, 2 and 4 keep a "maybe later" idea (a limit, gzip, a streaming merge) that is only worth doing if the
 size ever matters.
 
-**Next:** 7 (device id after a restore), 6 (backup rules), 8 and 9 (a new phone), then 22 (smoke test of the standalone
+**Done too (0.4.1):** 6 to 9 (backup off, the new-phone guide, the "access lost" state).
+
+**Next:** 22 (smoke test of the standalone
 flavor), 21 (smoke test opens the main screens), 17 (question text too long for the model), 35 (Settings search),
 10 (clocks), 29 and 16 (encryption).
 
@@ -32,10 +34,10 @@ flavor), 21 (smoke test opens the main screens), 17 (question text too long for 
 
 | No. | Issue | Likelihood / impact | Idea to fix | Effort |
 |-----|-------|---------------------|-------------|--------|
-| 6 | **Android's automatic backup is on and has no rules.** The History database, the settings, the profiles, the sync folder address and the sync device id can go into the Google backup. (The saved texts are already outside it.) | medium / medium | Add `data_extraction_rules.xml` and `fullBackupContent` with the choices you want (for example back up the History but not the sync settings), or switch the backup off. | small |
-| 7 | **A restored backup copies the sync device id.** A second device restored from the same backup (or a phone restored while the old one is still used) would write the **same** `history-<id>.json` file and overwrite the other device's file. | low / high | Keep the device id in the no-backup folder, so a restore creates a new id; or detect a restore and ask for a new device name. | small |
-| 8 | API keys cannot be read after a restore (they are encrypted with the phone's Keystore). The app already says "key unreadable"; you enter the key again. | medium / low | None needed; mention it in the user guide. | small |
-| 9 | The permission for the sync folder does not survive a restore. The Sync screen shows an error and asks for the folder again. | medium / low | Make the message say "choose the folder again" first. | small |
+| 6 | **Android's automatic backup was on and had no rules** (the History database, the settings, the profiles, the sync folder address and the sync device id could go into the Google backup). **Done in 0.4.1:** `android:allowBackup="false"` (and a unit test that keeps it). Old Google backups stay in the Google account until the user deletes them; Android does not restore them into this app. | low / low | Nothing now. | small |
+| 7 | **A restored backup copied the sync device id** (two installs writing the same `history-<id>.json`). **Closed in 0.4.1 by the backup being off.** Revisit it if the backup is ever switched on again (then keep the id in `noBackupFilesDir` or detect a restore). | low / high | See above. | small |
+| 8 | API keys cannot be read after a restore or a secure-storage reset (they are encrypted with the phone's Keystore). The app says "can't be read anymore" on the first failed summary and in the provider dialog. **Done in 0.4.1:** the user guide has a "A new phone" section (8.11). No banner (decision). | low / low | Nothing now. | small |
+| 9 | The permission for the sync folder is held by Android, not by the app, so a restore, a revoke or a removed cloud app loses it. **Done in 0.4.1:** the Sync screen asks Android (`persistedUriPermissions`) and shows "Access lost: tap to choose the folder again" on the Folder and Backup folder rows; the error text says "Choose the folder again". Background syncs still fail quietly (see 27). | low / low | See 27. | small |
 
 ## Sync correctness
 
@@ -49,6 +51,7 @@ flavor), 21 (smoke test opens the main screens), 17 (question text too long for 
 | 15 | **Drive quirks:** duplicate "(1)" files, slow listing of big folders, OneDrive and Dropbox untested; a file can appear on another device with a delay. | medium / low | Test OneDrive and Dropbox; show a clearer message when the file listing is slow. | medium |
 | 16 | **Sync files and snapshots are not encrypted.** Anyone who can open the cloud account can read the History, the saved summaries and the profile prompts. | low / high | Optional passphrase (encrypt the files with a key derived from it). | large |
 | 42 | **The 0.3.0 clean-up cannot be undone by the app.** At the first start every entry is cut to its newest summary and doubles are joined, without remembering deletions; older summaries exist only in a snapshot made before (or an export). On the local add path other pages are still matched by the exact link (YouTube is matched by video id); the sync joins the rest at the next run. | medium / medium | Make a snapshot-like copy (`Export history` file) automatically before the clean-up; look up web pages by their canonical key too. | small |
+| 43 | **A new phone loses the settings** (provider, models, language, theme, Home options): only the History and the profiles come back through the sync, the API keys never move. | medium / low | "Export settings" and "Import settings" without the API keys and the BiliBili login (a readable file), next to Export history. | medium |
 
 ## Questions about entries
 

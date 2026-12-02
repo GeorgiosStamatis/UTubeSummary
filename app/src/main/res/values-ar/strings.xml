@@ -169,6 +169,8 @@
     <string name="sync_choose_folder">اختيار المجلد</string>
     <string name="sync_folder">المجلد</string>
     <string name="sync_folder_unreadable">تم اختيار المجلد</string>
+    <string name="sync_folder_access_lost">فُقد الوصول: انقر لاختيار المجلد مرة أخرى</string>
+    <string name="sync_backup_access_lost">مجلد النسخ الاحتياطي: فُقد الوصول، انقر لاختياره مرة أخرى</string>
     <string name="sync_device">هذا الجهاز</string>
     <string name="sync_now">مزامنة الآن</string>
     <string name="sync_running">جارٍ المزامنة…</string>

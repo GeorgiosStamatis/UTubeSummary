@@ -224,6 +224,10 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`ui/page/settings/SnapshotsScreen.kt`** + **`vm/SnapshotsViewModel.kt`**: the Snapshots screen
 - **`ui/page/settings/SyncScreen.kt`** + **`vm/SyncViewModel.kt`**: the Sync screen
 
+#### Backup and folder access (0.4.1)
+- **`AndroidManifest.xml`**: `android:allowBackup="false"` (kept by `ManifestRulesTest`): no Google backup and no phone-to-phone transfer, so the sync device id, the folder address and the keys are never restored onto another install; a new phone gets its History through the sync folder (`docs/user_guide.md` 8.11)
+- **`SyncFolderAccess.hasAccess`** (`SafSyncFolder`: `persistedUriPermissions`) fills `SyncSettings.folderAccessLost` / `backupFolderAccessLost`; the Sync screen shows "Access lost: tap to choose the folder again"
+
 #### Search (0.4.0)
 - **`model/SearchText.kt`**: `normalizeForSearch` (lower case, no accents, one sigma) and `HistorySummary.searchText()`; stored in `HistoryEntity.searchText` (database version 5, migration in `di/AppModule.kt`; rows from before are filled in by `ensureDeduplicated`); `HistoryDao.getSummaries` searches only this column and the query is normalized the same way; `data/provider/DatabaseBackup.kt` saves a copy of a version 4 database (`noBackupFilesDir/db_backup/`) before the upgrade
 

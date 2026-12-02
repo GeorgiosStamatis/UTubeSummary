@@ -875,6 +875,17 @@ previous release with data in its database.) After the first start of 0.4.0 the 
 `noBackupFilesDir/db_backup/` holds `utubesummary_db.before-upgrade` (not reachable without a debug session; it is
 only a safety net).
 
+## 23. Backup and folder access (0.4.1)
+
+**23.1 `P1` The folder permission is lost.** *Sync between devices* works. In the Android settings revoke the access
+of the app to the folder (for example *Settings → Apps → Files → …*, or remove the cloud app's permission; if you
+cannot, restore the app on a phone: the permission is not restored). Open the Sync screen. *Expected:* the Folder row
+says **Access lost: tap to choose the folder again** (the Backup folder row too, if one is set). Tap it and choose the
+folder: the check runs, **Sync now** works, the device name is unchanged, no second file for this device appears.
+
+**23.2 `P2` No Android backup.** `adb shell dumpsys backup` (or *Settings → System → Backup*) does not list the app
+as backed up; the app's manifest has `allowBackup="false"` (CI checks this: `ManifestRulesTest`).
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

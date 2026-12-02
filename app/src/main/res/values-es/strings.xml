@@ -300,6 +300,8 @@
     <string name="sync_choose_folder">Elegir carpeta</string>
     <string name="sync_folder">Carpeta</string>
     <string name="sync_folder_unreadable">Carpeta elegida</string>
+    <string name="sync_folder_access_lost">Acceso perdido: toca para elegir de nuevo la carpeta</string>
+    <string name="sync_backup_access_lost">Carpeta de copia: acceso perdido, toca para elegirla de nuevo</string>
     <string name="sync_device">Este dispositivo</string>
     <string name="sync_now">Sincronizar ahora</string>
     <string name="sync_running">Sincronizando…</string>

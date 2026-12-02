@@ -5,6 +5,8 @@ data class SyncSettings(
     val enabled: Boolean = false,
     /** The folder's name as the user knows it; null when it cannot be read (or sync is off). */
     val folderName: String? = null,
+    /** The app no longer holds the permission for the chosen folder: it has to be chosen again. */
+    val folderAccessLost: Boolean = false,
     val deviceName: String = "",
     /** When the last sync ended, 0 if there was none. */
     val lastTime: Long = 0L,
@@ -17,6 +19,7 @@ data class SyncSettings(
     /** A second folder for the daily snapshots is set. */
     val backupEnabled: Boolean = false,
     val backupFolderName: String? = null,
+    val backupFolderAccessLost: Boolean = false,
     val backupLastTime: Long = 0L,
     val backupLastError: String = "",
 )

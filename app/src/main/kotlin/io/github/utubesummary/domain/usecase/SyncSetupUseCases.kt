@@ -269,6 +269,7 @@ class GetSyncSettingsUseCase @Inject constructor(
             SyncSettings(
                 enabled = prefs.syncEnabled,
                 folderName = prefs.syncFolderUri.takeIf { it.isNotBlank() }?.let { folderAccess.folderName(it) },
+                folderAccessLost = prefs.syncFolderUri.isNotBlank() && !folderAccess.hasAccess(prefs.syncFolderUri),
                 deviceName = prefs.syncDeviceName,
                 lastTime = prefs.syncLastTime,
                 lastAdded = prefs.syncLastAdded,
@@ -277,6 +278,7 @@ class GetSyncSettingsUseCase @Inject constructor(
                 wifiOnly = prefs.syncWifiOnly,
                 backupEnabled = prefs.syncBackupFolderUri.isNotBlank(),
                 backupFolderName = prefs.syncBackupFolderUri.takeIf { it.isNotBlank() }?.let { folderAccess.folderName(it) },
+                backupFolderAccessLost = prefs.syncBackupFolderUri.isNotBlank() && !folderAccess.hasAccess(prefs.syncBackupFolderUri),
                 backupLastTime = prefs.syncBackupLastTime,
                 backupLastError = prefs.syncBackupLastError,
             )

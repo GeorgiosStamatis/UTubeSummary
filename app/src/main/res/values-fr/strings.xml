@@ -298,6 +298,8 @@
     <string name="sync_choose_folder">Choisir le dossier</string>
     <string name="sync_folder">Dossier</string>
     <string name="sync_folder_unreadable">Dossier choisi</string>
+    <string name="sync_folder_access_lost">Accès perdu : touchez pour choisir à nouveau le dossier</string>
+    <string name="sync_backup_access_lost">Dossier de sauvegarde : accès perdu, touchez pour le choisir à nouveau</string>
     <string name="sync_device">Cet appareil</string>
     <string name="sync_now">Synchroniser maintenant</string>
     <string name="sync_running">Synchronisation…</string>

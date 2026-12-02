@@ -81,6 +81,30 @@ class SyncSetupUseCasesTest {
         assertEquals(1, runs)
     }
 
+    @Test
+    fun `the settings say when the permission for the folder is gone`() = runTest {
+        val setup = Setup(this)
+        preferences.setSyncSetup(enabled = true, folderUri = treeUri, deviceId = "d1", deviceName = "Phone")
+        preferences.setBackupFolder("content://backup")
+
+        assertFalse(setup.settings().first().folderAccessLost)
+        assertFalse(setup.settings().first().backupFolderAccessLost)
+
+        access.lost += treeUri
+        access.lost += "content://backup"
+
+        assertTrue(setup.settings().first().folderAccessLost)
+        assertTrue(setup.settings().first().backupFolderAccessLost)
+    }
+
+    @Test
+    fun `without a chosen folder no access is reported lost`() = runTest {
+        val settings = Setup(this).settings().first()
+
+        assertFalse(settings.folderAccessLost)
+        assertFalse(settings.backupFolderAccessLost)
+    }
+
     // --- the folder check ---
 
     @Test

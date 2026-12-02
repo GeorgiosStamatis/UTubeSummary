@@ -654,6 +654,26 @@ another folder (it is checked first), **This device** to rename it, **Turn off**
 was waiting) (your History and the files in the folder stay). If a file was written by a newer version of the app
 you see **Update the app on <device>**.
 
+### 8.11 A new phone
+
+The app does not take part in Android's backup and phone-to-phone transfer, so nothing moves by itself: **your
+History comes back through the sync folder**, the rest you set again.
+
+1. Install the app on the new phone and open it.
+2. *Settings → Sync between devices → Turn on*, name the phone, and choose **the same cloud folder** as on the old
+   phone. The first sync brings all your History (the old phone's file appears as another device).
+3. *Sync between devices → Other devices*: tap the old phone and **Forget** it, once it is no longer used. Do this
+   only when the old phone is retired: a phone that is still in use writes its file again at its next sync.
+4. Enter your **API keys** again (*Settings → AI Provider*): they are encrypted with the phone's secure storage and
+   never leave it. Your **profiles** come with the sync; provider, model, language, theme and the other settings
+   are set again by hand (a few minutes).
+5. The **saved texts** (for questions about old entries) stay on the old phone; the app fetches a text again the
+   first time you ask about an entry. *Export saved texts* (*Settings → Saved texts*) makes a ZIP copy if you want
+   to keep them.
+
+Older Google backups of the app may still sit in your Google account; Android does not restore them into this app,
+and you can delete them in the backup settings of your Google account.
+
 ---
 
 ## 9. Tablets and landscape
@@ -740,7 +760,7 @@ cross clears the search. **Nothing found** means no setting matches.
 - Two optional requests go elsewhere: the reader service `r.jina.ai` (only when a website blocks the app) and
   YouTube's picture server for History thumbnails (switch them off with **Video thumbnails**).
 - Your **History, profiles and settings stay on your device**. API keys and the BiliBili login are stored
-  encrypted.
+  encrypted. The app is **not part of Android's backup** and phone-to-phone transfer (see 8.11 for a new phone).
 - With each summary of a video or web page the app stores a short **fingerprint** (a hash, not the text) so
   **Update** can tell whether the source changed.
 - Sharing, saving as a file and exporting only happen when you choose them.
@@ -775,6 +795,7 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **The summary is in an unexpected language** | Choose the **Language** on Home explicitly instead of **Video language**. |
 | **The summary is outdated** | Open the entry in History and tap **Update**. |
 | **The app cannot write in this folder** / **This folder does not show the files…** / **The folder cannot be reached** (Sync) | Open the cloud app (Google Drive…) and check it is signed in and the folder still exists; choose the folder again (**Choose folder again**) or another folder. |
+| **Access lost: tap to choose the folder again** (Sync screen, Folder or Backup folder) | Android no longer lets the app use the folder (after a restore, a revoked permission or a removed cloud app). Tap the row and choose the folder again; sync stays on and keeps its device name. |
 | **Sync failed: …** | The folder was not reachable (offline, signed out, folder removed). Nothing was changed on this device; the next automatic sync tries again, or tap **Sync now**. |
 | **Restore failed: …** / **A sync is running…** / **Turn sync on first.** | Restore needs sync to be on and no sync running; the copy of the current History has to be written first, so the folder must be reachable and writable. Nothing was changed on this device; try again in a moment. |
 | **Backup failed: …** (Sync screen, Backup folder) | The backup folder was not reachable (offline, signed out, folder removed). The sync itself is not affected; the next sync tries again, or choose the folder again. |

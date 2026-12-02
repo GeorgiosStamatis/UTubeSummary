@@ -182,6 +182,8 @@
     <string name="sync_choose_folder">Klasör seç</string>
     <string name="sync_folder">Klasör</string>
     <string name="sync_folder_unreadable">Klasör seçildi</string>
+    <string name="sync_folder_access_lost">Erişim kayboldu: klasörü yeniden seçmek için dokunun</string>
+    <string name="sync_backup_access_lost">Yedek klasörü: erişim kayboldu, yeniden seçmek için dokunun</string>
     <string name="sync_device">Bu cihaz</string>
     <string name="sync_now">Şimdi eşitle</string>
     <string name="sync_running">Eşitleniyor…</string>

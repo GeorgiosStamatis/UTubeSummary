@@ -269,6 +269,8 @@
     <string name="sync_choose_folder">Ordner wählen</string>
     <string name="sync_folder">Ordner</string>
     <string name="sync_folder_unreadable">Ordner gewählt</string>
+    <string name="sync_folder_access_lost">Zugriff verloren: Tippen, um den Ordner neu zu wählen</string>
+    <string name="sync_backup_access_lost">Sicherungsordner: Zugriff verloren, tippen, um ihn neu zu wählen</string>
     <string name="sync_device">Dieses Gerät</string>
     <string name="sync_now">Jetzt synchronisieren</string>
     <string name="sync_running">Synchronisiere…</string>

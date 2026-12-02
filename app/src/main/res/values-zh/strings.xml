@@ -230,6 +230,8 @@
     <string name="sync_choose_folder">选择文件夹</string>
     <string name="sync_folder">文件夹</string>
     <string name="sync_folder_unreadable">已选择文件夹</string>
+    <string name="sync_folder_access_lost">访问权限已丢失：点按以重新选择文件夹</string>
+    <string name="sync_backup_access_lost">备份文件夹：访问权限已丢失，点按以重新选择</string>
     <string name="sync_device">此设备</string>
     <string name="sync_now">立即同步</string>
     <string name="sync_running">正在同步…</string>

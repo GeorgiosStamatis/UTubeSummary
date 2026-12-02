@@ -19,6 +19,11 @@ class FakeSyncFolderAccess : SyncFolderAccess {
         granted += folderUri
     }
 
+    /** Folders whose permission Android has taken away. */
+    val lost = mutableSetOf<String>()
+
+    override fun hasAccess(folderUri: String): Boolean = folderUri !in lost
+
     override fun folderName(folderUri: String): String? = names[folderUri]
 }
 

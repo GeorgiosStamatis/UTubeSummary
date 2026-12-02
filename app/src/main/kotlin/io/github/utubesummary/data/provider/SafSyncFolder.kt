@@ -82,6 +82,13 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
         )
     }
 
+    override fun hasAccess(folderUri: String): Boolean {
+        val folder = folderUri.toUri()
+        return context.contentResolver.persistedUriPermissions.any {
+            it.uri == folder && it.isReadPermission && it.isWritePermission
+        }
+    }
+
     override fun folderName(folderUri: String): String? = try {
         val tree = folderUri.toUri()
         val rootUri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -140,7 +147,7 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
     } catch (e: IOException) {
         throw e
     } catch (e: SecurityException) {
-        throw IOException("The app no longer has access to the sync folder.", e)
+        throw IOException("The app no longer has access to the sync folder. Choose the folder again.", e)
     } catch (e: IllegalArgumentException) {
         throw IOException("The sync folder is not valid any more.", e)
     } catch (e: UnsupportedOperationException) {

@@ -91,6 +91,8 @@ fun SyncScreen(
     val title = stringResource(R.string.sync_title)
     val backLabel = stringResource(R.string.go_back)
     val folderUnreadable = stringResource(R.string.sync_folder_unreadable)
+    val folderAccessLost = stringResource(R.string.sync_folder_access_lost)
+    val backupAccessLost = stringResource(R.string.sync_backup_access_lost)
     val neverSynced = stringResource(R.string.sync_never)
     val workingText = stringResource(R.string.sync_working_check)
     val resultText = state.result?.let { syncResultText(it) }
@@ -99,6 +101,7 @@ fun SyncScreen(
     } else {
         val folderText = settings.backupFolderName ?: folderUnreadable
         when {
+            settings.backupFolderAccessLost -> backupAccessLost
             settings.backupLastError.isNotBlank() ->
                 stringResource(R.string.sync_backup_failed, folderText, settings.backupLastError)
 
@@ -213,7 +216,7 @@ fun SyncScreen(
                     SettingsGroup {
                         SettingItem(
                             title = stringResource(R.string.sync_folder),
-                            subtitle = settings.folderName ?: folderUnreadable,
+                            subtitle = if (settings.folderAccessLost) folderAccessLost else settings.folderName ?: folderUnreadable,
                             position = GroupPosition.TOP,
                             enabled = !state.working,
                             iconBadge = { SyncBadge { Icon(Icons.Rounded.Folder, null, Modifier.size(20.dp)) } },

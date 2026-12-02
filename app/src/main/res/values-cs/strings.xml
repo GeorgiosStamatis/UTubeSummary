@@ -166,6 +166,8 @@
     <string name="sync_choose_folder">Vybrat složku</string>
     <string name="sync_folder">Složka</string>
     <string name="sync_folder_unreadable">Složka vybrána</string>
+    <string name="sync_folder_access_lost">Přístup ztracen: klepnutím znovu vyberte složku</string>
+    <string name="sync_backup_access_lost">Složka zálohy: přístup ztracen, klepnutím ji vyberte znovu</string>
     <string name="sync_device">Toto zařízení</string>
     <string name="sync_now">Synchronizovat nyní</string>
     <string name="sync_running">Synchronizuji…</string>

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-03
+
+### Changed
+
+- Android's backup and phone-to-phone transfer are off: History comes back on a new phone through the sync folder (see the user guide, New phone)
+- The Sync screen says "Access lost: tap to choose the folder again" when Android took the folder permission away
+
 ## [0.4.0] - 2026-12-03
 
 ### Changed

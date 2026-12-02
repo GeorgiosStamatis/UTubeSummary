@@ -293,6 +293,8 @@
     <string name="sync_choose_folder">Choose folder</string>
     <string name="sync_folder">Folder</string>
     <string name="sync_folder_unreadable">Folder chosen</string>
+    <string name="sync_folder_access_lost">Access lost: tap to choose the folder again</string>
+    <string name="sync_backup_access_lost">Backup folder: access lost, tap to choose it again</string>
     <string name="sync_device">This device</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_running">Syncing…</string>
