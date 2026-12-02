@@ -847,6 +847,33 @@ the answer ends with "The saved text was cut at its limit…".
 **21.6 `P0` Snapshots.** After the first sync of this version, *Snapshots* lists at most 3 daily snapshots (plus
 **Before the last restore** if there is one).
 
+## 22. Search and sync format (0.4.0)
+
+**22.1 `P0` The first start after the update.** Install over 0.3.1 (after **Export history**). History opens with every
+entry as before. Search for a word of a title: found.
+
+**22.2 `P0` Search ignores case and accents.** Search `ελλαδα` (no accent, lower case) and an entry titled
+`Ελλάδα` or with that word in its summary is found; `cafe` finds `café`; `ΚΟΤΛΙΝ`-style capitals find lower case.
+Search for text that is only in the summary (not in the title) and for an author.
+
+**22.3 `P0` The sync file.** *Sync now*, then open `history-….json` in the Drive app: readable text, the first line
+starts `{"header":`, one `{"entry":` per line, the last line starts `{"end":`. **Sync now** again: the file is not
+rewritten (its modified time stays). Rename the device and sync: it is rewritten.
+
+**22.4 `P1` Old files.** A `history-….json` or a snapshot written by 0.3.x (one pretty-printed JSON object) is still
+read: restoring an old snapshot works.
+
+**22.5 `P1` A cut-off file.** Put a text file called `history-test.json` with only the first line of a real
+file into the sync folder: **Sync now** works and says "The file history-test.json cannot be read and was skipped."
+Delete it afterwards.
+
+**22.6 `P1` Export history.** *Settings → Export history* writes a file that the **Import** of the same
+version reads again (same entries); with no YouTube entries no file is written.
+
+**22.7 `P2` The copy before the upgrade.** After the first start of 0.4.0 the folder
+`noBackupFilesDir/db_backup/` holds `utubesummary_db.before-upgrade` (not reachable without a debug session; it is
+only a safety net).
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

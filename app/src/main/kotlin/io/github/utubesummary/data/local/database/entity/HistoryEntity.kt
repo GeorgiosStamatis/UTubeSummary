@@ -48,4 +48,7 @@ data class HistoryEntity(
     /** Profile ids of all results, " default quick_brief "; used to filter by profile. */
     @ColumnInfo(defaultValue = "''")
     val variantKeys: String = "",
+    /** What the search compares: title, author and the summaries, lower case and without accents (see `searchText`). */
+    @ColumnInfo(defaultValue = "''")
+    val searchText: String = "",
 )

@@ -108,6 +108,10 @@ class FakeHistoryRepository : HistoryRepository {
 
     override suspend fun getAllSourceLinks(): List<String> = items.mapNotNull { it.sourceLink }
     override suspend fun getAllSummaries(): List<HistorySummary> = items.toList()
+    override suspend fun forEachSummaryPage(pageSize: Int, action: suspend (List<HistorySummary>) -> Unit) {
+        items.sortedBy { it.id }.chunked(pageSize).forEach { action(it) }
+    }
+
     override suspend fun getSummariesByIds(ids: List<String>): List<HistorySummary> = items.filter { it.id in ids }
 
     override suspend fun deleteSummary(id: String) {

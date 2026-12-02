@@ -2,7 +2,7 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.AppLocaleProvider
 import io.github.utubesummary.domain.provider.ProviderConnectionChecker
-import io.github.utubesummary.domain.provider.TextFileWriter
+import io.github.utubesummary.domain.importer.VideoSummaryBackupParser
 import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
@@ -11,6 +11,7 @@ import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderTestResult
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryType
+import io.github.utubesummary.testutil.FakeBinaryFileWriter
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSourceTextArchive
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,44 +122,37 @@ class HistoryUseCasesTest {
         assertEquals(filter, history.lastFilter)
     }
 
-    private class RecordingWriter(private val fail: Boolean = false) : TextFileWriter {
-        val written = mutableListOf<Pair<String, String>>()
-        override suspend fun writeText(uriString: String, text: String) {
-            if (fail) error("disk full")
-            written += uriString to text
-        }
-    }
-
     private fun youtube(id: String) = entry("v-$id", "https://www.youtube.com/watch?v=$id")
 
     @Test
     fun `export writes the youtube videos and reports how many`() = runTest {
         history.added += listOf(youtube("dQw4w9WgXcQ"), entry("article", "https://example.com/post"))
-        val writer = RecordingWriter()
+        val writer = FakeBinaryFileWriter()
 
         val result = ExportHistoryUseCaseImpl(history, writer)("content://file")
 
         assertEquals(1, result.getOrNull())
-        assertEquals("content://file", writer.written.single().first)
-        assertTrue("dQw4w9WgXcQ" in writer.written.single().second)
+        val text = writer.files.getValue("content://file").toString(Charsets.UTF_8)
+        assertTrue("dQw4w9WgXcQ" in text)
+        assertEquals(listOf("dQw4w9WgXcQ"), VideoSummaryBackupParser.parse(text).videos.map { it.videoId })
     }
 
     @Test
     fun `export with nothing to export writes no file`() = runTest {
         history.added += entry("article", "https://example.com/post")
-        val writer = RecordingWriter()
+        val writer = FakeBinaryFileWriter()
 
         val result = ExportHistoryUseCaseImpl(history, writer)("content://file")
 
         assertEquals(0, result.getOrNull())
-        assertTrue(writer.written.isEmpty())
+        assertTrue(writer.files.isEmpty())
     }
 
     @Test
     fun `a write failure is returned as a failed result`() = runTest {
         history.added += youtube("dQw4w9WgXcQ")
 
-        val result = ExportHistoryUseCaseImpl(history, RecordingWriter(fail = true))("content://file")
+        val result = ExportHistoryUseCaseImpl(history, FakeBinaryFileWriter().apply { failOpen = true })("content://file")
 
         assertTrue(result.isFailure)
     }

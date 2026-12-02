@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,33 +40,29 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
         }
     }
 
-    override suspend fun read(name: String): String = withContext(Dispatchers.IO) {
+    override suspend fun openRead(name: String): InputStream = withContext(Dispatchers.IO) {
         guarded {
             val tree = treeUri()
             val child = find(tree, name) ?: throw FileNotFoundException(name)
-            val stream = context.contentResolver.openInputStream(documentUri(tree, child))
+            context.contentResolver.openInputStream(documentUri(tree, child))
                 ?: throw IOException("The file $name cannot be opened.")
-            stream.use { String(it.readBytes(), Charsets.UTF_8) }
         }
     }
 
-    override suspend fun write(name: String, content: String) {
-        withContext(Dispatchers.IO) {
-            guarded {
-                val tree = treeUri()
-                val target = find(tree, name)?.let { documentUri(tree, it) }
-                    ?: DocumentsContract.createDocument(
-                        context.contentResolver,
-                        DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
-                        mimeTypeOf(name),
-                        name,
-                    )
-                    ?: throw IOException("The file $name cannot be created.")
-                // "wt" replaces the old content instead of overwriting its first bytes.
-                val stream = context.contentResolver.openOutputStream(target, "wt")
-                    ?: throw IOException("The file $name cannot be written.")
-                stream.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-            }
+    override suspend fun openWrite(name: String): OutputStream = withContext(Dispatchers.IO) {
+        guarded {
+            val tree = treeUri()
+            val target = find(tree, name)?.let { documentUri(tree, it) }
+                ?: DocumentsContract.createDocument(
+                    context.contentResolver,
+                    DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
+                    mimeTypeOf(name),
+                    name,
+                )
+                ?: throw IOException("The file $name cannot be created.")
+            // "wt" replaces the old content instead of overwriting its first bytes.
+            context.contentResolver.openOutputStream(target, "wt")
+                ?: throw IOException("The file $name cannot be written.")
         }
     }
 

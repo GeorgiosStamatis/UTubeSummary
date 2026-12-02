@@ -600,7 +600,7 @@ tablets) through a folder of your own cloud drive. It is **off** until you turn 
 
 1. On the first device open *Settings → Sync between devices* and read what is written: your History entries with
    their summaries, links, pasted text and pins, and the entries you deleted. API keys, settings and thumbnails are
-   never written. The files are readable JSON files, and anyone who can open that cloud account can read them.
+   never written. The files are readable text files (one JSON object per line; the last line shows that the file is complete, so a file that was cut off is skipped and rewritten by its device), and anyone who can open that cloud account can read them. Older versions of the app (before 0.4.0) cannot read them: update every device.
 2. Tap **Turn on**, give the device a name (for example **Phone**; empty uses the phone model) and tap **Choose
    folder**. In the picker open **Google Drive** (or **OneDrive**, **Dropbox**), create or open a folder such as
    *UTubeSummary sync*, and choose **Use this folder** and **Allow**. The cloud app must be installed and signed in.

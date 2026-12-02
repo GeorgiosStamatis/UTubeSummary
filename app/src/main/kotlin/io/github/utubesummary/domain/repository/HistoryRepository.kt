@@ -25,6 +25,12 @@ interface HistoryRepository {
     /** Every entry, newest first (for exporting). */
     suspend fun getAllSummaries(): List<HistorySummary>
 
+    /**
+     * Calls [action] with every entry, [pageSize] at a time, in the order of their ids, so a big History can be
+     * written to a file without holding it all in memory. An entry that is added while this runs may be missed.
+     */
+    suspend fun forEachSummaryPage(pageSize: Int, action: suspend (List<HistorySummary>) -> Unit)
+
     /** The entries with these ids (ids that no longer exist are left out). */
     suspend fun getSummariesByIds(ids: List<String>): List<HistorySummary>
 

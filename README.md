@@ -188,7 +188,7 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   the others answer in the format of their prompt. Profiles can be shared as JSON text
 - **Sync between devices** (opt-in): keeps your History equal on your phone and tablets through a folder of
   your cloud drive (Google Drive, OneDrive, Dropbox) chosen with the file picker. Each device writes its own
-  readable JSON file and merges the others (newest summary wins, deletions and pins travel); never API keys
+  readable text file (one JSON object per line, with a closing line that shows the file is complete) and merges the others (newest summary wins, deletions and pins travel); never API keys
   or settings. It runs by itself when you open the app, a minute after a change and when you leave the
   app (background job, optional **Wi-Fi only**), keeps a daily snapshot of the History (the last 3, **Restore** from
   Settings, Sync between devices, Snapshots), syncs your custom and edited profiles, can **forget** a retired device

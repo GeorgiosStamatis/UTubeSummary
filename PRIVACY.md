@@ -79,7 +79,7 @@ no such requests are made.
 
 If you turn on **Sync between devices** in Settings, the App writes your History into a folder of
 your own cloud drive that you choose with Android's file picker (for example in Google Drive). The files
-are plain, readable JSON files (`history-<device>.json`, one per device) and contain your History entries
+are plain, readable text files with one JSON object per line (`history-<device>.json`, one per device, the last line shows the file is complete) and contain your History entries
 with their summaries, source links, pasted text, pins and the entries you deleted (to carry the
 deletion to your other devices). API keys, settings, profiles and thumbnails are not written. The files are
 read and written through your cloud provider's own app; the developers receive nothing. After you turn it

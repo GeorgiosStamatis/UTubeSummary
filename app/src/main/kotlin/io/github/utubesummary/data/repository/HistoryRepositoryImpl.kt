@@ -24,6 +24,7 @@ import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.historyVariantKey
 import io.github.utubesummary.model.latestOnly
+import io.github.utubesummary.model.normalizeForSearch
 import io.github.utubesummary.model.youtubeVideoId
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,7 +62,7 @@ class HistoryRepositoryImpl @Inject constructor(
             ),
             pagingSourceFactory = {
                 historyDao.getSummaries(
-                    escapeLikePattern(query), filter.type, profileKey, filter.pinnedOnly, filter.sort.code
+                    escapeLikePattern(normalizeForSearch(query)), filter.type, profileKey, filter.pinnedOnly, filter.sort.code
                 )
             }
         ).flow
@@ -122,6 +123,17 @@ class HistoryRepositoryImpl @Inject constructor(
 
     override suspend fun getAllSummaries(): List<HistorySummary> =
         historyDao.getAll().map { it.toDomain() }
+
+    override suspend fun forEachSummaryPage(pageSize: Int, action: suspend (List<HistorySummary>) -> Unit) {
+        var afterId = ""
+        while (true) {
+            val page = historyDao.getPageAfter(afterId, pageSize)
+            if (page.isEmpty()) return
+            action(page.map { it.toDomain() })
+            if (page.size < pageSize) return
+            afterId = page.last().id
+        }
+    }
 
     override suspend fun getSummariesByIds(ids: List<String>): List<HistorySummary> =
         if (ids.isEmpty()) emptyList() else historyDao.getByIds(ids).map { it.toDomain() }
@@ -227,7 +239,7 @@ class HistoryRepositoryImpl @Inject constructor(
     }
 
     /**
-     * Rows from before profile filtering have no variant keys yet: fills them in, once per session. (Joining
+     * Rows from before profile filtering have no variant keys, rows from before 0.4.0 no search text: fills them in, once per session. (Joining
      * the entries of one video is done by `CollapseHistoryUseCase`, once, and by [saveSummary].)
      */
     private suspend fun ensureDeduplicated() {
@@ -235,8 +247,8 @@ class HistoryRepositoryImpl @Inject constructor(
         deduplicationMutex.withLock {
             if (isDeduplicated) return
             val result = runCatching { writeMutex.withLock {
-                // Rows from before profile filtering have no variant keys yet: fill them in.
-                historyDao.getAll().filter { it.variantKeys.isEmpty() }.forEach {
+                // Rows from before profile filtering have no variant keys, rows from before 0.4.0 no search text: fill them in.
+                historyDao.getAll().filter { it.variantKeys.isEmpty() || it.searchText.isEmpty() }.forEach {
                     historyDao.insert(it.toDomain().toEntity())
                 }
             } }

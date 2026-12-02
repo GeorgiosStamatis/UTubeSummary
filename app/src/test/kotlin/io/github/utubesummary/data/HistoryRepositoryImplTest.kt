@@ -68,6 +68,9 @@ class HistoryRepositoryImplTest {
 
         override suspend fun getAll(): List<HistoryEntity> = rows.values.toList()
 
+        override suspend fun getPageAfter(afterId: String, limit: Int): List<HistoryEntity> =
+            rows.values.filter { it.id > afterId }.sortedBy { it.id }.take(limit)
+
         override suspend fun deleteById(id: String) {
             rows.remove(id)
         }
@@ -206,6 +209,31 @@ class HistoryRepositoryImplTest {
 
         assertEquals(1, dao.rows.size)
         assertEquals(1, dao.rows.values.single().lengthResults!!.size)
+    }
+
+    @Test
+    fun `the pages of the History cover every entry once, in the order of their ids`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+        repository.addSummaries((1..7).map { summary(SummaryLength.SHORT, "text $it", link = "https://example.com/$it").copy(id = "id-$it") })
+
+        val pages = mutableListOf<List<String>>()
+        repository.forEachSummaryPage(3) { page -> pages += page.map { it.id } }
+
+        assertEquals(listOf(listOf("id-1", "id-2", "id-3"), listOf("id-4", "id-5", "id-6"), listOf("id-7")), pages)
+    }
+
+    @Test
+    fun `an empty History has no pages and a page that is exactly full ends without a spare call`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+        var calls = 0
+        repository.forEachSummaryPage(3) { calls++ }
+        assertEquals(0, calls)
+
+        repository.addSummaries((1..3).map { summary(SummaryLength.SHORT, "text $it", link = "https://example.com/$it").copy(id = "id-$it") })
+        repository.forEachSummaryPage(3) { calls++ }
+        assertEquals(1, calls)
     }
 
     @Test

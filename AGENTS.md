@@ -209,7 +209,7 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
   - `AIProviderConfigRepositoryImpl.kt`
 
 #### History sync (opt-in, see `docs/user_guide.md` 8.9)
-- **`domain/sync/HistoryMerge.kt`**: pure merge of this device's History with the other devices' files and the remembered deletions; **`SyncFileCodec.kt`**: the readable JSON file (`model/SyncFile.kt`, format version 1)
+- **`domain/sync/HistoryMerge.kt`**: pure merge of this device's History with the other devices' files and the remembered deletions; **`SyncFileCodec.kt`**: the readable file (`model/SyncFile.kt`): format 2 (0.4.0) is JSON Lines — a `header` line, one `entry` / `deletion` / `profile` / `profileDeletion` object per line, an `end` footer with the counts and a SHA-256 digest; `SyncFileWriter` writes it a line at a time (`domain/sync/SyncFileStreams.kt` pages the History from the database, `HistoryRepository.forEachSummaryPage`), `SyncFileCodec.decode` reads it line by line and still reads format 1 (one pretty JSON object); a file without a matching footer is `Invalid` (half-written); `SyncFolder.openRead/openWrite` stream the files
 - **One entry = one video = its newest summary** (0.3.0): `model/HistoryResults.kt` (`newestResultOrder`, `latestOnly()`); the merge, `HistoryRepositoryImpl.saveSummary` and `planRestore` keep only the newest summary of an entry; `domain/usecase/CollapseHistoryUseCase.kt` joins doubles and cuts old entries once at app start (`UserPreferences.historyLatestOnly`, without deletion records)
 - **`domain/usecase/SyncHistoryUseCase.kt`**: reads the other devices' files, merges, writes this device's own file; **`SyncSetupUseCases.kt`**: folder check, turn on, **Sync now** (single flight), rename, turn off
 - **`domain/provider/SyncFolder.kt`** / **`data/provider/SafSyncFolder.kt`**: the shared folder through the Storage Access Framework; deletions are remembered in the `history_deletions` table (90 days)
@@ -221,6 +221,9 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`domain/usecase/BackupUseCases.kt`**: optional second folder (`@BackupFolder SyncFolder`, `data/provider/SafSyncFolder.kt` has `SafTreeFolder`, `SafSyncFolder`, `SafBackupFolder`) that receives the daily snapshots after a successful sync; the Snapshots screen lists and restores from both
 - **`ui/page/settings/SnapshotsScreen.kt`** + **`vm/SnapshotsViewModel.kt`**: the Snapshots screen
 - **`ui/page/settings/SyncScreen.kt`** + **`vm/SyncViewModel.kt`**: the Sync screen
+
+#### Search (0.4.0)
+- **`model/SearchText.kt`**: `normalizeForSearch` (lower case, no accents, one sigma) and `HistorySummary.searchText()`; stored in `HistoryEntity.searchText` (database version 5, migration in `di/AppModule.kt`; rows from before are filled in by `ensureDeduplicated`); `HistoryDao.getSummaries` searches only this column and the query is normalized the same way; `data/provider/DatabaseBackup.kt` saves a copy of a version 4 database (`noBackupFilesDir/db_backup/`) before the upgrade
 
 #### Storage (0.3.1)
 - **`domain/usecase/MaintainStorageUseCase.kt`**: at every start after `CollapseHistoryUseCase` (`App.kt`): prune deletions older than 90 days, `SweepSavedTextsUseCase`, then `DatabaseMaintenance.compactIfWorthIt()` (`domain/provider/StorageProviders.kt`, `data/provider/SqliteDatabaseMaintenance.kt`: own connection, `VACUUM` only when `isCompactionWorthIt` (`model/DatabaseCompaction.kt`: > 20 % or > 5 MB free) and the disk has room, then `wal_checkpoint(TRUNCATE)`); `SyncNowUseCase` runs the sweep after every successful sync (`afterSync`)

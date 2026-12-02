@@ -7,7 +7,7 @@ import io.github.utubesummary.data.local.database.entity.HistoryEntity
 
 @Database(
     entities = [HistoryEntity::class, HistoryDeletionEntity::class, AIProviderConfigEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

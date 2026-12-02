@@ -6,7 +6,8 @@ import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
-import io.github.utubesummary.domain.sync.SyncFileCodec
+import io.github.utubesummary.domain.sync.readSyncFile
+import io.github.utubesummary.domain.sync.writeSyncFile
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.domain.sync.planRestore
 import io.github.utubesummary.domain.sync.snapshotsToKeep
@@ -16,6 +17,7 @@ import io.github.utubesummary.model.SnapshotInfo
 import io.github.utubesummary.model.SnapshotSource
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFile
+import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.snapshotDate
 import io.github.utubesummary.model.snapshotFileName
@@ -66,13 +68,8 @@ internal suspend fun writeDailySnapshot(
     val today = utcDateOf(now)
     val existing = folder.list().mapNotNull { snapshotDate(it.name) }.toSet()
     if (today !in existing) {
-        val file = SyncFile(
-            deviceId = device.id,
-            deviceName = device.name,
-            writtenAt = now,
-            entries = historyRepository.getAllSummaries().toSyncEntries(),
-        )
-        folder.write(snapshotFileName(today), SyncFileCodec.encode(file))
+        val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
+        folder.writeSyncFile(snapshotFileName(today), header, historyRepository)
     }
     val keep = snapshotsToKeep(existing + today)
     existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
@@ -131,7 +128,7 @@ class ReadSnapshotUseCase @Inject constructor(
     ): SnapshotReadResult = withContext(ioDispatcher) {
         try {
             val from = if (source == SnapshotSource.Sync) folder else backupFolder
-            when (val read = SyncFileCodec.decode(from.read(fileName))) {
+            when (val read = from.readSyncFile(fileName)) {
                 is SyncFileReadResult.Ok -> SnapshotReadResult.Ready(read.file)
                 is SyncFileReadResult.TooNew -> SnapshotReadResult.TooNew(read.deviceName)
                 SyncFileReadResult.Invalid -> SnapshotReadResult.Invalid
@@ -195,13 +192,8 @@ class RestoreSnapshotUseCase @Inject constructor(
     private suspend fun restore(snapshot: SyncFile, device: SyncDevice) {
         val now = clock.nowMillis()
         val current = historyRepository.getAllSummaries()
-        val safetyCopy = SyncFile(
-            deviceId = device.id,
-            deviceName = device.name,
-            writtenAt = now,
-            entries = current.toSyncEntries(),
-        )
-        folder.write(SNAPSHOT_BEFORE_RESTORE_FILE, SyncFileCodec.encode(safetyCopy))
+        val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
+        folder.writeSyncFile(SNAPSHOT_BEFORE_RESTORE_FILE, header, historyRepository)
 
         val plan = planRestore(current, snapshot.entries.mapNotNull { it.toHistorySummary() }, now)
         historyRepository.restoreHistory(plan.upserts, plan.deleteIds, plan.deletions)

@@ -3,8 +3,12 @@ package io.github.utubesummary.model
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
-/** The version of the sync file format this app writes. A file with a higher version is not read. */
-const val SYNC_FORMAT_VERSION = 1
+/**
+ * The version of the sync file format this app writes (2: JSON Lines, one object per line, ending in a footer
+ * that shows the file is complete). Files of format 1 (one pretty-printed JSON object) are still read. A file
+ * with a higher version is not read.
+ */
+const val SYNC_FORMAT_VERSION = 2
 
 /** Marks a file as written by this app. */
 const val SYNC_FILE_APP = "utubesummary"
@@ -26,6 +30,29 @@ data class SyncFile(
     /** The device's custom and edited built-in profiles (not the Default profile). Added after format 1 was written; older files have none. */
     val profiles: List<SyncProfile> = emptyList(),
     val profileDeletions: List<SyncProfileDeletion> = emptyList(),
+)
+
+/** The first line of a sync file of format 2. */
+@Serializable
+data class SyncHeader(
+    val app: String = SYNC_FILE_APP,
+    val format: Int = SYNC_FORMAT_VERSION,
+    val deviceId: String,
+    val deviceName: String,
+    val writtenAt: Long,
+)
+
+/**
+ * The last line of a sync file of format 2: how many lines of each kind came before and a digest of them. A file
+ * without it, or whose counts or digest do not match, was cut off or damaged and is not read.
+ */
+@Serializable
+data class SyncFooter(
+    val entries: Int = 0,
+    val deletions: Int = 0,
+    val profiles: Int = 0,
+    val profileDeletions: Int = 0,
+    val digest: String = "",
 )
 
 @Serializable

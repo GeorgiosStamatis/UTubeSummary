@@ -9,7 +9,11 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.historyVariantKey
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 
 /** A summary of [length] made at [at]; [profile] and [language] decide which variant it is. */
 fun syncResult(
@@ -113,8 +117,28 @@ class FakeSyncFolder : SyncFolder {
         return if (corruptReads) content + "?" else content
     }
 
+    override suspend fun openRead(name: String): InputStream = ByteArrayInputStream(read(name).toByteArray(Charsets.UTF_8))
+
+    override suspend fun openWrite(name: String): OutputStream {
+        if (unreachable || failWrites) throw IOException("The folder cannot be written.")
+        // Like a real file: the content is in place when the stream is closed.
+        return object : ByteArrayOutputStream() {
+            private var closed = false
+
+            override fun close() {
+                if (closed) return
+                closed = true
+                commit(name, toString(Charsets.UTF_8))
+            }
+        }
+    }
+
     override suspend fun write(name: String, content: String) {
         if (unreachable || failWrites) throw IOException("The folder cannot be written.")
+        commit(name, content)
+    }
+
+    private fun commit(name: String, content: String) {
         files[name] = content
         writes += name
         modified[name] = ++clock

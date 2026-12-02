@@ -20,7 +20,7 @@ interface HistoryDao {
          WHERE (:type IS NULL OR type = :type) 
          AND (:profileKey IS NULL OR variantKeys LIKE '%' || :profileKey || '%' ESCAPE '\')
          AND (:pinnedOnly = 0 OR pinned = 1)
-         AND (:query = '' OR title LIKE '%' || :query || '%' ESCAPE '\' OR author LIKE '%' || :query || '%' ESCAPE '\' OR summary LIKE '%' || :query || '%' ESCAPE '\' OR lengthResults LIKE '%' || :query || '%' ESCAPE '\' OR alternatives LIKE '%' || :query || '%' ESCAPE '\')
+         AND (:query = '' OR searchText LIKE '%' || :query || '%' ESCAPE '\')
          ORDER BY pinned DESC,
                   (CASE WHEN :sort = 1 THEN title END) COLLATE NOCASE ASC,
                   (CASE WHEN :sort = 2 THEN createdOn END) ASC,
@@ -60,6 +60,10 @@ interface HistoryDao {
 
     @Query("SELECT * FROM history WHERE sourceText = :text ORDER BY createdOn DESC")
     suspend fun getAllBySourceText(text: String): List<HistoryEntity>
+
+    /** The next [limit] entries after the entry with id [afterId], in the order of their ids ("" starts from the first). */
+    @Query("SELECT * FROM history WHERE id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun getPageAfter(afterId: String, limit: Int): List<HistoryEntity>
 
     @Query("SELECT * FROM history ORDER BY createdOn DESC")
     suspend fun getAll(): List<HistoryEntity>

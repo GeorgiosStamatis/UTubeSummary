@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+### Changed
+
+- Search is faster and ignores case and accents (a new search column; a copy of the database is kept before the upgrade)
+- Sync files are readable text, one JSON object per line, written and read a page at a time; a half-written file is detected and skipped
+- Update every device together: 0.3.x cannot read the new files
+
 ## [0.3.1] - 2026-12-03
 
 ### Added

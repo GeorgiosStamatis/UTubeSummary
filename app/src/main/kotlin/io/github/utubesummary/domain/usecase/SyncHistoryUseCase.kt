@@ -5,16 +5,18 @@ import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
-import io.github.utubesummary.domain.sync.SyncFileCodec
+import io.github.utubesummary.domain.sync.DiscardingAppendable
 import io.github.utubesummary.domain.sync.SyncFileReadResult
+import io.github.utubesummary.domain.sync.readSyncFile
+import io.github.utubesummary.domain.sync.readSyncFooter
+import io.github.utubesummary.domain.sync.writeSyncFile
 import io.github.utubesummary.domain.sync.mergeHistory
 import io.github.utubesummary.domain.sync.mergeProfiles
 import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SyncDevice
-import io.github.utubesummary.model.SyncEntry
-import io.github.utubesummary.model.SyncFile
+import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.SyncNotice
 import io.github.utubesummary.model.SyncOutcome
@@ -28,19 +30,12 @@ import io.github.utubesummary.model.toProfileEntry
 import io.github.utubesummary.model.toSyncProfile
 import io.github.utubesummary.model.toSyncProfileDeletion
 import io.github.utubesummary.model.toSyncDeletion
-import io.github.utubesummary.model.toSyncEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
-
-/** The entries of the sync file: the ones with a source (the others cannot be matched), in a stable order. */
-internal fun List<HistorySummary>.toSyncEntries(): List<SyncEntry> =
-    filter { historyEntryKey(it) != null }
-        .sortedBy { historyEntryKey(it) }
-        .map { it.toSyncEntry() }
 
 /**
  * Synchronizes the History of this device with the other devices through the shared [SyncFolder].
@@ -78,7 +73,7 @@ class SyncHistoryUseCase @Inject constructor(
         val remoteProfiles = mutableListOf<ProfileSyncState>()
         val notices = mutableListOf<SyncNotice>()
         for (file in folder.list().filter { isSyncFileName(it.name) && it.name != ownName }.sortedBy { it.name }) {
-            when (val read = SyncFileCodec.decode(folder.read(file.name))) {
+            when (val read = folder.readSyncFile(file.name)) {
                 is SyncFileReadResult.Ok -> {
                     remoteEntries += read.file.entries.mapNotNull { it.toHistorySummary() }
                     remoteDeletions += read.file.deletions.map { it.toHistoryDeletion() }
@@ -111,28 +106,19 @@ class SyncHistoryUseCase @Inject constructor(
 
         // 3. Publish this device's History (merged), only if it differs from what the folder already has.
         val profileState = preferences.preferencesFlow.first()
-        val ownFile = SyncFile(
-            deviceId = device.id,
-            deviceName = device.name,
-            writtenAt = now,
-            entries = historyRepository.getAllSummaries().toSyncEntries(),
-            deletions = historyRepository.getDeletions()
-                .sortedWith(compareBy<HistoryDeletion>({ it.entryKey }, { it.variantKey }))
-                .map { it.toSyncDeletion() },
-            profiles = profileState.profileEntries.sortedBy { it.id }.map { it.toSyncProfile() },
-            profileDeletions = profileState.profileDeletions.sortedBy { it.id }.map { it.toSyncProfileDeletion() },
-        )
-        if (!sameAsStored(ownName, ownFile)) {
-            folder.write(ownName, SyncFileCodec.encode(ownFile))
+        val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
+        val deletions = historyRepository.getDeletions()
+            .sortedWith(compareBy<HistoryDeletion>({ it.entryKey }, { it.variantKey }))
+            .map { it.toSyncDeletion() }
+        val profiles = profileState.profileEntries.sortedBy { it.id }.map { it.toSyncProfile() }
+        val profileDeletions = profileState.profileDeletions.sortedBy { it.id }.map { it.toSyncProfileDeletion() }
+        // A first pass writes nothing and only finds out what the file would say; the file is written (in a
+        // second pass) only when that differs from what the folder already has.
+        val planned = writeSyncFile(DiscardingAppendable, header, historyRepository, deletions, profiles, profileDeletions)
+        if (folder.readSyncFooter(ownName) != planned) {
+            folder.writeSyncFile(ownName, header, historyRepository, deletions, profiles, profileDeletions)
         }
 
         return SyncOutcome.Synced(added = merge.addedEntries, removed = merge.removedEntries, notices = notices)
-    }
-
-    /** Whether the stored file already says the same (the time it was written does not count). */
-    private suspend fun sameAsStored(ownName: String, ownFile: SyncFile): Boolean {
-        if (folder.list().none { it.name == ownName }) return false
-        val stored = (SyncFileCodec.decode(folder.read(ownName)) as? SyncFileReadResult.Ok)?.file ?: return false
-        return stored.copy(writtenAt = ownFile.writtenAt) == ownFile
     }
 }

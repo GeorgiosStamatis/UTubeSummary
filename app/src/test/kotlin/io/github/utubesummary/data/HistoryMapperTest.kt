@@ -81,4 +81,11 @@ class HistoryMapperTest {
         assertEquals(emptyList<HistoryLengthResult>(), domain.alternatives)
         assertEquals(false, domain.pinned)
     }
+
+    @Test
+    fun `the entity carries the search text of the entry`() {
+        val entity = HistorySummary(title = "Ελλάδα", author = "José", type = SummaryType.TEXT).toEntity()
+
+        assertEquals("ελλαδα jose", entity.searchText)
+    }
 }

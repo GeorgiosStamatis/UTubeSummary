@@ -170,7 +170,7 @@ class SyncHistoryUseCaseTest {
         phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
         phone.sync()
         val newer = SyncFileCodec.encode(SyncFile(deviceId = "future", deviceName = "New tablet", writtenAt = 1L))
-            .replace("\"format\": $SYNC_FORMAT_VERSION", "\"format\": ${SYNC_FORMAT_VERSION + 1}")
+            .replace("\"format\":$SYNC_FORMAT_VERSION", "\"format\":${SYNC_FORMAT_VERSION + 1}")
         folder.plant(syncFileName("future"), newer)
 
         val outcome = tablet.sync()

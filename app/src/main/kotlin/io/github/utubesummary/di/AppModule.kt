@@ -33,6 +33,7 @@ import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SourceTextArchive
 import io.github.utubesummary.data.provider.CoilImageCacheStorage
 import io.github.utubesummary.data.provider.FileSourceTextArchive
+import io.github.utubesummary.data.provider.copyDatabaseBeforeUpgrade
 import io.github.utubesummary.data.provider.SqliteDatabaseMaintenance
 import io.github.utubesummary.domain.provider.DatabaseMaintenance
 import io.github.utubesummary.domain.provider.ImageCacheStorage
@@ -102,12 +103,26 @@ object AppModule {
             }
         }
 
+        // Search: what the search compares, filled in for the existing rows at the first start (see `ensureDeduplicated`).
+        val migrationV5 = object : Migration(4, 5) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE history ADD COLUMN searchText TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        // A copy of the database as it was, in case the upgrade goes wrong (it is not in the Android backup).
+        copyDatabaseBeforeUpgrade(
+            databaseFile = context.getDatabasePath(DATABASE_NAME),
+            copyFile = context.noBackupFilesDir.resolve("db_backup").resolve("$DATABASE_NAME.before-upgrade"),
+            oldVersion = 4,
+        )
+
         return Room.databaseBuilder<AppDatabase>(
             context,
             DATABASE_NAME
         )
             .setDriver(AndroidSQLiteDriver())
-            .addMigrations(migrationV2, migrationV3, migrationV4)
+            .addMigrations(migrationV2, migrationV3, migrationV4, migrationV5)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = false)
             .build()
     }
