@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Installs an APK on the running emulator, starts the app, waits, and fails (printing the crash log)
+# when the app crashed or is no longer running.
+# Usage: smoke-test.sh <apk> [package]
+set -uo pipefail
+
+apk="${1:?usage: smoke-test.sh <apk> [package]}"
+package="${2:-io.github.utubesummary}"
+
+adb logcat -c
+adb install -r "$apk" || { echo "::error::The APK could not be installed"; exit 1; }
+adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
+sleep 30
+
+crash="$(adb logcat -d -b crash)"
+if [ -n "$crash" ] || [ -z "$(adb shell pidof "$package")" ]; then
+  echo "::error::The app crashed or is not running"
+  echo "----- crash log -----"
+  echo "$crash"
+  echo "----- last 300 lines of the log -----"
+  adb logcat -d | tail -n 300
+  exit 1
+fi
+echo "The app started and is still running after 30 seconds."
