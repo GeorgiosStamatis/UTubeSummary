@@ -3,6 +3,7 @@ package io.github.utubesummary.domain.sync
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.canonicalEntryKey
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.historyVariantKey
 
@@ -51,10 +52,12 @@ fun mergeHistory(
     val entryDeletedAt = HashMap<String, Long>()
     val variantDeletedAt = HashMap<Pair<String, String>, Long>()
     for (deletion in deletions) {
+        // A deletion written by an older version names the entry by its link as it was; read it as it is now.
+        val deletedKey = canonicalEntryKey(deletion.entryKey)
         if (deletion.variantKey.isEmpty()) {
-            entryDeletedAt.merge(deletion.entryKey, deletion.deletedAt) { a, b -> maxOf(a, b) }
+            entryDeletedAt.merge(deletedKey, deletion.deletedAt) { a, b -> maxOf(a, b) }
         } else {
-            variantDeletedAt.merge(deletion.entryKey to deletion.variantKey, deletion.deletedAt) { a, b -> maxOf(a, b) }
+            variantDeletedAt.merge(deletedKey to deletion.variantKey, deletion.deletedAt) { a, b -> maxOf(a, b) }
         }
     }
 
@@ -73,13 +76,15 @@ fun mergeHistory(
 
         val allResults = everyEntry.flatMap { it.allResultsOldestFirst() }
         val entryCutoff = entryDeletedAt[key]
-        val survivors = allResults.filter { result ->
-            val cutoff = maxOf(
-                entryCutoff ?: Long.MIN_VALUE,
-                variantDeletedAt[key to historyVariantKey(result)] ?: Long.MIN_VALUE,
-            )
-            result.createdOn > cutoff
-        }
+        val survivors = dropBareCopies(
+            allResults.filter { result ->
+                val cutoff = maxOf(
+                    entryCutoff ?: Long.MIN_VALUE,
+                    variantDeletedAt[key to historyVariantKey(result)] ?: Long.MIN_VALUE,
+                )
+                result.createdOn > cutoff
+            }
+        )
 
         if (survivors.isEmpty()) {
             if (localEntries.isNotEmpty()) {
@@ -89,8 +94,8 @@ fun mergeHistory(
             continue
         }
 
-        // Nothing from other devices and nothing deleted: leave the entry exactly as it is.
-        if (remoteEntries.isEmpty() && survivors.size == allResults.size) continue
+        // Nothing from other devices, nothing deleted and no copies to join: leave the entry exactly as it is.
+        if (remoteEntries.isEmpty() && localEntries.size <= 1 && survivors.size == allResults.size) continue
 
         val base = localEntries.firstOrNull()
         val merged = mergeEntry(base, everyEntry, survivors)
@@ -102,6 +107,19 @@ fun mergeHistory(
     }
     return HistoryMergeResult(upserts, deleteIds, added, removed)
 }
+
+/**
+ * Of summaries with the same text keeps only the richest one: a copy that lost its profile and model (made by an
+ * import) is the same summary as the full one and must not stay beside it. The choice does not depend on the order.
+ */
+private fun dropBareCopies(results: List<HistoryLengthResult>): List<HistoryLengthResult> =
+    results.groupBy { it.summary.trim() }.values.map { copies -> copies.maxWith(richness) }
+
+private val richness: Comparator<HistoryLengthResult> = compareBy<HistoryLengthResult> { if (it.model != null) 1 else 0 }
+    .thenBy { if (it.profileId != null) 1 else 0 }
+    .thenBy { if (it.provider != null) 1 else 0 }
+    .thenBy { it.createdOn }
+    .then(resultOrder)
 
 private fun mergeEntry(
     base: HistorySummary?,

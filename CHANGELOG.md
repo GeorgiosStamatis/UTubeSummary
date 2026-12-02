@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+
+### Fixed
+
+- After a sync the same video no longer shows twice when its link was stored in different forms (youtu.be, watch?v=, extra parameters); existing doubles are joined at the next sync
+- A bare copy of a summary (without profile and model) no longer stays beside the full one
+
 ## [0.2.1] - 2026-12-01
 
 ### Fixed

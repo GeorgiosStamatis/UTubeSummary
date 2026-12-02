@@ -44,6 +44,7 @@ text too long for the model), 4 (memory with thousands of entries), then 2 and 1
 | 14 | **A restore is destructive everywhere.** Only the last "before the last restore" copy is kept; restoring twice loses the first. | low / high | Keep the last three copies with their dates. | small |
 | 15 | **Drive quirks:** duplicate "(1)" files, slow listing of big folders, OneDrive and Dropbox untested; a file can appear on another device with a delay. | medium / low | Test OneDrive and Dropbox; show a clearer message when the file listing is slow. | medium |
 | 16 | **Sync files and snapshots are not encrypted.** Anyone who can open the cloud account can read the History, the saved summaries and the profile prompts. | low / high | Optional passphrase (encrypt the files with a key derived from it). | large |
+| 42 | **The local add path still matches by the exact link.** `findExistingRecords` and `ensureDeduplicated` compare the raw link, so summarizing the same video again with another link form (youtu.be against watch?v=) can still make a second entry on this device; the sync joins them at the next run (0.2.2). | medium / low | Look up candidates by the same canonical key as the sync (`historyEntryKey`), also when saving. | medium |
 
 ## Questions about entries
 

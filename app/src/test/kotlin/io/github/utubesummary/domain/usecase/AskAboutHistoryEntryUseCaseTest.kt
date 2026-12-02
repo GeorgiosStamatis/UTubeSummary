@@ -17,6 +17,7 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.UserPreferences
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.testutil.FakeProviderConfigRepository
 import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
@@ -35,7 +36,7 @@ import java.util.Locale
 class AskAboutHistoryEntryUseCaseTest {
 
     private val link = "https://www.youtube.com/watch?v=abc"
-    private val key = "link:$link"
+    private val key = historyEntryKey(link, null)!!
 
     private class FakeGateway : LlmGateway {
         var content = ExtractedContent(content = "fetched transcript")

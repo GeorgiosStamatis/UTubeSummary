@@ -7,6 +7,7 @@ import io.github.utubesummary.model.ProfileDeletion
 import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.SYNC_FORMAT_VERSION
+import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncNotice
@@ -318,5 +319,50 @@ class SyncHistoryUseCaseTest {
         val writes = folder.writes.size
         phone.sync()
         assertEquals(writes, folder.writes.size)
+    }
+
+    // --- the same videos under different link forms (a copy made by an import has no profile or model) ---
+
+    @Test
+    fun `videos stored under another link form are not doubled by a sync`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val other = Device("old-debug-app", "Debug app", this)
+        val ids = listOf("dQw4w9WgXcQ", "aaaaaaaaaaa", "bbbbbbbbbbb")
+        ids.forEachIndexed { index, id ->
+            val time = 1_000L + index
+            phone.history.items += syncEntry(
+                "https://youtu.be/$id?si=share",
+                syncResult("Evaluation of video $index", at = time, profile = "technical_content_evaluator")
+                    .copy(provider = "nvidia", model = "nemotron"),
+                id = "phone-$index",
+            )
+            other.history.items += syncEntry(
+                "https://www.youtube.com/watch?v=$id",
+                syncResult("Evaluation of video $index", at = time, language = null).copy(length = SummaryLength.NONE),
+                id = "other-$index",
+            )
+        }
+        other.sync()
+
+        phone.sync()
+        val afterFirst = phone.state
+        phone.sync()
+
+        assertEquals(3, phone.history.items.size)
+        assertTrue(phone.history.items.all { entry -> entry.allResultsOldestFirst().size == 1 })
+        assertTrue(phone.history.items.all { it.activeResult?.model == "nemotron" })
+        assertEquals(afterFirst, phone.state)
+    }
+
+    @Test
+    fun `entries that were already doubled on this device are joined by the next sync`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.history.items += syncEntry("https://youtu.be/dQw4w9WgXcQ?si=a", syncResult("one", at = 10, profile = "quick_brief"), id = "one")
+        phone.history.items += syncEntry("https://www.youtube.com/watch?v=dQw4w9WgXcQ", syncResult("two", at = 20, profile = "critical_analyst"), id = "two")
+
+        phone.sync()
+
+        assertEquals(1, phone.history.items.size)
+        assertEquals(2, phone.history.items.single().allResultsOldestFirst().size)
     }
 }

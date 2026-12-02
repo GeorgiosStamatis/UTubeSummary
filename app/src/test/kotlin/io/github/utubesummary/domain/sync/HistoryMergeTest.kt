@@ -223,4 +223,73 @@ class HistoryMergeTest {
         assertTrue(result.any { it.contains("a-v2") && it.contains("a-brief") && !it.contains("a-v1") })
         assertTrue(result.any { it.contains("link:$b") && it.contains("pin=false@40") })
     }
+
+    // --- the same video under different link forms, and bare copies ---
+
+    private val watch = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    private val short = "https://youtu.be/dQw4w9WgXcQ?si=abc"
+
+    @Test
+    fun `the same video under another link form is one entry`() {
+        val local = syncEntry(short, syncResult("mine", at = 10, profile = "technical_content_evaluator"), id = "mine")
+        val remote = syncEntry(watch, syncResult("other", at = 20, profile = "quick_brief"), id = "theirs")
+
+        val result = merge(listOf(local), listOf(remote))
+
+        val after = apply(listOf(local), result)
+        assertEquals(1, after.size)
+        assertEquals("mine", after.single().id)
+        assertEquals(2, after.single().allResultsOldestFirst().size)
+    }
+
+    @Test
+    fun `a bare copy of a summary is not kept beside the full one`() {
+        val full = syncResult("The same text", at = 100, profile = "technical_content_evaluator").copy(provider = "nvidia", model = "m")
+        val bare = syncResult("  The same text ", at = 100, language = null).copy(length = SummaryLength.NONE, createdOn = 100)
+        val local = syncEntry(short, full, id = "mine")
+        val remote = syncEntry(watch, bare, id = "theirs")
+
+        val after = apply(listOf(local), merge(listOf(local), listOf(remote)))
+
+        val results = after.single().allResultsOldestFirst()
+        assertEquals(1, results.size)
+        assertEquals("nvidia", results.single().provider)
+    }
+
+    @Test
+    fun `local copies of one video are merged even when no other device is involved`() {
+        val one = syncEntry(short, syncResult("first", at = 10, profile = "quick_brief"), id = "one")
+        val two = syncEntry(watch, syncResult("second", at = 20, profile = "critical_analyst"), id = "two")
+
+        val result = merge(listOf(one, two))
+        val after = apply(listOf(one, two), result)
+
+        assertEquals(1, after.size)
+        assertEquals(2, after.single().allResultsOldestFirst().size)
+    }
+
+    @Test
+    fun `a deletion written with the old key still deletes the entry`() {
+        val local = syncEntry(short, syncResult("old", at = 10), id = "mine")
+        val oldKeyDeletion = HistoryDeletion(entryKey = "link:$short", deletedAt = 50)
+
+        val result = merge(listOf(local), deletions = listOf(oldKeyDeletion))
+
+        assertEquals(listOf("mine"), result.deleteIds)
+    }
+
+    @Test
+    fun `merging link forms again changes nothing and the order of the devices does not matter`() {
+        val local = syncEntry(short, syncResult("mine", at = 10, profile = "quick_brief"), id = "mine")
+        val one = syncEntry(watch, syncResult("one", at = 20, profile = "critical_analyst"), id = "one")
+        val two = syncEntry(watch, syncResult("two", at = 30, profile = "curious_learner"), id = "two")
+
+        val forward = apply(listOf(local), merge(listOf(local), listOf(one), listOf(two)))
+        val backward = apply(listOf(local), merge(listOf(local), listOf(two), listOf(one)))
+        val again = apply(forward, merge(forward, listOf(one), listOf(two)))
+
+        assertEquals(canonical(forward), canonical(backward))
+        assertEquals(canonical(forward), canonical(again))
+        assertEquals(1, forward.size)
+    }
 }
