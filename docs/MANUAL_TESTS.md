@@ -870,7 +870,8 @@ Delete it afterwards.
 **22.6 `P1` Export history.** *Settings → Export history* writes a file that the **Import** of the same
 version reads again (same entries); with no YouTube entries no file is written.
 
-**22.7 `P2` The copy before the upgrade.** After the first start of 0.4.0 the folder
+**22.7 `P2` The copy before the upgrade.** (CI also checks that this copy exists: the Release smoke test upgrades the
+previous release with data in its database.) After the first start of 0.4.0 the folder
 `noBackupFilesDir/db_backup/` holds `utubesummary_db.before-upgrade` (not reachable without a debug session; it is
 only a safety net).
 

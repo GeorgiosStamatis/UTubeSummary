@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs an APK on the running emulator, starts the app, waits, and fails (printing the crash log)
-# when the app crashed or is no longer running.
+# when the app crashed or is no longer running. Then runs upgrade-test.sh (the same APK as an update of the
+# previous release, with data in the database); SKIP_UPGRADE_TEST=1 leaves that out.
 # Usage: smoke-test.sh <apk> [package]
 set -uo pipefail
 
@@ -22,3 +23,8 @@ if [ -n "$crash" ] || [ -z "$(adb shell pidof "$package")" ]; then
   exit 1
 fi
 echo "The app started and is still running after 30 seconds."
+
+# The same APK as an update of the previous release, with data in its database (see upgrade-test.sh).
+if [ "${SKIP_UPGRADE_TEST:-0}" != "1" ]; then
+  bash "$(dirname "$0")/upgrade-test.sh" "$apk" "$package"
+fi

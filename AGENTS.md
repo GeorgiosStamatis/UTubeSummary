@@ -40,7 +40,9 @@ YouTube client versions live in `YouTubeClient.kt`; check them when YouTube extr
 ./gradlew testDebugUnitTest --tests="io.github.utubesummary.ExampleUnitTest"
 
 # Without a JDK/Gradle at hand, the CI build runs compileGmsDebugKotlin, compileStandaloneDebugKotlin
-# and testGmsDebugUnitTest on every push.
+# and testGmsDebugUnitTest on every push. The "Release smoke test" (workflow_dispatch and every push to main)
+# starts the release APK on an emulator and then installs it over the previous release with data in its database
+# (`.github/scripts/smoke-test.sh`, `upgrade-test.sh`, `history_db.py`).
 
 # Run instrumented tests on connected device/emulator
 ./gradlew connectedAndroidTest
