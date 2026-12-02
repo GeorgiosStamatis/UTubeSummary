@@ -486,18 +486,29 @@ If nothing matches you see **Nothing found**; with an empty History you see **Yo
 ### 8.2 Open an entry
 
 Tap a row. A sheet opens with the summary and its actions (on a tablet the entry opens on the right). The sheet
-has **Pin** / **Unpin**, **Summarize again with other settings**, **Update** (videos and web pages) and one card
-per summary.
+has **Pin** / **Unpin**, **Summarize again with other settings**, **Update** (videos and web pages) and the card
+with the summary.
 
-<img src="images/29-history-detail.png" width="260" alt="History entry sheet with several summaries of the same video">
+<img src="images/29-history-detail.png" width="260" alt="History entry sheet with the summary of a video">
 
-### 8.3 One entry, many summaries
+### 8.3 One entry, one summary
 
-Summarizing the **same** link or file again with another profile, language or length adds a card to the **same
-entry** instead of a second entry. The cards are ordered oldest first and the sheet scrolls to the newest one.
-Each card has a header line with the profile, language, length and date, and older cards start with a shortened
-text (tap **Show More** to read all). The bin next to the header (**Remove this summary**) removes only that summary
-(**Summary removed**).
+An entry is **one video, page or text** and keeps its **newest summary only**. Summarizing the same item again
+(with another profile, language or length, or with the link written in another form) **replaces** the earlier
+summary in the same entry; there is no list of older summaries. The header line of the card shows the profile,
+language, length and date of the summary you see. To get rid of it, delete the entry.
+
+What makes two entries the same one:
+
+- **YouTube:** the video id. `youtube.com/watch?v=ID`, `youtu.be/ID`, Shorts, embed and links with `si=`, `is=`,
+  `t=` or other parameters are the same video.
+- **Other web pages:** the link without `www.`/`m.`, without `http`/`https` difference, fragment, trailing `/` and
+  tracking parameters (`utm_…`, `fbclid`, `gclid`…).
+- **Pasted text:** the text itself. **Documents and images:** the exact link of the file on this device.
+
+Older versions kept one summary per profile, language and length. The first start of this version cuts every
+entry to its newest summary and joins entries of the same video; the older summaries are gone from the History
+(a snapshot from before still has them, see 8.9). Take **Export history** first if you want to keep a copy.
 
 ### 8.4 Pin, delete and select several
 
@@ -516,7 +527,7 @@ field so you can change profile, language, length or model.
 ### 8.6 Update an entry
 
 *Update* is for **videos and web pages** (text and documents have no button). It fetches the source **again** and
-makes **every summary of the entry** again from the new content with the profile, language and length each had and
+makes the summary of the entry again from the new content with the profile, language and length it had and
 with your **current provider and model**.
 
 1. Open the entry and tap **Update**.
@@ -598,8 +609,8 @@ tablets) through a folder of your own cloud drive. It is **off** until you turn 
 6. Tap **Sync now** whenever you want the devices to exchange changes right away. The line under it says when it
    last ran and what it did (**n new, m removed**, **Everything is up to date** or the error).
 
-How devices are merged: entries of the same video, article or text become one entry; of the same profile, language
-and length the **newer** summary wins; other summaries are kept side by side; the latest pin or unpin wins; a
+How devices are merged: entries of the same video, article or text become one entry; the **newest summary** wins
+(whatever its profile, language or length) and the other one is dropped; the latest pin or unpin wins; a
 deletion removes what was made before it (and is remembered for about 90 days), but a summary made afterwards
 brings the entry back.
 

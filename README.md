@@ -167,9 +167,9 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
 
 - **History**: search; pin items to the top; filter by pinned, profile or type; sort by newest,
   oldest or title; long-press to select several entries for bulk delete or pin (with Undo).
-  Summarizing the same item again (other profile, language or length) keeps every summary in one
-  entry, oldest first, with all but the newest collapsed, and a single summary can be removed. **Update** (videos and web pages) fetches the source again and
-  makes every summary of the entry again from the new content; if the content did not change, nothing is
+  One video or page is one entry with its **newest** summary: summarizing the same item again (other
+  profile, language or length, any form of the link) replaces the earlier summary. **Update** (videos and web pages) fetches the source again and
+  makes the summary again from the new content; if the content did not change, nothing is
   re-summarized
 
 - **Private by design**: no analytics or tracking; your API keys and BiliBili login are encrypted on
@@ -193,7 +193,7 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   app (background job, optional **Wi-Fi only**), keeps a daily snapshot of the History (7 days and 3 months, **Restore** from
   Settings, Sync between devices, Snapshots), syncs your custom and edited profiles, can **forget** a retired device
   and can keep a second copy of the snapshots in a **backup folder** of another cloud; **Sync now** and a folder check in Settings, Sync between devices
-- **History management**: remove a single summary of an entry, select several entries for bulk
+- **History management**: select several entries for bulk
   delete or pin, and sort by newest, oldest or title
 - **More robust YouTube extraction**: if YouTube refuses the app's normal request, the app tries the
   Android client without the API key and then the iOS client; failures say "YouTube may have changed
@@ -203,8 +203,8 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
 - **Files in and out**: `.txt`, `.md` and Word files can be summarized (tables, tabs and line breaks
   are kept), a summary can be saved as a Markdown file, and the YouTube video summaries of the
   History can be exported from Settings in the format the importer reads
-- **History keeps every summary of an item**: summarizing again with another profile, language or
-  length appends a section to the same entry instead of replacing the old one; pin items and filter
+- **History keeps one summary per item**: the same video or page is one entry (the video id decides, not the
+  form of the link) and holds its newest summary; pin items and filter
   by pinned or profile
 - **Summary language**: Video language, App language or one of about 20 languages, chosen on Home
   (under the profile picker), in Advanced Summary Setup and in the instant summary dialog; the old

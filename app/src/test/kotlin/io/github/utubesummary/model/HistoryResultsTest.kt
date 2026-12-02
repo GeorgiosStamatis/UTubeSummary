@@ -30,39 +30,61 @@ class HistoryResultsTest {
         assertFalse(isSameVariant(result("a"), result("b", length = SummaryLength.LONG)))
     }
 
+    private fun entry(vararg results: HistoryLengthResult, pinnedAt: Long = 0L) = HistorySummary(
+        title = "t",
+        type = SummaryType.ARTICLE,
+        sourceLink = "https://example.com/a",
+        length = results.first().length,
+        lengthResults = results.groupBy { it.length }.mapValues { it.value.first() },
+        alternatives = results.drop(1).filter { r -> results.first { it.length == r.length } !== r },
+        pinned = pinnedAt > 0,
+        pinnedAt = pinnedAt,
+    )
+
     @Test
-    fun `a result for a new length is simply added`() {
-        val (current, alternatives) = mergeHistoryResult(
-            mapOf(SummaryLength.SHORT to result("short", SummaryLength.SHORT)),
-            emptyList(),
-            result("long", SummaryLength.LONG),
+    fun `latestOnly keeps the newest result whatever its length or profile`() {
+        val summary = entry(
+            result("short", SummaryLength.SHORT, createdOn = 100L),
+            result("long", SummaryLength.LONG, profileId = "quick_brief", createdOn = 300L),
+            result("medium", SummaryLength.MEDIUM, createdOn = 200L),
+            pinnedAt = 50L,
         )
 
-        assertEquals(setOf(SummaryLength.SHORT, SummaryLength.LONG), current.keys)
-        assertTrue(alternatives.isEmpty())
+        val only = summary.latestOnly()
+
+        assertEquals(listOf("long"), only.allResultsOldestFirst().map { it.summary })
+        assertEquals(SummaryLength.LONG, only.length)
+        assertEquals(setOf(SummaryLength.LONG), only.lengthResults.keys)
+        assertTrue(only.alternatives.isEmpty())
+        assertTrue(only.pinned)
+        assertEquals(50L, only.pinnedAt)
+        assertEquals("https://example.com/a", only.sourceLink)
     }
 
     @Test
-    fun `another profile displaces the current result into the alternatives`() {
-        val old = result("old")
-        val (current, alternatives) = mergeHistoryResult(
-            mapOf(SummaryLength.MEDIUM to old), emptyList(), result("new", profileId = "quick_brief")
+    fun `latestOnly drops the older alternatives of the same length`() {
+        val summary = entry(
+            result("new", createdOn = 300L),
+            result("old", profileId = "a", createdOn = 100L),
         )
 
-        assertEquals("new", current.getValue(SummaryLength.MEDIUM).summary)
-        assertEquals(listOf(old), alternatives)
+        assertEquals(listOf("new"), summary.latestOnly().allResultsOldestFirst().map { it.summary })
     }
 
     @Test
-    fun `the same variant is replaced everywhere without duplicates`() {
-        val brief = result("brief 1", profileId = "quick_brief")
-        val default = result("default")
-        val (current, alternatives) = mergeHistoryResult(
-            mapOf(SummaryLength.MEDIUM to default), listOf(brief), result("brief 2", profileId = "quick_brief")
-        )
+    fun `an entry with one result is returned unchanged`() {
+        val summary = entry(result("only", createdOn = 10L))
 
-        assertEquals("brief 2", current.getValue(SummaryLength.MEDIUM).summary)
-        assertEquals(listOf(default), alternatives)
+        assertTrue(summary === summary.latestOnly())
+    }
+
+    @Test
+    fun `the newest order prefers a real summary over a bare imported one made at the same time`() {
+        val bare = result("same")
+        val real = result("same", profileId = "default").copy(model = "gpt")
+
+        assertTrue(newestResultOrder.compare(real, bare) > 0)
+        assertTrue(newestResultOrder.compare(bare, real) < 0)
     }
 
     @Test

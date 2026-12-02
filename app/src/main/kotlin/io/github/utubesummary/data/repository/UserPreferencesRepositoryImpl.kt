@@ -135,6 +135,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             prefs.copy(profileEntries = result.entries, profileDeletions = result.deletions)
         }
 
+    override suspend fun setHistoryLatestOnly(value: Boolean) =
+        updatePreferences { it.copy(historyLatestOnly = value) }
+
     override suspend fun setKeepSourceText(value: Boolean) =
         updatePreferences { it.copy(keepSourceText = value) }
 

@@ -21,10 +21,10 @@ import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
-import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.historyVariantKey
-import io.github.utubesummary.model.mergeHistoryResult
+import io.github.utubesummary.model.latestOnly
+import io.github.utubesummary.model.youtubeVideoId
 import javax.inject.Inject
 import javax.inject.Singleton
 import io.github.utubesummary.domain.provider.Clock
@@ -89,10 +89,6 @@ class HistoryRepositoryImpl @Inject constructor(
         val existingRecords = findExistingRecords(summary)
         if (existingRecords.isNotEmpty()) {
             val primary = existingRecords.first().toDomain()
-            val mergedLengthResults = mutableMapOf<SummaryLength, HistoryLengthResult>()
-            for (record in existingRecords) {
-                mergedLengthResults.putAll(record.toDomain().allLengthResults)
-            }
             val newResult = summary.activeResult ?: HistoryLengthResult(
                 length = summary.length,
                 summary = summary.summary,
@@ -102,22 +98,16 @@ class HistoryRepositoryImpl @Inject constructor(
                 keyPoints = summary.keyPoints,
                 tags = summary.tags,
             )
-            // The new result becomes the current one for its length. A result of another profile or
-            // language that it displaces is kept as an alternative (see mergeHistoryResult).
-            val (currentResults, alternatives) = mergeHistoryResult(
-                current = mergedLengthResults,
-                alternatives = existingRecords.flatMap { it.toDomain().alternatives }.distinct(),
-                new = newResult,
-            )
-
+            // An entry is one video and keeps one summary: the new one replaces everything it had.
             val updated = primary.copy(
                 title = summary.title.ifBlank { primary.title },
                 author = summary.author.ifBlank { primary.author },
-                length = summary.length,
+                length = newResult.length,
                 createdOn = clock.nowMillis(),
-                lengthResults = currentResults,
-                alternatives = alternatives,
+                lengthResults = mapOf(newResult.length to newResult),
+                alternatives = emptyList(),
                 pinned = existingRecords.any { it.pinned },
+                pinnedAt = existingRecords.maxOf { it.pinnedAt },
             )
             historyDao.insert(updated.toEntity())
 
@@ -126,9 +116,7 @@ class HistoryRepositoryImpl @Inject constructor(
                 historyDao.deleteByIds(extraIds)
             }
         } else {
-            val initialResults = summary.allLengthResults
-            val newSummary = summary.copy(lengthResults = initialResults)
-            historyDao.insert(newSummary.toEntity())
+            historyDao.insert(summary.latestOnly().toEntity())
         }
     }
 
@@ -214,10 +202,20 @@ class HistoryRepositoryImpl @Inject constructor(
         historyDao.deleteDeletions(key, listOf("") + variants)
     }
 
+    /** The entries of the same video or page, whatever the form of the link (see [historyEntryKey]). */
     private suspend fun findExistingRecords(summary: HistorySummary): List<HistoryEntity> {
+        val key = historyEntryKey(summary)
         val link = summary.sourceLink?.trim()
         if (!link.isNullOrBlank()) {
-            val records = historyDao.getAllBySourceLink(link)
+            val sameLink = historyDao.getAllBySourceLink(link)
+            val videoId = youtubeVideoId(link)
+            val sameVideo = if (videoId != null) {
+                historyDao.getAllBySourceLinkContaining(escapeLikePattern(videoId))
+                    .filter { historyEntryKey(it.sourceLink, it.sourceText) == key }
+            } else {
+                emptyList()
+            }
+            val records = (sameLink + sameVideo).distinctBy { it.id }.sortedByDescending { it.createdOn }
             if (records.isNotEmpty()) return records
         }
         val text = summary.sourceText?.trim()
@@ -228,39 +226,15 @@ class HistoryRepositoryImpl @Inject constructor(
         return emptyList()
     }
 
+    /**
+     * Rows from before profile filtering have no variant keys yet: fills them in, once per session. (Joining
+     * the entries of one video is done by `CollapseHistoryUseCase`, once, and by [saveSummary].)
+     */
     private suspend fun ensureDeduplicated() {
         if (isDeduplicated) return
         deduplicationMutex.withLock {
             if (isDeduplicated) return
             val result = runCatching { writeMutex.withLock {
-                val all = historyDao.getAll()
-                val grouped = all.groupBy { entity ->
-                    when {
-                        !entity.sourceLink.isNullOrBlank() -> "link:" + entity.sourceLink.trim()
-                        !entity.sourceText.isNullOrBlank() -> "text:" + entity.sourceText.trim()
-                        else -> "id:" + entity.id
-                    }
-                }
-                for ((_, group) in grouped) {
-                    if (group.size > 1) {
-                        val latest = group.maxByOrNull { it.createdOn } ?: group.first()
-                        val mergedLengths = mutableMapOf<SummaryLength, HistoryLengthResult>()
-                        for (item in group) {
-                            mergedLengths.putAll(item.toDomain().allLengthResults)
-                        }
-                        val updated = latest.toDomain().copy(
-                            lengthResults = mergedLengths,
-                            alternatives = group.flatMap { it.toDomain().alternatives }.distinct(),
-                            pinned = group.any { it.pinned },
-                        )
-                        historyDao.insert(updated.toEntity())
-                        val toDelete = group.filter { it.id != latest.id }.map { it.id }
-                        if (toDelete.isNotEmpty()) {
-                            historyDao.deleteByIds(toDelete)
-                        }
-                    }
-                }
-
                 // Rows from before profile filtering have no variant keys yet: fill them in.
                 historyDao.getAll().filter { it.variantKeys.isEmpty() }.forEach {
                     historyDao.insert(it.toDomain().toEntity())

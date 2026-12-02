@@ -8,19 +8,35 @@ fun isSameVariant(a: HistoryLengthResult, b: HistoryLengthResult): Boolean =
     a.length == b.length && a.variantProfile() == b.variantProfile() && a.language == b.language
 
 /**
- * Adds [new] to the results of an item. It becomes the current result for its length; the result it
- * displaces is kept in the returned alternatives unless it is the same variant (same profile and
- * language), which [new] simply replaces.
+ * Which of two results is the newer one: the later time, then the richer one (it names its model and profile),
+ * then the content, so the choice does not depend on the order the results are looked at.
  */
-fun mergeHistoryResult(
-    current: Map<SummaryLength, HistoryLengthResult>,
-    alternatives: List<HistoryLengthResult>,
-    new: HistoryLengthResult,
-): Pair<Map<SummaryLength, HistoryLengthResult>, List<HistoryLengthResult>> {
-    val old = current[new.length]
-    val keptAlternatives = alternatives.filterNot { isSameVariant(it, new) }
-    val newAlternatives = if (old != null && !isSameVariant(old, new)) keptAlternatives + old else keptAlternatives
-    return (current + (new.length to new)) to newAlternatives
+val newestResultOrder: Comparator<HistoryLengthResult> = compareBy<HistoryLengthResult> { it.createdOn }
+    .thenBy { if (it.model != null) 1 else 0 }
+    .thenBy { if (it.profileId != null) 1 else 0 }
+    .thenBy { if (it.provider != null) 1 else 0 }
+    .thenBy { it.summary }
+    .thenBy { it.provider.orEmpty() }
+    .thenBy { it.model.orEmpty() }
+    .thenBy { it.overview.orEmpty() }
+    .thenBy { it.keyPoints.joinToString("\u0000") }
+    .thenBy { it.tags.joinToString("\u0000") }
+    .thenBy { it.profileName.orEmpty() }
+    .thenBy { it.sourceFingerprint.orEmpty() }
+
+/** The summary this entry shows: its newest one (an old entry without times shows the one made last). */
+fun HistorySummary.latestResult(): HistoryLengthResult? = allResultsOldestFirst().lastOrNull()
+
+/**
+ * This entry with only its newest summary. An entry is one video and keeps one summary, the latest, whatever
+ * profile, language or length it was made with; the pin, title and link stay.
+ */
+fun HistorySummary.latestOnly(): HistorySummary {
+    val latest = latestResult() ?: return this
+    if (lengthResults.size == 1 && alternatives.isEmpty() && lengthResults[latest.length] == latest && length == latest.length) {
+        return this
+    }
+    return copy(length = latest.length, lengthResults = mapOf(latest.length to latest), alternatives = emptyList())
 }
 
 /**

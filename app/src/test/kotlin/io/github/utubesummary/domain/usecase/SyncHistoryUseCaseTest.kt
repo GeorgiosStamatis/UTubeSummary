@@ -82,7 +82,10 @@ class SyncHistoryUseCaseTest {
         assertEquals(tablet1.state, tablet2.state)
         assertEquals(3, phone.history.items.size)
         assertTrue(phone.history.items.single { historyEntryKey(it) == "link:$b" }.pinned)
-        assertEquals(2, phone.history.items.single { historyEntryKey(it) == "link:$a" }.allResultsOldestFirst().size)
+        assertEquals(
+            listOf("a-tablet"),
+            phone.history.items.single { historyEntryKey(it) == "link:$a" }.allResultsOldestFirst().map { it.summary },
+        )
     }
 
     @Test
@@ -363,6 +366,25 @@ class SyncHistoryUseCaseTest {
         phone.sync()
 
         assertEquals(1, phone.history.items.size)
-        assertEquals(2, phone.history.items.single().allResultsOldestFirst().size)
+        assertEquals(listOf("two"), phone.history.items.single().allResultsOldestFirst().map { it.summary })
+    }
+
+    @Test
+    fun `an old copy made by an import is replaced by the newer real summary of the same video`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.history.items += syncEntry("https://www.youtube.com/watch?v=dQw4w9WgXcQ", syncResult("imported", at = 0), id = "imp")
+        phone.history.items += syncEntry(
+            "https://youtube.com/watch?v=dQw4w9WgXcQ&is=abc",
+            syncResult("real", at = 700, profile = "default").copy(provider = "nvidia", model = "m"),
+            id = "real",
+        )
+
+        phone.sync()
+        val afterFirst = phone.state
+        phone.sync()
+
+        assertEquals(1, phone.history.items.size)
+        assertEquals(listOf("real"), phone.history.items.single().allResultsOldestFirst().map { it.summary })
+        assertEquals(afterFirst, phone.state)
     }
 }

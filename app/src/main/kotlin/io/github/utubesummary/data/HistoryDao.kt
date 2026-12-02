@@ -50,6 +50,14 @@ interface HistoryDao {
     @Query("SELECT * FROM history WHERE sourceLink = :link ORDER BY createdOn DESC")
     suspend fun getAllBySourceLink(link: String): List<HistoryEntity>
 
+    /** Entries whose link contains [fragment] (a LIKE pattern, `%`, `_` and `\` already escaped). */
+    @Query(
+        """
+        SELECT * FROM history WHERE sourceLink LIKE '%' || :fragment || '%' ESCAPE '\' ORDER BY createdOn DESC
+    """
+    )
+    suspend fun getAllBySourceLinkContaining(fragment: String): List<HistoryEntity>
+
     @Query("SELECT * FROM history WHERE sourceText = :text ORDER BY createdOn DESC")
     suspend fun getAllBySourceText(text: String): List<HistoryEntity>
 

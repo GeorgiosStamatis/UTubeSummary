@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.2] - 2026-12-02
+## [0.3.0] - 2026-12-02
+
+### Changed
+
+- One video or page is one History entry with its newest summary; summarizing again replaces the earlier one
+- The same video is one entry whatever the link form (youtu.be, watch?v=, share parameters); at the first start the History is joined and cut to the newest summary (export first: older summaries are gone)
 
 ### Fixed
 
-- After a sync the same video no longer shows twice when its link was stored in different forms (youtu.be, watch?v=, extra parameters); existing doubles are joined at the next sync
-- A bare copy of a summary (without profile and model) no longer stays beside the full one
+- Duplicate videos after a sync or an import
 
 ## [0.2.1] - 2026-12-01
 

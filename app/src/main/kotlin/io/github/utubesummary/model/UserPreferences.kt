@@ -59,6 +59,8 @@ data class UserPreferences(
     @ProtoNumber(31) val syncBackupLastError: String = "",
     /** Save the extracted text of summaries on the device, so questions can be asked about History entries later. */
     @ProtoNumber(32) val keepSourceText: Boolean = true,
+    /** The History was joined (one entry per video) and cut to the newest summary of each entry, once. */
+    @ProtoNumber(33) val historyLatestOnly: Boolean = false,
 )
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */

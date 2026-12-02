@@ -38,6 +38,9 @@ interface UserPreferencesRepository {
     /** Lets automatic syncs run on an unmetered network (Wi-Fi) only. */
     suspend fun setSyncWifiOnly(value: Boolean)
 
+    /** Remembers that the one-time clean-up of the History (one summary per entry) has run. */
+    suspend fun setHistoryLatestOnly(value: Boolean)
+
     /** Turns saving the text of summaries (for questions about History entries) on or off. */
     suspend fun setKeepSourceText(value: Boolean)
 

@@ -64,27 +64,42 @@ class HistoryMergeTest {
     }
 
     @Test
-    fun `summaries of other profiles are kept side by side`() {
+    fun `an entry keeps only the newest summary even when the profile differs`() {
         val mine = syncEntry(a, syncResult("default", at = 10), id = "x")
         val theirs = syncEntry(a, syncResult("brief", at = 20, profile = "quick_brief"), id = "y")
 
         val merged = apply(listOf(mine), merge(listOf(mine), listOf(theirs))).single()
 
-        assertEquals(listOf("default", "brief"), merged.allResultsOldestFirst().map { it.summary })
+        assertEquals(listOf("brief"), merged.allResultsOldestFirst().map { it.summary })
         assertEquals("x", merged.id)
         assertEquals("brief", merged.summary)
     }
 
     @Test
-    fun `summaries of different lengths are all current results`() {
+    fun `an entry keeps only the newest summary even when the length differs`() {
         val mine = syncEntry(a, syncResult("short", at = 10, length = SummaryLength.SHORT), id = "x")
         val theirs = syncEntry(a, syncResult("long", at = 20, length = SummaryLength.LONG), id = "y")
 
         val merged = apply(listOf(mine), merge(listOf(mine), listOf(theirs))).single()
 
-        assertEquals(setOf(SummaryLength.SHORT, SummaryLength.LONG), merged.lengthResults.keys)
+        assertEquals(setOf(SummaryLength.LONG), merged.lengthResults.keys)
         assertTrue(merged.alternatives.isEmpty())
         assertEquals(SummaryLength.LONG, merged.length)
+    }
+
+    @Test
+    fun `an entry that holds several summaries is cut to the newest at the next merge`() {
+        val old = syncEntry(
+            a,
+            syncResult("first", at = 10),
+            syncResult("second", at = 20, profile = "quick_brief"),
+            syncResult("third", at = 30, length = SummaryLength.LONG),
+            id = "x",
+        )
+
+        val merged = apply(listOf(old), merge(listOf(old))).single()
+
+        assertEquals(listOf("third"), merged.allResultsOldestFirst().map { it.summary })
     }
 
     @Test
@@ -129,7 +144,7 @@ class HistoryMergeTest {
     }
 
     @Test
-    fun `removing one summary does not touch the others or newer ones`() {
+    fun `removing one summary does not bring back the others or touch newer ones`() {
         val variant = historyVariantKey(syncResult("x", at = 1, profile = "quick_brief"))
         val deletion = HistoryDeletion("link:$a", variant, deletedAt = 100)
         val local = syncEntry(
@@ -142,7 +157,7 @@ class HistoryMergeTest {
 
         val merged = apply(listOf(local), merge(listOf(local), listOf(remote), deletions = listOf(deletion))).single()
 
-        assertEquals(setOf("keep", "newer"), merged.allResultsOldestFirst().map { it.summary }.toSet())
+        assertEquals(listOf("newer"), merged.allResultsOldestFirst().map { it.summary })
     }
 
     @Test
@@ -220,7 +235,7 @@ class HistoryMergeTest {
         assertEquals(1, outcomes.toSet().size)
         val result = outcomes.first()
         assertTrue(result.none { it.contains("gone") })
-        assertTrue(result.any { it.contains("a-v2") && it.contains("a-brief") && !it.contains("a-v1") })
+        assertTrue(result.any { it.contains("a-v2") && !it.contains("a-brief") && !it.contains("a-v1") })
         assertTrue(result.any { it.contains("link:$b") && it.contains("pin=false@40") })
     }
 
@@ -239,7 +254,7 @@ class HistoryMergeTest {
         val after = apply(listOf(local), result)
         assertEquals(1, after.size)
         assertEquals("mine", after.single().id)
-        assertEquals(2, after.single().allResultsOldestFirst().size)
+        assertEquals(listOf("other"), after.single().allResultsOldestFirst().map { it.summary })
     }
 
     @Test
@@ -265,7 +280,33 @@ class HistoryMergeTest {
         val after = apply(listOf(one, two), result)
 
         assertEquals(1, after.size)
-        assertEquals(2, after.single().allResultsOldestFirst().size)
+        assertEquals(listOf("second"), after.single().allResultsOldestFirst().map { it.summary })
+    }
+
+    @Test
+    fun `an old imported entry and a newer real summary of the same video become one entry with the real one`() {
+        val imported = syncEntry("https://www.youtube.com/watch?v=dQw4w9WgXcQ", syncResult("imported text", at = 0), id = "imp")
+        val real = syncEntry(
+            "https://youtube.com/watch?v=dQw4w9WgXcQ&is=abc123",
+            syncResult("real text", at = 500, profile = "default").copy(provider = "nvidia", model = "m"),
+            id = "real",
+        )
+
+        val after = apply(listOf(imported, real), merge(listOf(imported, real)))
+
+        assertEquals(1, after.size)
+        assertEquals(listOf("real text"), after.single().allResultsOldestFirst().map { it.summary })
+    }
+
+    @Test
+    fun `an old summary is not kept beside a newer one with the same text`() {
+        val old = syncEntry("https://www.youtube.com/watch?v=dQw4w9WgXcQ", syncResult("same", at = 0), id = "old")
+        val new = syncEntry("https://youtube.com/watch?v=dQw4w9WgXcQ&is=zzz", syncResult("same", at = 900, profile = "default"), id = "new")
+
+        val after = apply(listOf(old, new), merge(listOf(old, new)))
+
+        assertEquals(1, after.size)
+        assertEquals(900L, after.single().allResultsOldestFirst().single().createdOn)
     }
 
     @Test

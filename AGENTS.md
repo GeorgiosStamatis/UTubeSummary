@@ -210,6 +210,7 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 
 #### History sync (opt-in, see `docs/user_guide.md` 8.9)
 - **`domain/sync/HistoryMerge.kt`**: pure merge of this device's History with the other devices' files and the remembered deletions; **`SyncFileCodec.kt`**: the readable JSON file (`model/SyncFile.kt`, format version 1)
+- **One entry = one video = its newest summary** (0.3.0): `model/HistoryResults.kt` (`newestResultOrder`, `latestOnly()`); the merge, `HistoryRepositoryImpl.saveSummary` and `planRestore` keep only the newest summary of an entry; `domain/usecase/CollapseHistoryUseCase.kt` joins doubles and cuts old entries once at app start (`UserPreferences.historyLatestOnly`, without deletion records)
 - **`domain/usecase/SyncHistoryUseCase.kt`**: reads the other devices' files, merges, writes this device's own file; **`SyncSetupUseCases.kt`**: folder check, turn on, **Sync now** (single flight), rename, turn off
 - **`domain/provider/SyncFolder.kt`** / **`data/provider/SafSyncFolder.kt`**: the shared folder through the Storage Access Framework; deletions are remembered in the `history_deletions` table (90 days)
 - **`domain/sync/SyncTrigger.kt`**: when it syncs by itself (app foreground after 5 min, 60 s after a change, at once on leaving the app with a change pending); the repository tells it about user changes (`HistoryChangeListener`), never about sync results

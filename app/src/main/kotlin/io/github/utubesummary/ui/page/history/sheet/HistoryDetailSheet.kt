@@ -127,7 +127,7 @@ fun HistoryDetailContent(
     onCancelUpdate: () -> Unit = {},
     chat: HistoryChat? = null,
 ) {
-    // Every result of the item, oldest first: a new summary is appended after the last one.
+    // The results of the item, oldest first (an entry holds one summary; older data may still hold more).
     val results = remember(summary) { summary.allResultsOldestFirst() }
 
     // The view shows a snapshot of the item, so the pin state is tracked here while it is open.
@@ -188,7 +188,9 @@ fun HistoryDetailContent(
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f)
                             )
-                            if (onRemoveResult != null) {
+                            // An entry keeps one summary: delete the entry instead of its last summary.
+                            // (An entry from an older version may still show several until it is cleaned.)
+                            if (onRemoveResult != null && results.size > 1) {
                                 IconButton(onClick = { onRemoveResult(result) }) {
                                     Icon(
                                         imageVector = Icons.Outlined.Delete,

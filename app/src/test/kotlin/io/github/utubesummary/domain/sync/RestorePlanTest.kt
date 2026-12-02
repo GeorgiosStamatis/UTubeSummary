@@ -56,7 +56,6 @@ class RestorePlanTest {
         val snapshot = listOf(
             syncEntry(
                 "https://a",
-                syncResult("a-first", at = 100, length = SummaryLength.SHORT),
                 syncResult("a-second", at = 200, length = SummaryLength.LONG),
                 id = "a",
                 pinned = true,
@@ -72,7 +71,7 @@ class RestorePlanTest {
         val aTimes = a.allResultsOldestFirst().map { it.createdOn }
         assertTrue(aTimes.all { it > now }, "every summary is after the deletion time")
         assertEquals(aTimes.sorted(), aTimes)
-        assertEquals(listOf("a-first", "a-second"), a.allResultsOldestFirst().map { it.summary })
+        assertEquals(listOf("a-second"), a.allResultsOldestFirst().map { it.summary })
         assertTrue(a.pinnedAt > now && b.pinnedAt > now, "pins are restamped too, pinned or not")
         assertTrue(a.pinned)
         assertTrue(b.allResultsOldestFirst().single().createdOn > a.allResultsOldestFirst().last().createdOn)
@@ -80,20 +79,22 @@ class RestorePlanTest {
     }
 
     @Test
-    fun `the current summary of a length stays the current one and the older one stays an alternative`() {
+    fun `a snapshot entry with several summaries is restored with only the newest`() {
         val snapshot = listOf(
             syncEntry(
                 "https://a",
                 syncResult("old", at = 100, profile = "p1"),
                 syncResult("new", at = 200, profile = "p2"),
+                syncResult("long", at = 150, length = SummaryLength.LONG),
                 id = "a",
             )
         )
 
         val restored = planRestore(emptyList(), snapshot, now).upserts.single()
 
-        assertEquals("new", restored.lengthResults.getValue(SummaryLength.MEDIUM).summary)
-        assertEquals(listOf("old"), restored.alternatives.map { it.summary })
+        assertEquals(listOf("new"), restored.allResultsOldestFirst().map { it.summary })
+        assertTrue(restored.alternatives.isEmpty())
+        assertEquals(setOf(SummaryLength.MEDIUM), restored.lengthResults.keys)
     }
 
     @Test

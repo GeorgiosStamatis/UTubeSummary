@@ -115,7 +115,7 @@ History entries are still there; old entries open in the detail view, show their
 pinned/deleted; no profile label is wrong (older entries count as “Default”).
 
 **1.2b `P0` Update keeps data (migration 3→4, History sync groundwork).** Install the *previous* build (0.1.1),
-create at least 4 History entries (pin one, one with several summaries), then install this build **over**
+create at least 4 History entries (pin one, one video twice under two link forms), then install this build **over**
 it. *Expected:* no crash on first start; every entry is still there and the pin is kept; then pin and unpin an
 entry, delete one with Undo, remove a single summary of an entry with Undo, search and filter by profile:
 everything behaves as before. (The upgrade adds a pin-time column and a table of remembered deletions; a
@@ -681,14 +681,20 @@ disappears on A. Make a *new* summary of the same video on A afterwards, sync bo
 new summary.
 
 **19.4 `P1` Same video, different settings.** On A summarize a video with *Default*; on B the same video with *Quick
-Brief*; sync both twice. *Expected:* one entry on both devices with both summaries side by side (older first).
-Then summarize it again with *Default* on B and sync both: A shows only B's newer *Default* summary plus the *Quick
-Brief* one.
+Brief*; sync both twice. *Expected:* one entry on both devices with **only the newer** summary (B's *Quick Brief*).
+Then summarize it again with *Default* on B and sync both: A shows only B's newest *Default* summary. Also check on
+one device: summarize a video, then paste the same video as `youtu.be/ID?si=x` and summarize with another length:
+History shows **one** entry with the new summary.
 
 **19.5 `P1` Pins.** Pin an entry on A, sync both, unpin it on B later, sync both. *Expected:* unpinned on both.
 
-**19.6 `P1` Remove one summary.** On A remove one of two summaries of an entry (Undo not used), sync both.
-*Expected:* it is gone on B, the other summary stays.
+**19.6 `P1` One summary per entry.** Open an entry: there is **no** bin next to the summary (only a cleaned-up
+older entry could still show two). Delete the entry instead (Undo works, the deletion travels).
+
+**19.6b `P0` First start after updating from 0.2.x.** With a History that had doubled videos (the same video with
+`www.youtube.com/watch?v=ID` and `youtube.com/watch?v=ID&is=…`) and entries with several summaries, install this build
+over it. *Expected:* after the start every video appears **once** with its newest summary; pins are kept; nothing is
+added to **Other devices**; a second start changes nothing. Take **Export history** before this test.
 
 **19.7 `P1` Rename.** Rename the device (**This device**), **Sync now**. *Expected:* still exactly one file for this device in
 the folder; the name inside the file (open it in Drive) is the new one.

@@ -57,6 +57,12 @@ class HistoryRepositoryImplTest {
             return rows.values.filter { it.sourceLink == link }.sortedByDescending { it.createdOn }
         }
 
+        override suspend fun getAllBySourceLinkContaining(fragment: String): List<HistoryEntity> {
+            // The fragment arrives escaped for LIKE; the ids used in tests have no wildcards.
+            val plain = fragment.replace("\\_", "_").replace("\\%", "%").replace("\\\\", "\\")
+            return rows.values.filter { it.sourceLink?.contains(plain) == true }.sortedByDescending { it.createdOn }
+        }
+
         override suspend fun getAllBySourceText(text: String): List<HistoryEntity> =
             rows.values.filter { it.sourceText == text }
 
@@ -118,7 +124,7 @@ class HistoryRepositoryImplTest {
     }
 
     @Test
-    fun `summaries of the same link are merged by length`() = runTest {
+    fun `a new summary of the same link replaces the earlier one whatever its length`() = runTest {
         val dao = FakeHistoryDao()
         val repository = HistoryRepositoryImpl(dao)
 
@@ -126,12 +132,13 @@ class HistoryRepositoryImplTest {
         repository.addSummary(summary(SummaryLength.LONG, "long"))
 
         assertEquals(1, dao.rows.size)
-        val lengths = dao.rows.values.single().lengthResults!!
-        assertEquals(setOf(SummaryLength.SHORT, SummaryLength.LONG), lengths.keys)
+        val row = dao.rows.values.single()
+        assertEquals(setOf(SummaryLength.LONG), row.lengthResults!!.keys)
+        assertTrue(row.alternatives.isNullOrEmpty())
     }
 
     @Test
-    fun `a result of another profile becomes current and the old one is kept as an alternative`() = runTest {
+    fun `a result of another profile replaces the old one`() = runTest {
         val dao = FakeHistoryDao()
         val repository = HistoryRepositoryImpl(dao)
 
@@ -142,8 +149,8 @@ class HistoryRepositoryImplTest {
         val current = row.lengthResults!!.getValue(SummaryLength.MEDIUM)
         assertEquals("brief result", current.summary)
         assertEquals("quick_brief", current.profileId)
-        assertEquals(listOf("default result"), row.alternatives!!.map { it.summary })
-        assertEquals(" quick_brief default ", row.variantKeys)
+        assertTrue(row.alternatives.isNullOrEmpty())
+        assertEquals(" quick_brief ", row.variantKeys)
     }
 
     @Test
@@ -160,7 +167,35 @@ class HistoryRepositoryImplTest {
     }
 
     @Test
-    fun `overlapping saves of the same link do not lose a result`() = runTest {
+    fun `a new summary under another form of the YouTube link replaces the old entry`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+
+        repository.addSummary(summary(SummaryLength.NONE, "imported", link = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        repository.addSummary(summary(SummaryLength.MEDIUM, "real", link = "https://youtu.be/dQw4w9WgXcQ?si=xyz"))
+
+        assertEquals(1, dao.rows.size)
+        val row = dao.rows.values.single()
+        assertEquals(listOf("real"), row.lengthResults!!.values.map { it.summary })
+    }
+
+    @Test
+    fun `entries of one video that were already doubled are joined when a new summary is saved`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+        val first = summary(SummaryLength.MEDIUM, "one", link = "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+        val second = summary(SummaryLength.MEDIUM, "two", link = "https://youtube.com/watch?v=dQw4w9WgXcQ&is=abc")
+        repository.addSummaries(listOf(first, second))
+        assertEquals(2, dao.rows.size)
+
+        repository.addSummary(summary(SummaryLength.MEDIUM, "three", link = "https://youtu.be/dQw4w9WgXcQ"))
+
+        assertEquals(1, dao.rows.size)
+        assertEquals("three", dao.rows.values.single().lengthResults!!.getValue(SummaryLength.MEDIUM).summary)
+    }
+
+    @Test
+    fun `overlapping saves of the same link leave one entry with one of the summaries`() = runTest {
         val dao = FakeHistoryDao()
         val repository = HistoryRepositoryImpl(dao)
 
@@ -170,7 +205,7 @@ class HistoryRepositoryImplTest {
         ).awaitAll()
 
         assertEquals(1, dao.rows.size)
-        assertEquals(2, dao.rows.values.single().lengthResults!!.size)
+        assertEquals(1, dao.rows.values.single().lengthResults!!.size)
     }
 
     @Test
@@ -205,6 +240,7 @@ class HistoryRepositoryImplTest {
         repository.addSummary(summary(SummaryLength.LONG, "long"))
 
         assertTrue(dao.rows.values.single().pinned)
+        assertEquals(1, dao.rows.values.single().lengthResults!!.size)
     }
 
     // --- remembered deletions, for syncing History between devices ---

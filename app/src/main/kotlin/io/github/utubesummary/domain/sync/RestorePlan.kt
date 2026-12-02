@@ -4,6 +4,8 @@ import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.historyEntryKey
+import io.github.utubesummary.model.latestOnly
+import io.github.utubesummary.model.latestResult
 import java.util.IdentityHashMap
 
 /** What a restore changes in this device's History. */
@@ -32,7 +34,13 @@ fun planRestore(current: List<HistorySummary>, snapshot: List<HistorySummary>, n
     var stamp = now
     val upserts = mutableListOf<HistorySummary>()
     val kept = mutableSetOf<String>()
-    val oldestFirst = snapshot.filter { historyEntryKey(it) != null }.sortedBy { it.createdOn }
+    // An entry keeps one summary: an older snapshot with several is cut to the newest.
+    val oldestFirst = snapshot.filter { historyEntryKey(it) != null }
+        .map { it.latestOnly() }
+        .groupBy { historyEntryKey(it)!! }
+        // Entries of one video under different links: the one holding the newest summary stays.
+        .values.map { copies -> copies.maxWith(compareBy { it.latestResult()?.createdOn ?: 0L }) }
+        .sortedBy { it.createdOn }
     for (entry in oldestFirst) {
         val key = historyEntryKey(entry)!!
         if (!kept.add(key)) continue
