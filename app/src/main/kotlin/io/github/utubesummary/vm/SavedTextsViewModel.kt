@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.utubesummary.domain.usecase.ClearSavedTextsUseCase
+import io.github.utubesummary.domain.usecase.ExportSavedTextsUseCase
 import io.github.utubesummary.domain.usecase.GetKeepSourceTextUseCase
 import io.github.utubesummary.domain.usecase.GetSavedTextsUsageUseCase
 import io.github.utubesummary.domain.usecase.SetKeepSourceTextUseCase
@@ -22,6 +23,9 @@ data class SavedTextsUiState(
     val usage: SavedTextsUsage = SavedTextsUsage(),
     /** The saved texts were just cleared. */
     val cleared: Boolean = false,
+    /** What the last export gave: how many texts were written, or null when nothing was exported yet. */
+    val exportedCount: Int? = null,
+    val exportFailed: Boolean = false,
 )
 
 @HiltViewModel
@@ -30,13 +34,21 @@ class SavedTextsViewModel @Inject constructor(
     private val setKeepSourceText: SetKeepSourceTextUseCase,
     private val getUsage: GetSavedTextsUsageUseCase,
     private val clearTexts: ClearSavedTextsUseCase,
+    private val exportTexts: ExportSavedTextsUseCase,
 ) : ViewModel() {
 
     private val usage = MutableStateFlow(SavedTextsUsage())
     private val cleared = MutableStateFlow(false)
+    private val export = MutableStateFlow<Result<Int>?>(null)
 
-    val uiState: StateFlow<SavedTextsUiState> = combine(getKeepSourceText(), usage, cleared) { keep, used, wasCleared ->
-        SavedTextsUiState(keep = keep, usage = used, cleared = wasCleared)
+    val uiState: StateFlow<SavedTextsUiState> = combine(getKeepSourceText(), usage, cleared, export) { keep, used, wasCleared, exported ->
+        SavedTextsUiState(
+            keep = keep,
+            usage = used,
+            cleared = wasCleared,
+            exportedCount = exported?.getOrNull(),
+            exportFailed = exported?.isFailure == true,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -65,5 +77,13 @@ class SavedTextsViewModel @Inject constructor(
 
     fun onClearedShown() {
         cleared.value = false
+    }
+
+    fun onExport(uri: String) {
+        viewModelScope.launch { export.value = exportTexts(uri) }
+    }
+
+    fun onExportShown() {
+        export.value = null
     }
 }

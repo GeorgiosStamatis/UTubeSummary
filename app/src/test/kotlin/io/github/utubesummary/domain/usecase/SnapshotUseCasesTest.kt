@@ -95,7 +95,7 @@ class SnapshotUseCasesTest {
 
         snapshotUseCase()(device)
 
-        val expected = (listOf(29) + (14..19).toList()).map { daily(LocalDate.of(2026, 11, it)) }
+        val expected = (listOf(29) + (18..19).toList()).map { daily(LocalDate.of(2026, 11, it)) }
         assertEquals(expected.toSet(), snapshotFiles().toSet())
         assertTrue("history-abc.json" in folder.files, "device files are never touched")
     }

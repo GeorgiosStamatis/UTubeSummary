@@ -153,13 +153,25 @@ sealed interface SyncNowResult {
  * one sync runs at a time in the whole app; a second request while one is running is ignored.
  */
 @Singleton
-class SyncNowUseCase @Inject constructor(
+class SyncNowUseCase(
     private val preferences: UserPreferencesRepository,
     private val syncHistory: SyncHistoryUseCase,
     private val snapshots: SnapshotHistoryUseCase,
     private val backup: BackupHistoryUseCase,
     private val clock: Clock,
+    /** Runs after every successful sync (the app deletes the saved texts of entries the sync removed). */
+    private val afterSync: suspend () -> Unit = {},
 ) {
+    @Inject
+    constructor(
+        preferences: UserPreferencesRepository,
+        syncHistory: SyncHistoryUseCase,
+        snapshots: SnapshotHistoryUseCase,
+        backup: BackupHistoryUseCase,
+        clock: Clock,
+        sweepSavedTexts: SweepSavedTextsUseCase,
+    ) : this(preferences, syncHistory, snapshots, backup, clock, { sweepSavedTexts() })
+
     private val running = Mutex()
 
     suspend operator fun invoke(): SyncNowResult {
@@ -195,6 +207,7 @@ class SyncNowUseCase @Inject constructor(
                 // The daily snapshot comes after the sync, so it holds the merged History.
                 snapshots(device)
                 backup(device)
+                afterSync()
             }
 
             is SyncOutcome.Failed ->

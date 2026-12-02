@@ -23,9 +23,11 @@ import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.provider.SyncFolderAccess
 import io.github.utubesummary.domain.provider.ProviderConnectionChecker
 import io.github.utubesummary.data.provider.AndroidTextFileReader
+import io.github.utubesummary.data.provider.AndroidBinaryFileWriter
 import io.github.utubesummary.data.provider.AndroidTextFileWriter
 import io.github.utubesummary.data.provider.InMemorySourceTextStore
 import io.github.utubesummary.domain.provider.TextFileReader
+import io.github.utubesummary.domain.provider.BinaryFileWriter
 import io.github.utubesummary.domain.provider.TextFileWriter
 import io.github.utubesummary.domain.usecase.ImportVideoSummariesUseCase
 import io.github.utubesummary.domain.usecase.ImportVideoSummariesUseCaseImpl
@@ -96,6 +98,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTextFileWriter(impl: AndroidTextFileWriter): TextFileWriter
+
+    @Binds
+    @Singleton
+    abstract fun bindBinaryFileWriter(impl: AndroidBinaryFileWriter): BinaryFileWriter
 
     @Binds
     @Singleton

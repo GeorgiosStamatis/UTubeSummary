@@ -575,8 +575,14 @@ History screen.
 private folder of the app, outside the backup and **not** in the sync files, snapshots or the backup folder. Another
 device fetches it again the first time you ask there. *Settings → Saved texts* shows how many texts are saved and how
 much space they take, lets you switch off **Keep the text of summaries** (nothing new is saved; questions on History
-entries then fetch the text again every time, kept in memory only) and **Clear saved texts**. Deleting an entry deletes
-its saved text.
+entries then fetch the text again every time, kept in memory only), **Clear saved texts** and **Export saved texts**
+(one ZIP file with a readable text file per entry, a copy for you to keep; it is not needed for the app to work).
+Deleting an entry deletes its saved text. A text longer than the limit is cut; an answer made from a cut text says so.
+
+**Storage.** *Settings → Storage* shows what the app keeps on the phone: the History database, the saved texts and
+the images (thumbnails and icons, up to 150 MB, with **Clear image cache**). At every start the app also tidies up:
+it forgets deletions older than 90 days, deletes saved texts of entries that no longer exist and compacts the database
+when more than a fifth of its file (or 5 MB) is free space left by deleted entries.
 
 ### 8.8 Export and import
 
@@ -615,8 +621,8 @@ deletion removes what was made before it (and is remembered for about 90 days), 
 brings the entry back.
 
 **Snapshots and Restore.** After a successful sync, once a day, the app also saves a dated copy of your whole History
-in the same folder (`snapshot-YYYY-MM-DD.json`). The last 7 days and one copy for each of the 3 months before are
-kept; older ones are deleted by the app. Open them with *Settings → Sync between devices → Snapshots*. Tap a snapshot
+in the same folder (`snapshot-YYYY-MM-DD.json`). Only the 3 newest copies are kept; older ones are deleted by the
+app, so a mistake that you notice after more than 3 days can only be undone from an export or the backup folder. Open them with *Settings → Sync between devices → Snapshots*. Tap a snapshot
 to **Restore** it: the dialog names the day, the number of entries and the device that wrote it, and says what
 happens. **Restore replaces the History of this device with the snapshot, and at the next sync (it runs at once) your
 other devices follow:** entries that are not in the snapshot disappear everywhere. Before it replaces anything the
@@ -637,8 +643,8 @@ is lost, and what that device had deleted keeps travelling. If that device is st
 its next sync and comes back.
 
 **Backup folder (a second cloud).** *Sync between devices → Backup folder* lets you choose another folder, for
-example in OneDrive or Dropbox or a second Google account, that receives the same daily snapshots (7 days and 3
-months, once a day, after a successful sync). The folder is checked first and cannot be the sync folder. If the
+example in OneDrive or Dropbox or a second Google account, that receives the same daily snapshots (the 3 newest,
+once a day, after a successful sync). The folder is checked first and cannot be the sync folder. If the
 sync folder is ever lost, open **Snapshots**: the backup folder's snapshots are listed in their own section and can
 be restored in the same way. **Stop backing up** keeps the files that are already there.
 
@@ -798,6 +804,8 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | Hide the length buttons | *Settings → Advanced Summary Setup → Use Length Options*. |
 | Ask a follow-up question | The box **Ask about this content** under the summary, or at the end of a History entry. |
 | See or clear the saved texts | *Settings → Saved texts*. |
+| See how much space the app uses, clear the images | *Settings → Storage*. |
+| Keep a copy of the saved texts | *Settings → Saved texts → Export saved texts*. |
 | Refresh an old summary | History → entry → **Update**. |
 | Remove several entries | Long-press an entry in History, tick more, tap the bin. |
 | Move my videos to another phone | *Export History* on one phone, *Import video summaries* on the other. |

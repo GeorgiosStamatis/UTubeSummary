@@ -93,4 +93,19 @@ class FileSourceTextArchiveTest {
     fun `nothing is saved before the first text and usage is empty`() = runTest {
         assertEquals(0, archive().usage().count)
     }
+
+    @Test
+    fun `keepOnly removes a stale temporary file and leaves a fresh one`() = runTest {
+        val archive = archive()
+        archive.save("k", "text")
+        val directory = File(folder, "texts")
+        val stale = File(directory, "aaa.txt.tmp").apply { writeText("half"); setLastModified(System.currentTimeMillis() - 2 * 60 * 60 * 1000) }
+        val fresh = File(directory, "bbb.txt.tmp").apply { writeText("being written") }
+
+        archive.keepOnly(setOf("k"))
+
+        assertTrue(!stale.exists())
+        assertTrue(fresh.exists())
+        assertEquals("text", archive.load("k"))
+    }
 }

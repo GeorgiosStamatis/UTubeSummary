@@ -39,6 +39,9 @@ class FileSourceTextArchive(private val directory: File) : SourceTextArchive {
         withContext(Dispatchers.IO) {
             val keep = keys.map { fileOf(it).name }.toSet()
             textFiles().filter { it.name !in keep }.forEach { it.delete() }
+            // A crash while saving leaves a temporary file behind; a recent one may still be being written.
+            val staleBefore = System.currentTimeMillis() - STALE_TEMPORARY_MILLIS
+            temporaryFiles().filter { it.lastModified() < staleBefore }.forEach { it.delete() }
         }
     }
 
@@ -54,6 +57,9 @@ class FileSourceTextArchive(private val directory: File) : SourceTextArchive {
     private fun textFiles(): List<File> =
         directory.listFiles { file -> file.isFile && file.name.endsWith(TEXT_SUFFIX) }?.toList().orEmpty()
 
+    private fun temporaryFiles(): List<File> =
+        directory.listFiles { file -> file.isFile && file.name.endsWith(TEXT_SUFFIX + TEMPORARY_SUFFIX) }?.toList().orEmpty()
+
     private fun fileOf(key: String): File = File(directory, sha256Hex(key) + TEXT_SUFFIX)
 
     private fun sha256Hex(text: String): String =
@@ -63,5 +69,6 @@ class FileSourceTextArchive(private val directory: File) : SourceTextArchive {
     private companion object {
         const val TEXT_SUFFIX = ".txt"
         const val TEMPORARY_SUFFIX = ".tmp"
+        const val STALE_TEMPORARY_MILLIS = 60L * 60 * 1000
     }
 }

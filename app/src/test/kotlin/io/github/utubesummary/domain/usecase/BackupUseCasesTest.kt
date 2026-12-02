@@ -89,7 +89,7 @@ class BackupUseCasesTest {
         useCase(device)
 
         assertEquals(1, backupFolder.writes.count { it == snapshotFileName(today) })
-        val expected = (listOf(29) + (14..19).toList()).map { snapshotFileName(LocalDate.of(2026, 11, it)) }
+        val expected = (listOf(29) + (18..19).toList()).map { snapshotFileName(LocalDate.of(2026, 11, it)) }
         assertEquals(expected.toSet(), backupFiles().toSet())
     }
 

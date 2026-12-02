@@ -30,6 +30,9 @@ sealed interface Nav : NavKey {
     data object SavedTexts : Nav
 
     @Serializable
+    data object Storage : Nav
+
+    @Serializable
     data object AdvancedSummarySetup : Nav
 
     @Serializable

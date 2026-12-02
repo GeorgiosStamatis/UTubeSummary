@@ -12,11 +12,11 @@ import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.usecase.CollapseHistoryUseCase
-import io.github.utubesummary.domain.usecase.SweepSavedTextsUseCase
+import io.github.utubesummary.domain.usecase.MaintainStorageUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val IMAGE_CACHE_MAX_BYTES = 50L * 1024 * 1024
+private const val IMAGE_CACHE_MAX_BYTES = 150L * 1024 * 1024
 private const val IMAGE_MEMORY_PERCENT = 0.15
 
 @HiltAndroidApp
@@ -26,7 +26,7 @@ class App : Application(), ImageLoaderFactory {
     lateinit var syncTrigger: SyncTrigger
 
     @Inject
-    lateinit var sweepSavedTexts: SweepSavedTextsUseCase
+    lateinit var maintainStorage: MaintainStorageUseCase
 
     @Inject
     lateinit var collapseHistory: CollapseHistoryUseCase
@@ -35,11 +35,11 @@ class App : Application(), ImageLoaderFactory {
         super.onCreate()
         // History sync: sync when the app comes to the foreground, and when it is left with a change pending.
         val process = ProcessLifecycleOwner.get()
-        // Saved texts of entries that were removed in the meantime (by a sync, a restore or an import).
-        // The History is joined (one entry per video, newest summary) once, before the sweep looks at its links.
+        // The History is joined (one entry per video, newest summary) once; then the storage is tidied:
+        // old deletions, saved texts of removed entries, free pages of the database.
         process.lifecycleScope.launch {
             collapseHistory()
-            sweepSavedTexts()
+            maintainStorage()
         }
         process.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
@@ -52,7 +52,7 @@ class App : Application(), ImageLoaderFactory {
         })
     }
 
-    /** Shared by thumbnails and favicons: small, capped caches that never grow unbounded. */
+    /** Shared by thumbnails and favicons: capped caches that never grow unbounded (Settings shows the size). */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .memoryCache {
             MemoryCache.Builder(this).maxSizePercent(IMAGE_MEMORY_PERCENT).build()

@@ -1,9 +1,12 @@
 package io.github.utubesummary.vm
 
 import io.github.utubesummary.domain.usecase.ClearSavedTextsUseCase
+import io.github.utubesummary.domain.usecase.ExportSavedTextsUseCase
 import io.github.utubesummary.domain.usecase.GetKeepSourceTextUseCase
 import io.github.utubesummary.domain.usecase.GetSavedTextsUsageUseCase
 import io.github.utubesummary.domain.usecase.SetKeepSourceTextUseCase
+import io.github.utubesummary.testutil.FakeBinaryFileWriter
+import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +30,8 @@ class SavedTextsViewModelTest {
 
     private val preferences = FakeUserPreferencesRepository()
     private val archive = FakeSourceTextArchive()
+    private val history = FakeHistoryRepository()
+    private val writer = FakeBinaryFileWriter()
 
     @BeforeEach
     fun setUp() {
@@ -45,6 +50,7 @@ class SavedTextsViewModelTest {
             setKeepSourceText = SetKeepSourceTextUseCase(preferences),
             getUsage = GetSavedTextsUsageUseCase(archive, dispatcher),
             clearTexts = ClearSavedTextsUseCase(archive, dispatcher),
+            exportTexts = ExportSavedTextsUseCase(history, archive, writer, dispatcher),
         )
     }
 

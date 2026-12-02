@@ -2,6 +2,7 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.AppLocaleProvider
 import io.github.utubesummary.domain.provider.IoDispatcher
+import io.github.utubesummary.domain.provider.MAX_SAVED_TEXT_CHARS
 import io.github.utubesummary.domain.provider.SourceTextArchive
 import io.github.utubesummary.domain.provider.SourceTextStore
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
@@ -25,8 +26,11 @@ import javax.inject.Inject
 
 /** What asking a question about a History entry gave. */
 sealed interface HistoryAnswer {
-    /** [summaryOnly] is true when the answer was made from the stored summaries, not from the full text. */
-    data class Answer(val text: String, val summaryOnly: Boolean) : HistoryAnswer
+    /**
+     * [summaryOnly] is true when the answer was made from the stored summaries, not from the full text.
+     * [textCut] is true when the saved text was cut at [MAX_SAVED_TEXT_CHARS], so the answer may miss its end.
+     */
+    data class Answer(val text: String, val summaryOnly: Boolean, val textCut: Boolean = false) : HistoryAnswer
 
     /** The text of the entry could not be read again; the summaries can still be used ([ask] with `summaryOnly`). */
     data class SourceUnavailable(val error: SummaryException) : HistoryAnswer
@@ -70,12 +74,14 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
             val active = resolveActiveProvider(prefs, configs)
             requestContext = active.description
 
+            var textCut = false
             val sourceText = if (summaryOnly) {
                 summaryAsText(entry)
             } else {
                 onPhase(HistoryAskPhase.LoadingText)
                 try {
                     withTimeout(LOAD_TEXT_TIMEOUT_MILLIS) { resolveSourceText(entry, prefs.keepSourceText) }
+                        .also { textCut = it.length >= MAX_SAVED_TEXT_CHARS && entry.type != SummaryType.TEXT }
                 } catch (e: TimeoutCancellationException) {
                     return@withContext HistoryAnswer.SourceUnavailable(SummaryException.TimeoutException())
                 } catch (e: CancellationException) {
@@ -103,7 +109,7 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
                 throw SummaryException.TimeoutException()
             }
             if (answer.isBlank()) throw SummaryException.NoContentException()
-            HistoryAnswer.Answer(answer, summaryOnly)
+            HistoryAnswer.Answer(answer, summaryOnly, textCut)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

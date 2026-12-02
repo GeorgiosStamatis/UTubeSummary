@@ -74,7 +74,7 @@ internal suspend fun writeDailySnapshot(
         )
         folder.write(snapshotFileName(today), SyncFileCodec.encode(file))
     }
-    val keep = snapshotsToKeep(existing + today, today)
+    val keep = snapshotsToKeep(existing + today)
     existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
 }
 

@@ -1,6 +1,8 @@
 package io.github.utubesummary.ui.page.settings
 
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,6 +69,12 @@ fun SavedTextsScreen(
     val title = stringResource(R.string.saved_texts_title)
     val backLabel = stringResource(R.string.go_back)
     val clearedMessage = stringResource(R.string.saved_texts_cleared)
+    val exportFailedMessage = stringResource(R.string.saved_texts_export_failed)
+    val exportEmptyMessage = stringResource(R.string.saved_texts_export_empty)
+    val exportDoneMessage = state.exportedCount?.let { stringResource(R.string.saved_texts_exported, it) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) viewModel.onExport(uri.toString())
+    }
     val usageText = if (state.usage.count == 0) {
         stringResource(R.string.saved_texts_empty)
     } else {
@@ -82,6 +90,17 @@ fun SavedTextsScreen(
             snackbarHostState.showSnackbar(clearedMessage)
             viewModel.onClearedShown()
         }
+    }
+
+    LaunchedEffect(state.exportedCount, state.exportFailed) {
+        val count = state.exportedCount
+        when {
+            state.exportFailed -> snackbarHostState.showSnackbar(exportFailedMessage)
+            count == 0 -> snackbarHostState.showSnackbar(exportEmptyMessage)
+            count != null -> snackbarHostState.showSnackbar(exportDoneMessage.orEmpty())
+            else -> return@LaunchedEffect
+        }
+        viewModel.onExportShown()
     }
 
     if (showClearDialog) {
@@ -156,6 +175,12 @@ fun SavedTextsScreen(
                         modifier = Modifier.padding(16.dp),
                     )
                 }
+
+                OutlinedButton(
+                    onClick = { exportLauncher.launch("utubesummary-saved-texts.zip") },
+                    enabled = state.usage.count > 0,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.saved_texts_export)) }
 
                 OutlinedButton(
                     onClick = { showClearDialog = true },

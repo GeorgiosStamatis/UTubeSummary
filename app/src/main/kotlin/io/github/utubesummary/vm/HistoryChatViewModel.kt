@@ -73,7 +73,13 @@ class HistoryChatViewModel @Inject constructor(
                 } else {
                     when (answer) {
                         is HistoryAnswer.Answer ->
-                            turn.copy(answer = answer.text, summaryOnly = answer.summaryOnly, error = null, sourceUnavailable = false)
+                            turn.copy(
+                                answer = answer.text,
+                                summaryOnly = answer.summaryOnly,
+                                textCut = answer.textCut,
+                                error = null,
+                                sourceUnavailable = false,
+                            )
 
                         is HistoryAnswer.SourceUnavailable -> turn.copy(error = answer.error, sourceUnavailable = true)
                         is HistoryAnswer.Failed -> turn.copy(error = answer.error, sourceUnavailable = false)

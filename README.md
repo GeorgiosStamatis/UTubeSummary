@@ -190,7 +190,7 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   your cloud drive (Google Drive, OneDrive, Dropbox) chosen with the file picker. Each device writes its own
   readable JSON file and merges the others (newest summary wins, deletions and pins travel); never API keys
   or settings. It runs by itself when you open the app, a minute after a change and when you leave the
-  app (background job, optional **Wi-Fi only**), keeps a daily snapshot of the History (7 days and 3 months, **Restore** from
+  app (background job, optional **Wi-Fi only**), keeps a daily snapshot of the History (the last 3, **Restore** from
   Settings, Sync between devices, Snapshots), syncs your custom and edited profiles, can **forget** a retired device
   and can keep a second copy of the snapshots in a **backup folder** of another cloud; **Sync now** and a folder check in Settings, Sync between devices
 - **History management**: select several entries for bulk

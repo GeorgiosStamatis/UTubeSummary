@@ -420,6 +420,7 @@ private fun SettingsContent(
                         onExportHistory = onExportHistory,
                         onOpenSync = { onNav(Nav.Sync) },
                         onOpenSavedTexts = { onNav(Nav.SavedTexts) },
+                        onOpenStorage = { onNav(Nav.Storage) },
                     )
                 }
 

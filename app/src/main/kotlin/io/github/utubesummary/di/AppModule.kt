@@ -31,9 +31,15 @@ import io.github.utubesummary.domain.provider.RandomIdGenerator
 import io.github.utubesummary.domain.provider.SystemClock
 import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SourceTextArchive
+import io.github.utubesummary.data.provider.CoilImageCacheStorage
 import io.github.utubesummary.data.provider.FileSourceTextArchive
+import io.github.utubesummary.data.provider.SqliteDatabaseMaintenance
+import io.github.utubesummary.domain.provider.DatabaseMaintenance
+import io.github.utubesummary.domain.provider.ImageCacheStorage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+
+private const val DATABASE_NAME = "utubesummary_db"
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -52,6 +58,16 @@ object AppModule {
     @Singleton
     fun provideSourceTextArchive(@ApplicationContext context: Context): SourceTextArchive =
         FileSourceTextArchive(context.noBackupFilesDir.resolve("source_texts"))
+
+    @Provides
+    @Singleton
+    fun provideDatabaseMaintenance(@ApplicationContext context: Context): DatabaseMaintenance =
+        SqliteDatabaseMaintenance(context.getDatabasePath(DATABASE_NAME))
+
+    @Provides
+    @Singleton
+    fun provideImageCacheStorage(@ApplicationContext context: Context): ImageCacheStorage =
+        CoilImageCacheStorage(context)
 
     @Provides
     @Singleton
@@ -88,7 +104,7 @@ object AppModule {
 
         return Room.databaseBuilder<AppDatabase>(
             context,
-            "utubesummary_db"
+            DATABASE_NAME
         )
             .setDriver(AndroidSQLiteDriver())
             .addMigrations(migrationV2, migrationV3, migrationV4)

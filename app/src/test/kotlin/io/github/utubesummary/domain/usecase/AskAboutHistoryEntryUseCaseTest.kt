@@ -1,6 +1,7 @@
 package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.AppLocaleProvider
+import io.github.utubesummary.domain.provider.MAX_SAVED_TEXT_CHARS
 import io.github.utubesummary.domain.provider.SourceTextStore
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.llm.AIProvider
@@ -126,6 +127,15 @@ class AskAboutHistoryEntryUseCaseTest {
             )
         ),
     )
+
+    @Test
+    fun `an answer from a text that was cut at the limit says so`() = runTest {
+        archive.texts[key] = "x".repeat(MAX_SAVED_TEXT_CHARS)
+
+        val answer = useCase(this)(entry(), emptyList(), "Q?")
+
+        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false, textCut = true), answer)
+    }
 
     @Test
     fun `a saved text is used and nothing is fetched`() = runTest {

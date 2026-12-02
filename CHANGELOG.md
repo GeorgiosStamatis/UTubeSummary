@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Added
+
+- Settings, Storage: sizes of the database, saved texts and images, Clear image cache (cache up to 150 MB)
+- Export saved texts (ZIP); answers from a cut text say so
+- At every start: old deletions are forgotten, orphan texts removed, the database compacted when worthwhile
+
+### Changed
+
+- Only the 3 newest daily snapshots are kept (older ones are deleted at the next sync)
+
 ## [0.3.0] - 2026-12-02
 
 ### Changed

@@ -72,6 +72,8 @@ data class ChatTurn(
     val error: SummaryException? = null,
     /** The answer was made from the stored summaries because the text could not be read again. */
     val summaryOnly: Boolean = false,
+    /** The saved text was cut at its limit, so the answer may miss the end of the source. */
+    val textCut: Boolean = false,
     /** The text could not be read again, so the answer can be offered from the summaries. */
     val sourceUnavailable: Boolean = false,
 )

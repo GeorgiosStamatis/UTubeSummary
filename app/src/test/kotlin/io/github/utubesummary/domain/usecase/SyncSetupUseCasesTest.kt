@@ -59,6 +59,28 @@ class SyncSetupUseCasesTest {
         val settings = GetSyncSettingsUseCase(preferences, access, dispatcher)
     }
 
+    @Test
+    fun `something runs after a successful sync and not after a failed one`() = runTest {
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        var runs = 0
+        val syncNow = SyncNowUseCase(
+            preferences,
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
+            clock,
+            afterSync = { runs++ },
+        )
+        preferences.setSyncSetup(enabled = true, folderUri = treeUri, deviceId = "d1", deviceName = "Phone")
+
+        syncNow()
+        assertEquals(1, runs)
+
+        folder.unreachable = true
+        syncNow()
+        assertEquals(1, runs)
+    }
+
     // --- the folder check ---
 
     @Test

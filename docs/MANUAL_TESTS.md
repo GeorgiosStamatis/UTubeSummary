@@ -755,8 +755,8 @@ was before 19.19 on A and on B.
 running (tap **Sync now** and **Restore** quickly): "A sync is running", nothing changed.
 
 **19.23 `P2` Retention.** Change the phone's date forward day by day (or wait): at most one snapshot per day appears;
-after more than 7 days the older ones are deleted, except the newest of each of the last 3 months. The `history-….json`
-files and **Before the last restore** are never deleted.
+only the 3 newest are kept, older ones are deleted (also in the backup folder). The `history-….json` files and
+**Before the last restore** are never deleted.
 
 **19.24 `P0` A profile travels.** On A create a profile (or edit a built-in one), **Sync now**, then **Sync now** on B.
 *Expected:* it is in the profile list on B with the same name and prompt; the selected profile of B did not change.
@@ -822,6 +822,30 @@ texts** (confirm): the count is 0, the entries stay, the next question fetches a
 **20.8 `P1` Not synced, not in the backup.** With sync on, check the Drive folder: the `history-….json` files and
 snapshots contain no transcript text (small files). On a second device the first question about the same entry
 fetches the text itself.
+
+## 21. Storage and maintenance (0.3.1)
+
+**21.1 `P0` The Storage screen.** *Settings → Data → Storage*: three rows (History database, Saved texts, Thumbnails and
+icons) with plausible sizes; also found by the Settings search ("storage"). Open History so thumbnails load, come back:
+the image size grew. Tap **Clear image cache**: **Image cache cleared.**, the size drops, thumbnails load again later.
+
+**21.2 `P1` Compaction.** Note the database size on the Storage screen. Delete many entries (select, delete, do not
+Undo), close the app completely and start it again, open Storage. *Expected:* the database size dropped (only when
+more than a fifth of the file was free; a small deletion leaves the size as it is). History works as before.
+
+**21.3 `P1` Orphan texts.** Ask a question about an entry (its text is saved), delete the entry, start the app again:
+the saved texts count in *Settings → Saved texts* went down by one. After a sync that removes an entry the count
+also goes down without a restart.
+
+**21.4 `P1` Export saved texts.** *Settings → Saved texts → Export saved texts*, choose a place: the message names
+the number of texts; open the ZIP: one readable `Title [source].txt` per entry. With no saved texts: "There are no
+saved texts to export." and no file.
+
+**21.5 `P2` Cut text.** Ask about a very long video (more than 6 hours) or an entry whose text reached the limit:
+the answer ends with "The saved text was cut at its limit…".
+
+**21.6 `P0` Snapshots.** After the first sync of this version, *Snapshots* lists at most 3 daily snapshots (plus
+**Before the last restore** if there is one).
 
 ## What the unit tests already cover
 

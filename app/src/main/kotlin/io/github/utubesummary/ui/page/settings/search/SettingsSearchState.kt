@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Palette
@@ -108,6 +109,8 @@ fun rememberSettingsSearchState(
     val syncSubtitle = stringResource(R.string.sync_description)
     val savedTextsTitle = stringResource(R.string.saved_texts_title)
     val savedTextsSubtitle = stringResource(R.string.saved_texts_description)
+    val storageTitle = stringResource(R.string.storage_title)
+    val storageSubtitle = stringResource(R.string.storage_description)
     val useAutoExtractLinkTitle = stringResource(R.string.useAutoExtractLink)
     val useAutoExtractLinkSubtitle = stringResource(R.string.useAutoExtractLinkDescription)
     val tutorialTitle = stringResource(R.string.tutorial)
@@ -379,6 +382,23 @@ fun rememberSettingsSearchState(
                     }
                 },
                 onClick = { onNav(Nav.SavedTexts) }
+            ),
+            SearchableSetting(
+                id = "storage",
+                title = storageTitle,
+                subtitle = storageSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Storage,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = { onNav(Nav.Storage) }
             ),
             SearchableSetting(
                 id = "auto_extract_url",
