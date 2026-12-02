@@ -323,7 +323,8 @@ A step-by-step guide for users is in [docs/user_guide.md](docs/user_guide.md).
   in Settings), all share one debug signing key so they update in place, and the unit test suite
   covers the new features; `ArchitectureRulesTest` fails when a layer imports one it must not know
 - Manual test cases are in [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md); remaining refactoring ideas
-  are in [docs/REFACTORING_BACKLOG.md](docs/REFACTORING_BACKLOG.md)
+  are in [docs/REFACTORING_BACKLOG.md](docs/REFACTORING_BACKLOG.md); known risks and ideas (size, backup,
+  sync, tests, release) are numbered in [docs/back_log.md](docs/back_log.md)
 - README and project pages use the new logo (`.github/social-preview.png` is ready for the
   repository's social preview)
 

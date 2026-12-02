@@ -29,7 +29,7 @@ shared fakes are in `testutil/` (`FakeHistoryRepository`, `FakeUserPreferencesRe
 `FakeProviderConfigRepository`), time, ids and the IO dispatcher are injected (`Clock`, `IdGenerator`,
 `@IoDispatcher`) so use cases can be tested deterministically, and `ArchitectureRulesTest` fails when a
 layer imports one it must not know (`model`/`domain` → ui/vm/data/di, `vm`/`ui` → data/repositories).
-Manual test cases are in `docs/MANUAL_TESTS.md`; remaining refactoring ideas are in `docs/REFACTORING_BACKLOG.md`.
+Manual test cases are in `docs/MANUAL_TESTS.md`; remaining refactoring ideas are in `docs/REFACTORING_BACKLOG.md`; known risks and ideas (numbered) are in `docs/back_log.md`.
 YouTube client versions live in `YouTubeClient.kt`; check them when YouTube extraction starts failing (Logcat tag
 `YouTubeExtractor` lists every attempt).
 ```bash

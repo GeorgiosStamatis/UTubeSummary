@@ -1,0 +1,96 @@
+# Back log: known risks and ideas
+
+Things that can still go wrong or be improved, found while building the History sync, the saved texts and the
+0.2.x releases. Every issue has one running number, so it can be named ("do 7 and 21 next"). Code-structure
+ideas are in [REFACTORING_BACKLOG.md](REFACTORING_BACKLOG.md); manual test cases are in
+[MANUAL_TESTS.md](MANUAL_TESTS.md).
+
+**Likelihood / impact:** low, medium, high (how likely it is to happen to you, and how bad it is when it does).
+**Effort:** small (hours), medium (a day or two), large (several days).
+
+## Suggested order
+
+7 (device id after a restore), 6 (backup rules), 21 and 22 (smoke test covers more, both flavors), 17 (question
+text too long for the model), 4 (memory with thousands of entries), then 2 and 1 (size), 10 (clocks), 29 and 16
+(encryption).
+
+## Storage and size
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 1 | **History database growth.** Every row holds the full summaries and all variants as JSON; pasted text is stored whole. There is no cleanup, no size display and no limit. The search is `LIKE` over large columns, with no full-text index, so it slows down with thousands of entries. | medium / medium | Show the database size in Settings; optional "delete entries older than N months"; full-text search index; compact the database after big deletions. | medium |
+| 2 | **Saved texts have no total limit.** Each text is cut at 300,000 characters, but 1,000 long videos can still take 100 MB or more. The cut is silent and the files are not compressed. | medium / low | Total limit with oldest-first removal; gzip the files (about 70 % smaller); show "cut" on the entry (see 18). | small |
+| 3 | **Sync files and snapshots are big.** Every device file holds the whole History and is rewritten after each change; up to 11 snapshots plus the "before the last restore" copy plus the backup folder multiply it. Drive quota and upload time on mobile data suffer. | medium / medium | Compress the files; write only when the content changed (already done for device files); fewer or incremental snapshots; warn about the size on the Sync screen. | large |
+| 4 | **The whole History is loaded into memory** (`getAllSummaries()` is used by sync, snapshots, restore and export). With thousands of entries this can run out of memory and slow the app. | low now / high later | Read in pages; write the JSON as a stream; merge by key without holding both copies. | large |
+| 5 | **Smaller growth:** the image cache (capped at 50 MB) and the preferences file. | low / low | Nothing now; show the cache size and a Clear button if asked. | small |
+
+## Android backup and a new phone
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 6 | **Android's automatic backup is on and has no rules.** The History database, the settings, the profiles, the sync folder address and the sync device id can go into the Google backup. (The saved texts are already outside it.) | medium / medium | Add `data_extraction_rules.xml` and `fullBackupContent` with the choices you want (for example back up the History but not the sync settings), or switch the backup off. | small |
+| 7 | **A restored backup copies the sync device id.** A second device restored from the same backup (or a phone restored while the old one is still used) would write the **same** `history-<id>.json` file and overwrite the other device's file. | low / high | Keep the device id in the no-backup folder, so a restore creates a new id; or detect a restore and ask for a new device name. | small |
+| 8 | API keys cannot be read after a restore (they are encrypted with the phone's Keystore). The app already says "key unreadable"; you enter the key again. | medium / low | None needed; mention it in the user guide. | small |
+| 9 | The permission for the sync folder does not survive a restore. The Sync screen shows an error and asks for the folder again. | medium / low | Make the message say "choose the folder again" first. | small |
+
+## Sync correctness
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 10 | **"Newest wins" uses each device's own clock.** A device whose clock is minutes or days off can win or lose edits unfairly. | low / medium | Warn when the clocks differ more than a few minutes (compare with the file times in Drive); or use a logical clock. | medium |
+| 11 | **A device offline for more than 90 days** can bring entries back that were deleted meanwhile (deletions are remembered for 90 days). | low / low | Longer memory (file size grows slowly); or show a notice after a long pause. | small |
+| 12 | Entries without a link and without text are not synced. | low / low | Rare (old imports); sync them by their id. | small |
+| 13 | **Documents and images have a device-local link** (`content://…`), so another device cannot read them again or ask about them (it shows the error and offers the summary). | medium / low | Hide the question box for them on other devices, or keep their text in the sync file. | small |
+| 14 | **A restore is destructive everywhere.** Only the last "before the last restore" copy is kept; restoring twice loses the first. | low / high | Keep the last three copies with their dates. | small |
+| 15 | **Drive quirks:** duplicate "(1)" files, slow listing of big folders, OneDrive and Dropbox untested; a file can appear on another device with a delay. | medium / low | Test OneDrive and Dropbox; show a clearer message when the file listing is slow. | medium |
+| 16 | **Sync files and snapshots are not encrypted.** Anyone who can open the cloud account can read the History, the saved summaries and the profile prompts. | low / high | Optional passphrase (encrypt the files with a key derived from it). | large |
+
+## Questions about entries
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 17 | **Every question sends the whole text.** It costs tokens, and 300 KB (about 75,000 tokens) can be more than a small model accepts; the question then fails with a "too long" error. | medium / medium | Cut the text to what the model accepts and say so; or send only the parts that match the question (search in the text). | medium |
+| 18 | The 300 KB cut of a saved text is silent: answers about the end of a very long video can be wrong. | low / low | Show "text cut" on the entry and in the box. | small |
+| 19 | Conversations are not saved (a decision: session only). | high (by design) / low | "Save this answer" into the entry, if you miss it. | medium |
+| 20 | An old entry needs the text fetched again; YouTube can refuse, and there is no retry button other than asking again. | medium / low | Add a "Try again" button next to "Answer from the summary instead". | small |
+
+## Reliability and tests
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 21 | **The smoke test is shallow.** It installs the release APK and checks that it still runs after 30 seconds; it does not open History, Settings or Sync, and does not tap anything. A crash on the first screen change would pass. | medium / high | Add UI Automator or Compose tests that open the main screens on the emulator; run them in the same job. | medium |
+| 22 | The **`standalone`** flavor (bundled ML Kit model) is not smoke-tested; only `gms` is. | medium / medium | A second emulator step with `assembleStandaloneRelease` and the package `io.github.utubesummary.standalone`. | small |
+| 23 | There is no automatic Room migration test (the schema export is switched off), so a migration is only checked by hand. | low / high | Re-enable the schema export for one flavor and add migration tests. | medium |
+| 24 | **R8 can hide other classes that are only used by reflection.** The 0.2.0 crash was one case (`WorkDatabase_Impl`); others only show when the code runs (see 21). | medium / high | Smoke tests over all screens; review the keep rules after each library update. | medium |
+| 25 | Summarizing and extracting have **no timeout** (only the questions about History entries have). A stalled network can leave the app waiting. | low / medium | One timeout for the extraction and one for the provider call, with a clear message. | small |
+| 26 | The sync batches 3 to 5 and section 20 of the manual tests (questions on History entries) have **not had a complete run on devices**. | medium / medium | Run the phone test sheet and report; fix what shows up. | small |
+| 27 | WorkManager can delay the automatic sync by minutes in battery saver; a failed sync is only visible on the Sync screen. | medium / low | A small notice on the Home screen after repeated failures. | small |
+| 28 | YouTube extraction can break at any time (client versions are in `YouTubeClient.kt`). | high over time / medium | Keep the manual check in every release; consider a fallback source. | medium |
+
+## Privacy and security
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 29 | **Nothing is encrypted at rest:** the database, the saved texts, the sync files and the snapshots are plain files. Root access or a device-level extraction can read them. | low / medium | Encrypt the saved texts with a Keystore key; database encryption (SQLCipher) is large. | large |
+| 30 | **Profile prompts travel into Drive** with the History files (the prompts may contain private instructions). | low / low | Option "do not sync profiles". | small |
+| 31 | The CI debug APK is signed with a public key and installs next to the release (separate data). Anyone can sign an APK with the same key. | low / low | Keep it for tests only; do not use it for real data. | small |
+| 32 | Logs may contain technical details of errors; check them before you share a log. | low / low | Review what is logged; hide links and file names. | small |
+
+## Product and usability
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 33 | The 11 other languages are **machine translations**; the long privacy and sync texts are not reviewed by a person. | high / low | Review the most visible screens with native speakers. | medium |
+| 34 | **No accessibility check** of the new screens (TalkBack labels, contrast, large fonts). | medium / medium | Run the accessibility scanner and fix the findings. | medium |
+| 35 | Settings search does not list Snapshots, Other devices and Backup folder. | high / low | Add them to the search entries. | small |
+| 36 | The user guide has **no screenshots** of the new screens (Sync, Snapshots, Other devices, Saved texts). | high / low | Take the screenshots on a phone and a tablet. | small |
+
+## Release and maintenance
+
+| No. | Issue | Likelihood / impact | Idea to fix | Effort |
+|-----|-------|---------------------|-------------|--------|
+| 37 | **The CHANGELOG has upstream headings with the same version numbers as ours** (`[0.2.1] - 2025-08-09`, from the original app), which confuses readers and the release-notes script. | high / low | Rename the upstream headings (for example "upstream 0.2.1"). | small |
+| 38 | Nothing checks in CI that a CHANGELOG section is within 500 characters. | medium / low | A small script step in the Build workflow. | small |
+| 39 | Dependencies need a routine: WorkManager 2.10.0, the Material 3 alpha and beta versions, Kotlin 2.4. | high over time / medium | Check the versions before each release; enable automatic update proposals. | small |
+| 40 | The name `HistoryChangeListener` is also used for profile changes. | low / low | Rename to `SyncChangeListener`. | small |
+| 41 | The smoke test uses the release signing secrets on every push to `main`. Fine for a private repository; review it before the repository becomes public. | low / medium | Sign with a throw-away key for the test instead. | small |
