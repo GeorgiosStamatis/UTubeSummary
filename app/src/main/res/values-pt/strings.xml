@@ -423,4 +423,8 @@
     <string name="import_settings_unreadable">Não foi possível ler o arquivo.</string>
     <string name="import_settings_apply_failed">Não foi possível salvar as configurações. Algumas podem ter sido importadas.</string>
     <string name="import_settings_reading">Lendo o arquivo…</string>
+    <string name="sync_problem_title">A sincronização não está funcionando</string>
+    <string name="sync_problem_last_success">Última sincronização bem-sucedida: %1$s</string>
+    <string name="sync_problem_open">Abrir sincronização</string>
+    <string name="sync_problem_dismiss">Ocultar</string>
 </resources>

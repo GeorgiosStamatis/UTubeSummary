@@ -55,4 +55,7 @@ interface UserPreferencesRepository {
 
     /** Stores how the last sync went; an empty [error] means it worked. */
     suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String)
+
+    /** Hides the "sync is not working" card until the next sync ends (see `withSyncStatus`). */
+    suspend fun setSyncNoticeDismissed(value: Boolean)
 }

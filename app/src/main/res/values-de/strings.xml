@@ -392,4 +392,8 @@
     <string name="import_settings_unreadable">Die Datei konnte nicht gelesen werden.</string>
     <string name="import_settings_apply_failed">Die Einstellungen konnten nicht gespeichert werden. Einige wurden möglicherweise importiert.</string>
     <string name="import_settings_reading">Datei wird gelesen…</string>
+    <string name="sync_problem_title">Sync funktioniert nicht</string>
+    <string name="sync_problem_last_success">Letzte erfolgreiche Synchronisierung: %1$s</string>
+    <string name="sync_problem_open">Sync öffnen</string>
+    <string name="sync_problem_dismiss">Ausblenden</string>
 </resources>

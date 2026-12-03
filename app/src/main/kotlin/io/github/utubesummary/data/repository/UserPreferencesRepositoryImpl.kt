@@ -12,6 +12,8 @@ import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.model.modelContextKey
+import io.github.utubesummary.model.withSyncSetup
+import io.github.utubesummary.model.withSyncStatus
 import io.github.utubesummary.util.DecodedSecret
 import io.github.utubesummary.util.SecurityUtil
 import java.io.IOException
@@ -121,14 +123,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         updatePreferences { it.copy(selectedProfileId = value) }
 
     override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
-        updatePreferences {
-            it.copy(
-                syncEnabled = enabled,
-                syncFolderUri = folderUri,
-                syncDeviceId = deviceId,
-                syncDeviceName = deviceName,
-            )
-        }
+        updatePreferences { it.withSyncSetup(enabled, folderUri, deviceId, deviceName) }
 
     override suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState) =
         updatePreferences { prefs ->
@@ -162,7 +157,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         updatePreferences { it.copy(syncWifiOnly = value) }
 
     override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
-        updatePreferences {
-            it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)
-        }
+        updatePreferences { it.withSyncStatus(time, added, removed, error) }
+
+    override suspend fun setSyncNoticeDismissed(value: Boolean) =
+        updatePreferences { it.copy(syncNoticeDismissed = value) }
 }

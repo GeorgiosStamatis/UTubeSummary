@@ -353,4 +353,8 @@
     <string name="import_settings_unreadable">无法读取该文件。</string>
     <string name="import_settings_apply_failed">无法保存设置。其中一部分可能已被导入。</string>
     <string name="import_settings_reading">正在读取文件…</string>
+    <string name="sync_problem_title">同步无法工作</string>
+    <string name="sync_problem_last_success">上次同步成功：%1$s</string>
+    <string name="sync_problem_open">打开同步</string>
+    <string name="sync_problem_dismiss">隐藏</string>
 </resources>

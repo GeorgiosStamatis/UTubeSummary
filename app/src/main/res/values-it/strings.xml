@@ -418,4 +418,8 @@
     <string name="import_settings_unreadable">Impossibile leggere il file.</string>
     <string name="import_settings_apply_failed">Impossibile salvare le impostazioni. Alcune potrebbero essere state importate.</string>
     <string name="import_settings_reading">Lettura del file…</string>
+    <string name="sync_problem_title">La sincronizzazione non funziona</string>
+    <string name="sync_problem_last_success">Ultima sincronizzazione riuscita: %1$s</string>
+    <string name="sync_problem_open">Apri sincronizzazione</string>
+    <string name="sync_problem_dismiss">Nascondi</string>
 </resources>

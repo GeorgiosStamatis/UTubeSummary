@@ -43,6 +43,7 @@ import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.llm.tools.getFileName
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.ui.Nav
+import io.github.utubesummary.ui.component.SyncProblemCard
 import io.github.utubesummary.ui.component.rememberIsWideLayout
 import io.github.utubesummary.ui.page.home.action.HomeFloatingActionButtons
 import io.github.utubesummary.ui.page.home.appbar.HomeTopAppBar
@@ -50,6 +51,7 @@ import io.github.utubesummary.ui.page.home.sheet.ProviderModelBottomSheet
 import io.github.utubesummary.vm.AppViewModel
 import io.github.utubesummary.vm.SettingsViewModel
 import io.github.utubesummary.vm.SummaryViewModel
+import io.github.utubesummary.vm.SyncProblemViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -80,6 +82,8 @@ fun HomeScreen(
 
     val settings by settingsViewModel.settingsUiState.collectAsState()
     val summarizationState by summaryViewModel.summarizationState.collectAsState()
+    val syncProblemViewModel: SyncProblemViewModel = hiltViewModel<SyncProblemViewModel>()
+    val syncProblem by syncProblemViewModel.problem.collectAsState()
     val chatState by summaryViewModel.chatState.collectAsState()
     val appStartAction by appViewModel.appStartAction.collectAsState()
 
@@ -354,6 +358,15 @@ fun HomeScreen(
             isPlaying = isPlaying,
             actions = actions,
             chatState = chatState,
+            notice = {
+                syncProblem?.let { problem ->
+                    SyncProblemCard(
+                        problem = problem,
+                        onOpenSync = { onNav(Nav.Sync) },
+                        onDismiss = syncProblemViewModel::dismiss,
+                    )
+                }
+            },
         )
     }
 }

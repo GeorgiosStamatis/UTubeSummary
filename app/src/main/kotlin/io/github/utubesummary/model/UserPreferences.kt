@@ -66,6 +66,12 @@ data class UserPreferences(
      * entry uses the window the app knows for it, or none (nothing is cut before a question).
      */
     @ProtoNumber(34) val modelContextTokens: Map<String, Int> = emptyMap(),
+    /** Syncs that failed one after the other; a successful sync sets it back to 0 (see [withSyncStatus]). */
+    @ProtoNumber(35) val syncFailures: Int = 0,
+    /** When the last sync succeeded; 0 when none did since sync was turned on. */
+    @ProtoNumber(36) val syncLastSuccessTime: Long = 0L,
+    /** The user dismissed the "sync is not working" card; the next failed sync shows it again. */
+    @ProtoNumber(37) val syncNoticeDismissed: Boolean = false,
 )
 
 /** The key of a model in [UserPreferences.modelContextTokens]. */

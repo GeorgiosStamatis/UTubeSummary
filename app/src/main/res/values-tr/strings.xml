@@ -305,4 +305,8 @@
     <string name="import_settings_unreadable">Dosya okunamadı.</string>
     <string name="import_settings_apply_failed">Ayarlar kaydedilemedi. Bazıları içe aktarılmış olabilir.</string>
     <string name="import_settings_reading">Dosya okunuyor…</string>
+    <string name="sync_problem_title">Eşitleme çalışmıyor</string>
+    <string name="sync_problem_last_success">Son başarılı eşitleme: %1$s</string>
+    <string name="sync_problem_open">Eşitlemeyi aç</string>
+    <string name="sync_problem_dismiss">Gizle</string>
 </resources>

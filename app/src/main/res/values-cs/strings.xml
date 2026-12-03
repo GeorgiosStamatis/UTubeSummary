@@ -289,5 +289,9 @@
     <string name="import_settings_unreadable">Soubor se nepodařilo přečíst.</string>
     <string name="import_settings_apply_failed">Nastavení se nepodařilo uložit. Část z nich mohla být importována.</string>
     <string name="import_settings_reading">Čtení souboru…</string>
+    <string name="sync_problem_title">Synchronizace nefunguje</string>
+    <string name="sync_problem_last_success">Poslední úspěšná synchronizace: %1$s</string>
+    <string name="sync_problem_open">Otevřít synchronizaci</string>
+    <string name="sync_problem_dismiss">Skrýt</string>
 </resources>
 

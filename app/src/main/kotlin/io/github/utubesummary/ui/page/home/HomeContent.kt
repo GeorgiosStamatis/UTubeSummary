@@ -56,6 +56,8 @@ internal fun HomeContent(
     actions: HomeActions,
     modifier: Modifier = Modifier,
     chatState: ChatState = ChatState(),
+    /** Shown above the input, for example "Sync is not working". */
+    notice: @Composable () -> Unit = {},
 ) {
     val wide = rememberIsWideLayout()
 
@@ -81,6 +83,7 @@ internal fun HomeContent(
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    notice()
                     HomeInputControls(
                         urlOrText = urlOrText,
                         documentFilename = documentFilename,
@@ -122,6 +125,7 @@ internal fun HomeContent(
                             .padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        notice()
                         HomeInputControls(
                             urlOrText = urlOrText,
                             documentFilename = documentFilename,

@@ -658,7 +658,7 @@ sync folder is ever lost, open **Snapshots**: the backup folder's snapshots are 
 be restored in the same way. **Stop backing up** keeps the files that are already there.
 
 Other settings: **Wi-Fi only** makes the automatic syncs wait for Wi-Fi (**Sync now** always works, on any network).
-If a sync fails, the app does not retry on its own: the next automatic sync is the retry. Tap **Folder** to choose
+If a sync fails, the app does not retry on its own: the next automatic sync is the retry. When sync fails 3 times in a row, or fails and the last success is a day old, the **Home screen** shows a card "Sync is not working" with the reason and the time of the last success: **Open Sync** goes to the Sync screen, **Dismiss** hides it until the next failed sync, and a successful sync removes it. Tap **Folder** to choose
 another folder (it is checked first), **This device** to rename it, **Turn off** to stop (also cancels a sync that
 was waiting) (your History and the files in the folder stay). If a file was written by a newer version of the app
 you see **Update the app on <device>**.

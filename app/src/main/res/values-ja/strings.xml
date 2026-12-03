@@ -317,4 +317,8 @@
     <string name="import_settings_unreadable">ファイルを読み込めませんでした。</string>
     <string name="import_settings_apply_failed">設定を保存できませんでした。一部はインポートされた可能性があります。</string>
     <string name="import_settings_reading">ファイルを読み込み中…</string>
+    <string name="sync_problem_title">同期が機能していません</string>
+    <string name="sync_problem_last_success">最後に同期に成功した時刻: %1$s</string>
+    <string name="sync_problem_open">同期を開く</string>
+    <string name="sync_problem_dismiss">閉じる</string>
 </resources>

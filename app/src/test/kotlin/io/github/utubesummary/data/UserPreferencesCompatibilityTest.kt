@@ -80,6 +80,27 @@ class UserPreferencesCompatibilityTest {
     }
 
     @Test
+    fun `the sync failure fields are new and default to a sync without problems`() {
+        val decoded = ProtoBuf.decodeFromByteArray(
+            UserPreferences.serializer(),
+            ProtoBuf.encodeToByteArray(UserPreferences.serializer(), UserPreferences(isOnboarded = true)),
+        )
+
+        assertEquals(0, decoded.syncFailures)
+        assertEquals(0L, decoded.syncLastSuccessTime)
+        assertEquals(false, decoded.syncNoticeDismissed)
+
+        val withProblem = UserPreferences(syncFailures = 3, syncLastSuccessTime = 77L, syncNoticeDismissed = true)
+        assertEquals(
+            withProblem,
+            ProtoBuf.decodeFromByteArray(
+                UserPreferences.serializer(),
+                ProtoBuf.encodeToByteArray(UserPreferences.serializer(), withProblem),
+            ),
+        )
+    }
+
+    @Test
     fun `preferences round trip`() {
         val prefs = UserPreferences(isOnboarded = true, showThumbnails = false, theme = 1)
         val bytes = ProtoBuf.encodeToByteArray(UserPreferences.serializer(), prefs)

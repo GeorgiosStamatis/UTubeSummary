@@ -421,4 +421,8 @@
     <string name="import_settings_unreadable">Le fichier n\'a pas pu être lu.</string>
     <string name="import_settings_apply_failed">Les réglages n\'ont pas pu être enregistrés. Certains ont peut-être été importés.</string>
     <string name="import_settings_reading">Lecture du fichier…</string>
+    <string name="sync_problem_title">La synchronisation ne fonctionne pas</string>
+    <string name="sync_problem_last_success">Dernière synchronisation réussie : %1$s</string>
+    <string name="sync_problem_open">Ouvrir la synchronisation</string>
+    <string name="sync_problem_dismiss">Masquer</string>
 </resources>

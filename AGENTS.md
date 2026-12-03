@@ -237,6 +237,9 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`ui/page/settings/StorageScreen.kt`** + **`vm/StorageViewModel.kt`** + **`domain/usecase/StorageUseCases.kt`**: sizes of the database, the saved texts and the image cache (`ImageCacheStorage`, `data/provider/CoilImageCacheStorage.kt`; the Coil disk cache is 150 MB, `App.kt`), Clear image cache
 - **`domain/usecase/ExportSavedTextsUseCase.kt`**: ZIP of the saved texts through `BinaryFileWriter` (button on the Saved texts screen); answers carry `HistoryAnswer.Answer.textCut` when the saved text reached `MAX_SAVED_TEXT_CHARS`
 
+#### Sync notice (0.8.0)
+- **`model/SyncStatus.kt`** (`withSyncStatus`, `withSyncSetup`: the failure counter, `syncLastSuccessTime` and the dismissal in `UserPreferences`, shared by the repository and the test fake) + **`domain/sync/SyncProblem.kt`** (`shouldShowSyncProblem`: 3 failures in a row, or a failure with the last success 24 h old) + **`domain/usecase/SyncProblemUseCases.kt`** + **`vm/SyncProblemViewModel.kt`** + **`ui/component/SyncProblemCard.kt`** on the Home screen; release routine in `docs/RELEASE_CHECKLIST.md`
+
 #### Logs (0.7.1)
 - **`util/AppLog.kt`** + **`util/LogRedaction.kt`** (`redactForLog`): every log call goes through `AppLog` (no direct `android.util.Log`); release builds hide links (host stays), paths, file names, tokens and key parameters, also in exception messages (stack frames are kept); debug builds log everything; `RedactForLogTest`
 
@@ -341,4 +344,4 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **ProGuard / R8**: Release builds enable minification and resource shrinking with rules in `app/proguard-rules.pro`.
 - **Packaging Exclusions**: Certain license and netty property files are excluded from the APK in `packaging.resources`.
 - **Lint**: `MissingTranslation` rule is disabled in `app/build.gradle.kts` for localization flexibility.
-- **Release**: `CHANGELOG.md` will cover the whatsnew for each release, it MUST be within 500 characters for each version (`ChangelogRulesTest` fails the Build when the section of the current version is missing, empty or longer, or a version heading appears twice). Write the section for the new version before tagging: the release workflow (`.github/scripts/release-notes.sh`) publishes it as the release description; without one it falls back to the commit subjects since the previous tag.
+- **Release**: `docs/RELEASE_CHECKLIST.md` lists what to check. `CHANGELOG.md` will cover the whatsnew for each release, it MUST be within 500 characters for each version (`ChangelogRulesTest` fails the Build when the section of the current version is missing, empty or longer, or a version heading appears twice). Write the section for the new version before tagging: the release workflow (`.github/scripts/release-notes.sh`) publishes it as the release description; without one it falls back to the commit subjects since the previous tag.

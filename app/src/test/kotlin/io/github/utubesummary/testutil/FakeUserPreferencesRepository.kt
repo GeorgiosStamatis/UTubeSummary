@@ -5,6 +5,8 @@ import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.model.modelContextKey
+import io.github.utubesummary.model.withSyncSetup
+import io.github.utubesummary.model.withSyncStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -44,14 +46,7 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setSelectedProfileId(value: String) = update { it.copy(selectedProfileId = value) }
 
     override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
-        update {
-            it.copy(
-                syncEnabled = enabled,
-                syncFolderUri = folderUri,
-                syncDeviceId = deviceId,
-                syncDeviceName = deviceName,
-            )
-        }
+        update { it.withSyncSetup(enabled, folderUri, deviceId, deviceName) }
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 
@@ -77,7 +72,7 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setSyncWifiOnly(value: Boolean) = update { it.copy(syncWifiOnly = value) }
 
     override suspend fun setSyncStatus(time: Long, added: Int, removed: Int, error: String) =
-        update {
-            it.copy(syncLastTime = time, syncLastAdded = added, syncLastRemoved = removed, syncLastError = error)
-        }
+        update { it.withSyncStatus(time, added, removed, error) }
+
+    override suspend fun setSyncNoticeDismissed(value: Boolean) = update { it.copy(syncNoticeDismissed = value) }
 }

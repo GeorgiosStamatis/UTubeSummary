@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
+### Added
+
+- Home shows a card "Sync is not working" (reason, last success, Open Sync, Dismiss) after 3 failed syncs in a row, or a failed sync when the last success is a day old
+
 ## [0.7.1] - 2026-12-03
 
 ### Changed

@@ -321,6 +321,30 @@ class SyncSetupUseCasesTest {
     }
 
     @Test
+    fun `failed syncs are counted and a successful one starts the count again`() = runTest {
+        val setup = Setup(this)
+        setup.enable(treeUri, "Phone")
+        assertEquals(0, preferences.prefs.value.syncFailures)
+        val lastSuccess = clock.now
+        folder.unreachable = true
+
+        clock.now += 1_000L
+        setup.syncNow()
+        clock.now += 1_000L
+        setup.syncNow()
+
+        assertEquals(2, preferences.prefs.value.syncFailures)
+        assertEquals(lastSuccess, preferences.prefs.value.syncLastSuccessTime)
+
+        folder.unreachable = false
+        clock.now += 1_000L
+        setup.syncNow()
+
+        assertEquals(0, preferences.prefs.value.syncFailures)
+        assertEquals(clock.now, preferences.prefs.value.syncLastSuccessTime)
+    }
+
+    @Test
     fun `a second sync now while one is running is ignored`() = runTest {
         val setup = Setup(this)
         setup.enable(treeUri, "Phone")

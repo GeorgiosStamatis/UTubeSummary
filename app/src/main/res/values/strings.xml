@@ -416,4 +416,8 @@
     <string name="import_settings_unreadable">The file could not be read.</string>
     <string name="import_settings_apply_failed">The settings could not be saved. Some of them may have been imported.</string>
     <string name="import_settings_reading">Reading the file…</string>
+    <string name="sync_problem_title">Sync is not working</string>
+    <string name="sync_problem_last_success">Last successful sync: %1$s</string>
+    <string name="sync_problem_open">Open Sync</string>
+    <string name="sync_problem_dismiss">Dismiss</string>
 </resources>

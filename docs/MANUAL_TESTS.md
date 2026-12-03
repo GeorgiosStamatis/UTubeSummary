@@ -984,6 +984,27 @@ key. A debug build (CI debug APK) shows the full text, that is intended.
 `app/build.gradle.kts` has no section in `CHANGELOG.md`, when the section is empty or longer than 500
 characters, or when a version heading appears twice.
 
+## 29. Sync notice on Home (0.8.0)
+
+**29.1 `P1` The card appears.** Turn sync on with a working folder, then make it fail: remove the cloud app or its
+permission for the folder (or use airplane mode and tap **Sync now** three times). *Expected:* after the third
+failed sync the Home screen shows "Sync is not working" with the reason ("Access lost…" or "Sync failed: …") and
+"Last successful sync: …"; **Open Sync** opens the Sync screen.
+
+**29.2 `P1` Dismiss and come back.** Tap **Dismiss**. *Expected:* the card is gone, also after leaving and opening
+the app; the next failed sync shows it again.
+
+**29.3 `P1` A success removes it.** Fix the problem (network on, choose the folder again) and **Sync now**.
+*Expected:* the card is gone and does not come back at the next start.
+
+**29.4 `P2` No false alarm.** Leave the phone unused for more than a day with sync on and open the app.
+*Expected:* no card while the first sync after opening is still running or succeeds.
+
+**29.5 `P2` One failure is quiet.** A single failed sync (airplane mode, **Sync now** once) with a success from
+the last hours shows no card; the same failure after a day without a success does.
+
+**29.6 `P2` Sync off.** Turn sync off. *Expected:* no card, even after earlier failures.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -1007,7 +1028,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `RedactForLogTest`, `ChangelogRulesTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `RedactForLogTest`, `ChangelogRulesTest`, `SyncProblemTest`, `SyncStatusTest`, `SyncProblemUseCasesTest`, `SyncProblemViewModelTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

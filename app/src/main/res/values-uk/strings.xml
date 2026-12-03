@@ -286,4 +286,8 @@
     <string name="import_settings_unreadable">Не вдалося прочитати файл.</string>
     <string name="import_settings_apply_failed">Не вдалося зберегти налаштування. Деякі могли бути імпортовані.</string>
     <string name="import_settings_reading">Читання файлу…</string>
+    <string name="sync_problem_title">Синхронізація не працює</string>
+    <string name="sync_problem_last_success">Остання успішна синхронізація: %1$s</string>
+    <string name="sync_problem_open">Відкрити синхронізацію</string>
+    <string name="sync_problem_dismiss">Приховати</string>
 </resources>

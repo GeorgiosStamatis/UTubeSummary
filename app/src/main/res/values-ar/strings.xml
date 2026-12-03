@@ -292,4 +292,8 @@
     <string name="import_settings_unreadable">تعذّرت قراءة الملف.</string>
     <string name="import_settings_apply_failed">تعذّر حفظ الإعدادات. قد يكون بعضها قد استُورد.</string>
     <string name="import_settings_reading">جارٍ قراءة الملف…</string>
+    <string name="sync_problem_title">المزامنة لا تعمل</string>
+    <string name="sync_problem_last_success">آخر مزامنة ناجحة: %1$s</string>
+    <string name="sync_problem_open">فتح المزامنة</string>
+    <string name="sync_problem_dismiss">إخفاء</string>
 </resources>
