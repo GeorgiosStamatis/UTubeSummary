@@ -38,6 +38,7 @@ fun SummaryResultSection(
     modifier: Modifier = Modifier,
     chatState: ChatState = ChatState(),
     onAskQuestion: (String) -> Unit = {},
+    onRetryQuestion: (turnIndex: Int) -> Unit = {},
     onCopyAnswer: (String) -> Unit = {},
     onCancel: (() -> Unit)? = null,
 ) {
@@ -87,6 +88,7 @@ fun SummaryResultSection(
                 QuestionSection(
                     chatState = chatState,
                     onAsk = onAskQuestion,
+                    onRetry = onRetryQuestion,
                     onCopyAnswer = onCopyAnswer,
                     modifier = Modifier.padding(top = 8.dp)
                 )

@@ -363,4 +363,11 @@
     <string name="requestTimedOut">Die Anfrage hat zu lange gedauert. Versuche es später erneut.</string>
     <string name="askLoadingText">Der Text dieses Eintrags wird geladen…</string>
     <string name="askWaitingAnswer">Warte auf die Antwort…</string>
+    <string name="askTextShortened">Der Text wurde gekürzt, damit er ins Modell passt; der Antwort kann das Ende der Quelle fehlen.</string>
+    <string name="askTryAgain">Erneut versuchen</string>
+    <string name="askLargeTextHint">Mit jeder Frage wird der ganze Text (etwa %1$s Tokens) gesendet.</string>
+    <string name="contextWindowLabel">Kontextfenster (Tokens)</string>
+    <string name="contextWindowAutomatic">Leer = automatisch</string>
+    <string name="contextWindowKnown">Bekannt: %1$s</string>
+    <string name="contextWindowInvalid">Zahl eingeben, z. B. 256000, 256k oder 1M</string>
 </resources>

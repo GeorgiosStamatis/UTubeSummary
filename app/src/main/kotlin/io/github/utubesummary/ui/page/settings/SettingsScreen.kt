@@ -88,6 +88,7 @@ data class SettingsActions(
     val onModelChange: (String) -> Unit,
     val onProviderConfigChange: (String, String, String, List<String>?) -> Unit,
     val onSaveProviderModels: (String, List<String>, String) -> Unit,
+    val onSetModelContextTokens: (provider: String, model: String, tokens: Int?) -> Unit,
     val onResetProviderModels: (String) -> Unit,
     val onUseOriginalLanguageChange: (Boolean) -> Unit,
     val onDynamicColorChange: (Boolean) -> Unit,
@@ -139,6 +140,7 @@ fun SettingsScreen(
         onModelChange = settingsViewModel::setModel,
         onProviderConfigChange = settingsViewModel::setProviderConfig,
         onSaveProviderModels = settingsViewModel::setProviderModels,
+        onSetModelContextTokens = settingsViewModel::setModelContextTokens,
         onResetProviderModels = settingsViewModel::resetProviderModelsToDefault,
         onUseOriginalLanguageChange = settingsViewModel::setUseOriginalLanguageValue,
         onDynamicColorChange = settingsViewModel::setDynamicColorValue,
@@ -240,8 +242,12 @@ fun SettingsScreen(
                 provider = targetProvider,
                 initialModelId = targetModelId,
                 providerConfigs = state.providerConfigs,
-                onConfirm = { models, selectedModel ->
+                modelContextTokens = state.modelContextTokens,
+                onConfirm = { models, selectedModel, contextTokens ->
                     actions.onSaveProviderModels(targetProvider.name, models, selectedModel)
+                    contextTokens.forEach { (model, tokens) ->
+                        actions.onSetModelContextTokens(targetProvider.name, model, tokens)
+                    }
                     dialogState = DialogState.None
                 },
             )
@@ -475,6 +481,7 @@ private fun ScrollContentPreview() {
             onModelChange = {},
             onProviderConfigChange = { _, _, _, _ -> },
             onSaveProviderModels = { _, _, _ -> },
+            onSetModelContextTokens = { _, _, _ -> },
             onResetProviderModels = {},
             onUseOriginalLanguageChange = {},
             onDynamicColorChange = {},

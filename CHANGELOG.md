@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+### Changed
+
+- Questions: the text is cut to the model's context window (new field "Context window (tokens)" next to the model; the answer says so); a refusal as too long is retried once with half the text
+- "Try again" on a failed question
+- Saved texts up to 1 MB; hint and 5-minute timeout for texts above 100,000 tokens
+- "Request too large" and 413 errors count as "too long", not as rate limit
+
 ## [0.5.0] - 2026-12-03
 
 ### Changed

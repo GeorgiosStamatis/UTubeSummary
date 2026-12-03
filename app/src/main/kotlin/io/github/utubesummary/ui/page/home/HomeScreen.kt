@@ -298,6 +298,7 @@ fun HomeScreen(
         onShowProviderModelSheet = { showProviderModelSheet = true },
         onDismissProviderModelSheet = { showProviderModelSheet = false },
         onAskQuestion = summaryViewModel::askQuestion,
+        onRetryQuestion = summaryViewModel::retryQuestion,
     )
 
     if (showProviderModelSheet) {

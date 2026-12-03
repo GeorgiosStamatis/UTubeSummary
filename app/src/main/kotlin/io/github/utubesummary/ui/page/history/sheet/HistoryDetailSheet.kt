@@ -267,6 +267,7 @@ fun HistoryDetailContent(
                         onAsk = chat.onAsk,
                         onCopyAnswer = chat.onCopyAnswer,
                         onAnswerFromSummary = chat.onAnswerFromSummary,
+                        onRetry = chat.onRetry,
                         modifier = Modifier.padding(top = 16.dp),
                     )
                 }

@@ -61,7 +61,15 @@ data class UserPreferences(
     @ProtoNumber(32) val keepSourceText: Boolean = true,
     /** The History was joined (one entry per video) and cut to the newest summary of each entry, once. */
     @ProtoNumber(33) val historyLatestOnly: Boolean = false,
+    /**
+     * The context window (in tokens) the user entered for a model, keyed by [modelContextKey]. A model without an
+     * entry uses the window the app knows for it, or none (nothing is cut before a question).
+     */
+    @ProtoNumber(34) val modelContextTokens: Map<String, Int> = emptyMap(),
 )
+
+/** The key of a model in [UserPreferences.modelContextTokens]. */
+fun modelContextKey(provider: String, model: String): String = "$provider|$model"
 
 /** A user-created profile, or a user-edited override of a built-in profile with the same [id]. */
 @OptIn(ExperimentalSerializationApi::class)

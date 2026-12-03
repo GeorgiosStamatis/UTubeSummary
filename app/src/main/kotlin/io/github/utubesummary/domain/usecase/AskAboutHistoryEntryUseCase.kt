@@ -15,6 +15,7 @@ import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
+import io.github.utubesummary.model.estimateTokens
 import io.github.utubesummary.model.historyEntryKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,7 +31,15 @@ sealed interface HistoryAnswer {
      * [summaryOnly] is true when the answer was made from the stored summaries, not from the full text.
      * [textCut] is true when the saved text was cut at [MAX_SAVED_TEXT_CHARS], so the answer may miss its end.
      */
-    data class Answer(val text: String, val summaryOnly: Boolean, val textCut: Boolean = false) : HistoryAnswer
+    data class Answer(
+        val text: String,
+        val summaryOnly: Boolean,
+        val textCut: Boolean = false,
+        /** The text was shortened to fit the model's context window (see [fitQuestion]). */
+        val textShortened: Boolean = false,
+        /** The estimated tokens of the text sent when it is large ([LARGE_TEXT_TOKENS]); 0 otherwise. */
+        val largeTextTokens: Int = 0,
+    ) : HistoryAnswer
 
     /** The text of the entry could not be read again; the summaries can still be used ([ask] with `summaryOnly`). */
     data class SourceUnavailable(val error: SummaryException) : HistoryAnswer
@@ -44,6 +53,9 @@ internal const val LOAD_TEXT_TIMEOUT_MILLIS = 90_000L
 
 /** The provider has this long to answer. */
 internal const val ANSWER_TIMEOUT_MILLIS = 180_000L
+
+/** ...and this long when the text is large ([LARGE_TEXT_TOKENS]). */
+internal const val LARGE_ANSWER_TIMEOUT_MILLIS = 300_000L
 
 /**
  * Answers a question about an entry that is already in History. The text comes from the entry itself (pasted
@@ -100,24 +112,29 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
             }
 
             onPhase(HistoryAskPhase.Answering)
-            val answer = try {
-                withTimeout(ANSWER_TIMEOUT_MILLIS) {
-                    llmGateway.askQuestion(
-                        provider = active.provider,
-                        apiKey = active.apiKey,
-                        baseUrl = active.baseUrl,
-                        model = active.model,
+            val isLarge = estimateTokens(sourceText) > LARGE_TEXT_TOKENS
+            val asked = try {
+                withTimeout(if (isLarge) LARGE_ANSWER_TIMEOUT_MILLIS else ANSWER_TIMEOUT_MILLIS) {
+                    llmGateway.askFitted(
+                        active = active,
                         appLanguage = appLocaleProvider.getCurrentLocale(),
                         sourceText = sourceText,
                         history = history,
                         question = question,
+                        windowTokens = if (summaryOnly) null else active.contextWindow(prefs, llmGateway),
                     )
                 }
             } catch (e: TimeoutCancellationException) {
                 throw SummaryException.TimeoutException()
             }
-            if (answer.isBlank()) throw SummaryException.NoContentException()
-            HistoryAnswer.Answer(answer, summaryOnly, textCut)
+            if (asked.text.isBlank()) throw SummaryException.NoContentException()
+            HistoryAnswer.Answer(
+                text = asked.text,
+                summaryOnly = summaryOnly,
+                textCut = textCut,
+                textShortened = asked.shortened,
+                largeTextTokens = asked.sentTokens.takeIf { it > LARGE_TEXT_TOKENS } ?: 0,
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

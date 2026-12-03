@@ -11,6 +11,7 @@ import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
+import io.github.utubesummary.model.modelContextKey
 import io.github.utubesummary.util.DecodedSecret
 import io.github.utubesummary.util.SecurityUtil
 import java.io.IOException
@@ -140,6 +141,13 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setKeepSourceText(value: Boolean) =
         updatePreferences { it.copy(keepSourceText = value) }
+
+    override suspend fun setModelContextTokens(provider: String, model: String, tokens: Int?) =
+        updatePreferences { prefs ->
+            val key = modelContextKey(provider, model)
+            val updated = if (tokens == null) prefs.modelContextTokens - key else prefs.modelContextTokens + (key to tokens)
+            prefs.copy(modelContextTokens = updated)
+        }
 
     override suspend fun setBackupFolder(folderUri: String) =
         updatePreferences { it.copy(syncBackupFolderUri = folderUri) }

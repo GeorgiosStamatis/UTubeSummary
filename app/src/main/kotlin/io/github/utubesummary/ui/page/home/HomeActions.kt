@@ -38,4 +38,5 @@ data class HomeActions(
     val onDismissProviderModelSheet: () -> Unit,
     val onSelectProviderAndModel: (AIProvider, String) -> Unit = { _, _ -> },
     val onAskQuestion: (String) -> Unit = {},
+    val onRetryQuestion: (turnIndex: Int) -> Unit = {},
 )

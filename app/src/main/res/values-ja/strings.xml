@@ -288,4 +288,11 @@
     <string name="askLoadingText">この項目のテキストを読み込んでいます…</string>
     <string name="askWaitingAnswer">回答を待っています…</string>
     <string name="fileUnavailableDocument">このファイルは別のデバイスにあるか、利用できなくなっています。代わりに要約から回答できます。</string>
+    <string name="askTextShortened">モデルに収まるようテキストを短縮しました。回答にはソースの末尾が含まれない場合があります。</string>
+    <string name="askTryAgain">再試行</string>
+    <string name="askLargeTextHint">質問のたびにテキスト全体（約%1$sトークン）が送信されます。</string>
+    <string name="contextWindowLabel">コンテキストウィンドウ（トークン）</string>
+    <string name="contextWindowAutomatic">空 = 自動</string>
+    <string name="contextWindowKnown">既知: %1$s</string>
+    <string name="contextWindowInvalid">256000、256k、1M のような数値を入力してください</string>
 </resources>

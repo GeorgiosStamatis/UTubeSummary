@@ -127,6 +127,7 @@ fun HistoryScreen(
                 state = chats[entry.id] ?: ChatState(canAsk = true),
                 onAsk = { question -> chatViewModel.ask(entry, question) },
                 onAnswerFromSummary = { turnIndex -> chatViewModel.answerFromSummary(entry, turnIndex) },
+                onRetry = { turnIndex -> chatViewModel.retry(entry, turnIndex) },
                 onCopyAnswer = { text ->
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     scope.launch {

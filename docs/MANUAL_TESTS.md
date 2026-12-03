@@ -908,6 +908,26 @@ button to answer from the summary.
 something on B, **Sync now** on B, then on A. *Expected:* A's result says the clock of B is about 60 minutes ahead.
 Set B's time back to automatic.
 
+## 25. Questions about entries (0.6.0)
+
+**25.1 `P1` Shortened text.** *Settings → Select Model*, select a model, enter **Context window** `8k`, OK. Ask a question
+about a long video (more than 1 hour). *Expected:* an answer that says "The text was shortened to fit the model…".
+Set the field to `1M`: the same question gives no such note. Empty field: back to automatic.
+
+**25.2 `P1` Bad number.** Type `abc` in the field. *Expected:* the field shows the error and OK is disabled; `256k`,
+`1M` and `256,000` are accepted.
+
+**25.3 `P1` Try again.** Switch on airplane mode and ask about an old entry (or after clearing the saved texts).
+*Expected:* an error with **Try again**. Switch the network on and tap **Try again**: the answer appears in the same
+turn. The same for a failed question on the Home screen.
+
+**25.4 `P2` Large text.** Ask about an entry of more than 6 hours. *Expected:* no "saved text was cut" note (the limit
+is now 1 MB), and under the box "The whole text (about N tokens) is sent with each question."
+
+**25.5 `P2` Model refuses the text.** With a model of a small window and no number entered (custom model), ask about a
+long text. *Expected:* the answer comes with the "shortened" note (retry with half the text), or the clear error
+"too long for the selected model".
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -931,7 +951,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

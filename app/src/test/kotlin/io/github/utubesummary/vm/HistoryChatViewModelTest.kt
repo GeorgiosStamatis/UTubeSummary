@@ -204,4 +204,52 @@ class HistoryChatViewModelTest {
         assertEquals(asked, gateway.asked.size)
         assertFalse(viewModel.chats.value.getValue("1").turns.single().summaryOnly)
     }
+
+    @Test
+    fun `trying again asks the same question in the same turn`() = runTest {
+        val viewModel = viewModel(this)
+        gateway.extractFails = true
+        viewModel.ask(first, "Q?")
+        advanceUntilIdle()
+        gateway.extractFails = false
+
+        viewModel.retry(first, 0)
+        advanceUntilIdle()
+
+        val turns = viewModel.chats.value.getValue("1").turns
+        assertEquals(1, turns.size)
+        assertEquals("answer to Q?", turns.single().answer)
+        assertNull(turns.single().error)
+        assertFalse(turns.single().summaryOnly)
+        assertFalse(viewModel.chats.value.getValue("1").isAsking)
+    }
+
+    @Test
+    fun `trying again only works for a failed turn`() = runTest {
+        val viewModel = viewModel(this)
+        viewModel.ask(first, "Q?")
+        advanceUntilIdle()
+        val asked = gateway.asked.size
+
+        viewModel.retry(first, 0)
+        advanceUntilIdle()
+
+        assertEquals(asked, gateway.asked.size)
+    }
+
+    @Test
+    fun `a retry that fails again keeps the error and the button`() = runTest {
+        val viewModel = viewModel(this)
+        gateway.extractFails = true
+        viewModel.ask(first, "Q?")
+        advanceUntilIdle()
+
+        viewModel.retry(first, 0)
+        advanceUntilIdle()
+
+        val turn = viewModel.chats.value.getValue("1").turns.single()
+        assertNull(turn.answer)
+        assertNotNull(turn.error)
+        assertTrue(turn.sourceUnavailable)
+    }
 }

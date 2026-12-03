@@ -387,4 +387,11 @@
     <string name="requestTimedOut">The request took too long. Try again later.</string>
     <string name="askLoadingText">Loading the text of this entry…</string>
     <string name="askWaitingAnswer">Waiting for the answer…</string>
+    <string name="askTextShortened">The text was shortened to fit the model; the answer may miss the end of the source.</string>
+    <string name="askTryAgain">Try again</string>
+    <string name="askLargeTextHint">The whole text (about %1$s tokens) is sent with each question.</string>
+    <string name="contextWindowLabel">Context window (tokens)</string>
+    <string name="contextWindowAutomatic">Empty = automatic</string>
+    <string name="contextWindowKnown">Known: %1$s</string>
+    <string name="contextWindowInvalid">Enter a number such as 256000, 256k or 1M</string>
 </resources>

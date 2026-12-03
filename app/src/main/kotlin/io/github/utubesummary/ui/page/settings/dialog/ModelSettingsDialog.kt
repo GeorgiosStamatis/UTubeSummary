@@ -54,9 +54,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import io.github.utubesummary.R
 import io.github.utubesummary.llm.AIProvider
+import io.github.utubesummary.llm.knownContextTokens
 import io.github.utubesummary.model.ProviderConfig
+import io.github.utubesummary.model.modelContextKey
+import io.github.utubesummary.model.parseTokenCount
 import io.github.utubesummary.ui.component.ClickablePasteIcon
 import io.github.utubesummary.ui.component.ReorderDragHandle
 import io.github.utubesummary.ui.component.ReorderableItem
@@ -70,7 +74,10 @@ fun ModelSettingsDialog(
     provider: AIProvider,
     initialModelId: String?,
     providerConfigs: Map<String, ProviderConfig>,
-    onConfirm: (models: List<String>, selectedModel: String) -> Unit,
+    /** The context windows the user entered, by [modelContextKey]. */
+    modelContextTokens: Map<String, Int>,
+    /** [contextTokens]: the window per model that was edited here (null = back to automatic). */
+    onConfirm: (models: List<String>, selectedModel: String, contextTokens: Map<String, Int?>) -> Unit,
 ) {
     val initialEffectiveModels = remember(provider, providerConfigs) {
         val config = providerConfigs[provider.name]
@@ -86,6 +93,14 @@ fun ModelSettingsDialog(
     }
     var selectedModel by remember(savedSelectedModel) { mutableStateOf(savedSelectedModel) }
 
+    // The text typed for the context window of each model touched here; models not touched keep their saved value.
+    var contextEdits by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val savedContextText = { model: String ->
+        modelContextTokens[modelContextKey(provider.name, model)]?.toString().orEmpty()
+    }
+    val contextText = contextEdits[selectedModel] ?: savedContextText(selectedModel)
+    val contextInvalid = contextEdits.any { (model, text) -> model in modelsList && text.isNotBlank() && parseTokenCount(text) == null }
+
     var query by remember { mutableStateOf("") }
     var editingModel by remember { mutableStateOf<String?>(null) }
     var editingModelText by remember { mutableStateOf("") }
@@ -93,7 +108,7 @@ fun ModelSettingsDialog(
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    val isChanged = modelsList != savedModelsList || selectedModel != savedSelectedModel
+    val isChanged = modelsList != savedModelsList || selectedModel != savedSelectedModel || contextEdits.isNotEmpty()
     val visibleModels = filterModels(modelsList, query)
     val typedModel = typedModelToUse(modelsList, query)
     val isFiltering = query.isNotBlank()
@@ -234,14 +249,48 @@ fun ModelSettingsDialog(
                         }
                     }
                 }
+
+                if (selectedModel.isNotBlank() && selectedModel in modelsList) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    val known = provider.knownContextTokens(selectedModel)
+                    val knownText = known?.let {
+                        stringResource(R.string.contextWindowKnown, NumberFormat.getInstance().format(it))
+                    }
+                    val isInvalid = contextText.isNotBlank() && parseTokenCount(contextText) == null
+                    OutlinedTextField(
+                        value = contextText,
+                        onValueChange = { contextEdits = contextEdits + (selectedModel to it) },
+                        label = { Text(stringResource(R.string.contextWindowLabel)) },
+                        supportingText = {
+                            Text(
+                                if (isInvalid) {
+                                    stringResource(R.string.contextWindowInvalid)
+                                } else {
+                                    listOfNotNull(stringResource(R.string.contextWindowAutomatic), knownText)
+                                        .joinToString(" · ")
+                                }
+                            )
+                        },
+                        isError = isInvalid,
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
-                    onConfirm(modelsList, selectedModel)
+                    val windows = contextEdits
+                        .filterKeys { it in modelsList }
+                        .mapValues { (_, text) -> if (text.isBlank()) null else parseTokenCount(text) }
+                    onConfirm(modelsList, selectedModel, windows)
                 },
-                enabled = modelsList.isNotEmpty() && selectedModel.isNotBlank() && selectedModel in modelsList
+                enabled = modelsList.isNotEmpty() && selectedModel.isNotBlank() && selectedModel in modelsList &&
+                    !contextInvalid
             ) {
                 Text(stringResource(id = R.string.ok))
             }
@@ -255,6 +304,7 @@ fun ModelSettingsDialog(
                     onClick = {
                         modelsList = savedModelsList
                         selectedModel = savedSelectedModel
+                        contextEdits = emptyMap()
                         editingModel = null
                         query = ""
                     },
@@ -491,7 +541,8 @@ private fun ModelSettingsDialogPreview() {
             provider = AIProvider.OPENAI,
             initialModelId = AIProvider.OPENAI.models.first().id,
             providerConfigs = emptyMap(),
-            onConfirm = { _, _ -> },
+            modelContextTokens = emptyMap(),
+            onConfirm = { _, _, _ -> },
         )
     }
 }

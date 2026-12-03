@@ -291,6 +291,16 @@ private fun Throwable.convertToSummaryException(): SummaryException {
                 )
             }
 
+            // The request itself is too big (HTTP 413, a context window, or a provider that answers 429 with
+            // "request too large ... tokens per minute"): a shorter text can still work, so this comes before
+            // the rate limit.
+            statusCode == 413 ||
+                    errorCode in listOf("context_length_exceeded", "string_above_max_length") ||
+                    rawLower.contains("context_length_exceeded") ||
+                    (isContextLengthError(rawLower) && (statusCode != 429 || rawLower.contains("request too large"))) -> {
+                SummaryException.ContextLengthException()
+            }
+
             statusCode == 429 ||
                     errorCode == "rate_limit_exceeded" ||
                     errorCode == "insufficient_quota" ||
@@ -298,12 +308,6 @@ private fun Throwable.convertToSummaryException(): SummaryException {
                     rawLower.contains("quota") ||
                     rawLower.contains("resource exhausted") -> {
                 SummaryException.RateLimitException(detail = cleanMsg)
-            }
-
-            errorCode in listOf("context_length_exceeded", "string_above_max_length") ||
-                    rawLower.contains("context_length_exceeded") ||
-                    isContextLengthError(rawLower) -> {
-                SummaryException.ContextLengthException()
             }
 
             statusCode != null && statusCode in 500..599 ||

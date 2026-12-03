@@ -15,6 +15,15 @@ import io.github.utubesummary.llm.LlmGateway
 import io.github.utubesummary.model.ChatExchange
 import javax.inject.Inject
 
+/** The answer to a question about the current content. */
+data class ContentAnswer(
+    val text: String,
+    /** The text was shortened to fit the model's context window (see [fitQuestion]). */
+    val textShortened: Boolean = false,
+    /** The estimated tokens of the text sent when it is large ([LARGE_TEXT_TOKENS]); 0 otherwise. */
+    val largeTextTokens: Int = 0,
+)
+
 /** Asks the active LLM a question about content that was just summarized. */
 interface AskAboutContentUseCase {
     /** True if the text of [input] is still in memory (e.g. it was summarized in this session). */
@@ -24,7 +33,7 @@ interface AskAboutContentUseCase {
         input: String,
         history: List<ChatExchange>,
         question: String,
-    ): Result<String>
+    ): Result<ContentAnswer>
 }
 
 class AskAboutContentUseCaseImpl @Inject constructor(
@@ -42,7 +51,7 @@ class AskAboutContentUseCaseImpl @Inject constructor(
         input: String,
         history: List<ChatExchange>,
         question: String,
-    ): Result<String> = withContext(ioDispatcher) {
+    ): Result<ContentAnswer> = withContext(ioDispatcher) {
         var requestContext = ""
         runCatching {
             val sourceText = sourceTextStore.get(input) ?: throw SummaryException.NoContentException()
@@ -51,18 +60,20 @@ class AskAboutContentUseCaseImpl @Inject constructor(
             val active = resolveActiveProvider(prefs, configs)
             requestContext = active.description
 
-            val answer = llmGateway.askQuestion(
-                provider = active.provider,
-                apiKey = active.apiKey,
-                baseUrl = active.baseUrl,
-                model = active.model,
+            val asked = llmGateway.askFitted(
+                active = active,
                 appLanguage = appLocaleProvider.getCurrentLocale(),
                 sourceText = sourceText,
                 history = history,
                 question = question,
+                windowTokens = active.contextWindow(prefs, llmGateway),
             )
-            if (answer.isBlank()) throw SummaryException.NoContentException()
-            answer
+            if (asked.text.isBlank()) throw SummaryException.NoContentException()
+            ContentAnswer(
+                text = asked.text,
+                textShortened = asked.shortened,
+                largeTextTokens = asked.sentTokens.takeIf { it > LARGE_TEXT_TOKENS } ?: 0,
+            )
         }.fold(
             onSuccess = { Result.success(it) },
             onFailure = { error ->

@@ -42,6 +42,7 @@ import io.github.utubesummary.ui.component.ErrorMessage
 import io.github.utubesummary.vm.ChatState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 
 private const val KEYBOARD_ANIMATION_MS = 300L
 
@@ -55,6 +56,8 @@ fun QuestionSection(
     modifier: Modifier = Modifier,
     /** For a question whose text could not be read again: answers it from the summaries (History only). */
     onAnswerFromSummary: ((turnIndex: Int) -> Unit)? = null,
+    /** For a question that failed: asks it again. */
+    onRetry: ((turnIndex: Int) -> Unit)? = null,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     // Scroll the field into view once the keyboard has opened, so it is never hidden behind it.
@@ -112,6 +115,14 @@ fun QuestionSection(
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }
+                        if (turn.textShortened) {
+                            Text(
+                                text = stringResource(R.string.askTextShortened),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
                         if (turn.textCut) {
                             Text(
                                 text = stringResource(R.string.askTextCut),
@@ -136,9 +147,18 @@ fun QuestionSection(
             }
 
             turn.error?.let { ErrorMessage(error = it) }
-            if (turn.sourceUnavailable && onAnswerFromSummary != null && !chatState.isAsking) {
-                TextButton(onClick = { onAnswerFromSummary(turnIndex) }) {
-                    Text(stringResource(R.string.askUseSummary))
+            if (turn.error != null && !chatState.isAsking) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (onRetry != null) {
+                        TextButton(onClick = { onRetry(turnIndex) }) {
+                            Text(stringResource(R.string.askTryAgain))
+                        }
+                    }
+                    if (turn.sourceUnavailable && onAnswerFromSummary != null) {
+                        TextButton(onClick = { onAnswerFromSummary(turnIndex) }) {
+                            Text(stringResource(R.string.askUseSummary))
+                        }
+                    }
                 }
             }
         }
@@ -160,6 +180,14 @@ fun QuestionSection(
 
                 null -> Unit
             }
+        }
+
+        if (chatState.largeTextTokens > 0) {
+            Text(
+                text = stringResource(R.string.askLargeTextHint, NumberFormat.getInstance().format(chatState.largeTextTokens)),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         OutlinedTextField(

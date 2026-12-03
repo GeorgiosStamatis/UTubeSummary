@@ -7,5 +7,6 @@ data class HistoryChat(
     val state: ChatState,
     val onAsk: (String) -> Unit,
     val onAnswerFromSummary: (turnIndex: Int) -> Unit,
+    val onRetry: (turnIndex: Int) -> Unit,
     val onCopyAnswer: (String) -> Unit,
 )

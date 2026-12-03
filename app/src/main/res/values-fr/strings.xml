@@ -392,4 +392,11 @@
     <string name="requestTimedOut">La requête a pris trop de temps. Réessayez plus tard.</string>
     <string name="askLoadingText">Chargement du texte de cette entrée…</string>
     <string name="askWaitingAnswer">En attente de la réponse…</string>
+    <string name="askTextShortened">Le texte a été raccourci pour tenir dans le modèle ; la réponse peut manquer la fin de la source.</string>
+    <string name="askTryAgain">Réessayer</string>
+    <string name="askLargeTextHint">Le texte entier (environ %1$s jetons) est envoyé avec chaque question.</string>
+    <string name="contextWindowLabel">Fenêtre de contexte (jetons)</string>
+    <string name="contextWindowAutomatic">Vide = automatique</string>
+    <string name="contextWindowKnown">Connue : %1$s</string>
+    <string name="contextWindowInvalid">Saisissez un nombre comme 256000, 256k ou 1M</string>
 </resources>

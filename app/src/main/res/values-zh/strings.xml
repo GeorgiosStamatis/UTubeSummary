@@ -324,4 +324,11 @@
     <string name="askLoadingText">正在加载此条目的文本…</string>
     <string name="askWaitingAnswer">正在等待回答…</string>
     <string name="fileUnavailableDocument">此文件在另一台设备上，或已不可用。你可以改为根据摘要回答。</string>
+    <string name="askTextShortened">文本已缩短以适应模型；回答可能缺少来源的结尾。</string>
+    <string name="askTryAgain">重试</string>
+    <string name="askLargeTextHint">每次提问都会发送全文（约 %1$s 个词元）。</string>
+    <string name="contextWindowLabel">上下文窗口（词元）</string>
+    <string name="contextWindowAutomatic">留空 = 自动</string>
+    <string name="contextWindowKnown">已知：%1$s</string>
+    <string name="contextWindowInvalid">请输入数字，如 256000、256k 或 1M</string>
 </resources>

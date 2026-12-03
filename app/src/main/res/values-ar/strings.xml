@@ -263,4 +263,11 @@
     <string name="askLoadingText">جارٍ تحميل نص هذا العنصر…</string>
     <string name="askWaitingAnswer">في انتظار الإجابة…</string>
     <string name="fileUnavailableDocument">هذا الملف موجود على جهاز آخر أو لم يعد متاحًا. يمكنك الإجابة من الملخص بدلًا من ذلك.</string>
+    <string name="askTextShortened">تم اختصار النص ليناسب النموذج؛ قد تفتقد الإجابة نهاية المصدر.</string>
+    <string name="askTryAgain">حاول مرة أخرى</string>
+    <string name="askLargeTextHint">يُرسل النص كاملاً (حوالي %1$s رمز) مع كل سؤال.</string>
+    <string name="contextWindowLabel">نافذة السياق (رموز)</string>
+    <string name="contextWindowAutomatic">فارغ = تلقائي</string>
+    <string name="contextWindowKnown">المعروف: %1$s</string>
+    <string name="contextWindowInvalid">أدخل رقماً مثل 256000 أو 256k أو 1M</string>
 </resources>

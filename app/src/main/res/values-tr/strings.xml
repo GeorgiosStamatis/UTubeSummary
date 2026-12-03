@@ -276,4 +276,11 @@
     <string name="askLoadingText">Bu kaydın metni yükleniyor…</string>
     <string name="askWaitingAnswer">Yanıt bekleniyor…</string>
     <string name="fileUnavailableDocument">Bu dosya başka bir cihazda veya artık kullanılamıyor. Bunun yerine özetten yanıtlayabilirsiniz.</string>
+    <string name="askTextShortened">Metin modele sığması için kısaltıldı; cevap kaynağın sonunu içermeyebilir.</string>
+    <string name="askTryAgain">Tekrar dene</string>
+    <string name="askLargeTextHint">Her soruyla metnin tamamı (yaklaşık %1$s token) gönderilir.</string>
+    <string name="contextWindowLabel">Bağlam penceresi (token)</string>
+    <string name="contextWindowAutomatic">Boş = otomatik</string>
+    <string name="contextWindowKnown">Bilinen: %1$s</string>
+    <string name="contextWindowInvalid">256000, 256k veya 1M gibi bir sayı girin</string>
 </resources>

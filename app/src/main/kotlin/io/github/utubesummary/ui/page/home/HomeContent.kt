@@ -218,6 +218,7 @@ private fun HomeResult(
         onPlaySummary = actions.onPlaySummary,
         chatState = chatState,
         onAskQuestion = actions.onAskQuestion,
+        onRetryQuestion = actions.onRetryQuestion,
         onCopyAnswer = actions.onCopySummary,
         onCancel = actions.onCancelSummarize,
     )

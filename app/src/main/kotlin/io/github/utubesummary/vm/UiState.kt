@@ -43,6 +43,8 @@ data class SettingsUiState(
     val providerOrder: List<String> = emptyList(),
     val profiles: List<SummaryProfile> = emptyList(),
     val selectedProfileId: String = DEFAULT_PROFILE_ID,
+    /** Context windows the user entered per model, by [io.github.utubesummary.model.modelContextKey]. */
+    val modelContextTokens: Map<String, Int> = emptyMap(),
 )
 
 data class SummarizationState(
@@ -74,6 +76,8 @@ data class ChatTurn(
     val summaryOnly: Boolean = false,
     /** The saved text was cut at its limit, so the answer may miss the end of the source. */
     val textCut: Boolean = false,
+    /** The text was shortened to fit the model's context window, so the answer may miss the end of the source. */
+    val textShortened: Boolean = false,
     /** The text could not be read again, so the answer can be offered from the summaries. */
     val sourceUnavailable: Boolean = false,
 )
@@ -85,6 +89,8 @@ data class ChatState(
     val isAsking: Boolean = false,
     /** What a question about a History entry waits for right now; null when nothing is asked. */
     val phase: HistoryAskPhase? = null,
+    /** The estimated tokens sent with each question when the text is large; 0 when it is not (or not known yet). */
+    val largeTextTokens: Int = 0,
 )
 
 enum class ImportFailure { INVALID_FILE, TOO_LARGE, UNREADABLE }

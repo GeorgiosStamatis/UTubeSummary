@@ -2,8 +2,8 @@ package io.github.utubesummary.domain.provider
 
 import io.github.utubesummary.model.SavedTextsUsage
 
-/** The longest text that is saved for one entry; a longer one is cut (about 6 hours of speech). */
-const val MAX_SAVED_TEXT_CHARS = 300_000
+/** The longest text that is saved for one entry; a longer one is cut (about 1 MB, about 20 hours of speech). */
+const val MAX_SAVED_TEXT_CHARS = 1_000_000
 
 /**
  * The extracted text (transcript, article, document text) of History entries, saved on this device so questions

@@ -44,6 +44,9 @@ interface UserPreferencesRepository {
     /** Turns saving the text of summaries (for questions about History entries) on or off. */
     suspend fun setKeepSourceText(value: Boolean)
 
+    /** Stores the context window the user entered for [model] of [provider]; null removes it (automatic). */
+    suspend fun setModelContextTokens(provider: String, model: String, tokens: Int?)
+
     /** Sets the optional backup folder; an empty [folderUri] means none. */
     suspend fun setBackupFolder(folderUri: String)
 

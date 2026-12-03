@@ -159,6 +159,7 @@ class SettingsViewModel @Inject constructor(
             profiles = resolveProfiles(prefs),
             selectedProfileId = resolveProfiles(prefs).firstOrNull { it.id == prefs.selectedProfileId }?.id
                 ?: DEFAULT_PROFILE_ID,
+            modelContextTokens = prefs.modelContextTokens,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -294,6 +295,11 @@ class SettingsViewModel @Inject constructor(
         launchSecure {
             updateProviderConfigUseCase.setProviderModels(provider, models, selectedModel)
         }
+    }
+
+    /** The context window (tokens) the user entered for a model; null goes back to automatic. */
+    fun setModelContextTokens(provider: String, model: String, tokens: Int?) {
+        launchSecure { updateUserPreferencesUseCase.setModelContextTokens(provider, model, tokens) }
     }
 
     fun resetProviderModelsToDefault(provider: String) {

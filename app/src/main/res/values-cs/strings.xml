@@ -260,5 +260,12 @@
     <string name="askLoadingText">Načítá se text tohoto záznamu…</string>
     <string name="askWaitingAnswer">Čeká se na odpověď…</string>
     <string name="fileUnavailableDocument">Tento soubor je v jiném zařízení nebo už není dostupný. Můžete odpovědět ze shrnutí.</string>
+    <string name="askTextShortened">Text byl zkrácen, aby se vešel do modelu; odpovědi může chybět konec zdroje.</string>
+    <string name="askTryAgain">Zkusit znovu</string>
+    <string name="askLargeTextHint">S každou otázkou se odešle celý text (asi %1$s tokenů).</string>
+    <string name="contextWindowLabel">Kontextové okno (tokeny)</string>
+    <string name="contextWindowAutomatic">Prázdné = automaticky</string>
+    <string name="contextWindowKnown">Známé: %1$s</string>
+    <string name="contextWindowInvalid">Zadejte číslo, například 256000, 256k nebo 1M</string>
 </resources>
 

@@ -569,9 +569,17 @@ History screen.
    a document you can still open) and saves it, so the next questions are quick. Pasted-text entries use their own text.
 3. If the text cannot be fetched (no network, the video was removed, YouTube refuses), the question shows the reason
    and a button **Answer from the summary instead**: the answer is then made from the stored summaries only and is
-   marked **Answered from the summary only**.
+   marked **Answered from the summary only**. Next to it is **Try again**, which asks the same question again (also
+   on the Home screen when a question fails).
+4. **Long texts.** Each question sends the whole text. If the text is longer than the model's *context window*, it
+   is shortened (the beginning is kept) and the answer says "The text was shortened to fit the model…". The window
+   is the number you enter in *Settings → Select Model → Context window (tokens)* (`256000`, `256k` or `1M`; empty =
+   automatic, the hint shows the window the app knows). For a model whose window is not known nothing is cut; if the
+   model refuses the text as too long, the app tries once more with half of it. Above about 100,000 tokens a hint
+   under the question box says how many tokens are sent with each question (that costs money and counts against
+   a provider's tokens-per-minute limit), and the answer may take up to 5 minutes.
 
-**Saved texts.** The text of each summary (transcript, article or document text, up to about 300 KB) is saved in a
+**Saved texts.** The text of each summary (transcript, article or document text, up to about 1 MB, roughly 20 hours of speech) is saved in a
 private folder of the app, outside the backup and **not** in the sync files, snapshots or the backup folder. Another
 device fetches it again the first time you ask there. *Settings → Saved texts* shows how many texts are saved and how
 much space they take, lets you switch off **Keep the text of summaries** (nothing new is saved; questions on History
@@ -719,7 +727,7 @@ name.
 | Setting | What it does |
 |---|---|
 | **AI Provider** | Provider, address and key, see [2.2](#22-add-a-provider-with-an-api-key-openai-gemini-claude-and-so-on). The subtitle shows the active provider. |
-| **Select Model** | The model of the active provider, see [2.4](#24-choose-and-manage-models). The subtitle shows the active model. |
+| **Select Model** | The model of the active provider, see [2.4](#24-choose-and-manage-models). The subtitle shows the active model. The dialog also has **Context window (tokens)** for the selected model, see [8.10](#810-ask-about-an-entry-in-history). |
 | **Advanced Summary Setup** | Base prompt, extra instruction, default language, length options, profiles, see [5.5](#55-advanced-summary-setup). |
 
 ### 10.3 Services

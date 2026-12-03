@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import io.github.utubesummary.domain.usecase.AskAboutContentUseCase
+import io.github.utubesummary.domain.usecase.ContentAnswer
 import io.github.utubesummary.domain.usecase.ObserveSummarizationPhaseUseCase
 import io.github.utubesummary.llm.SummarizationProgress
 import io.github.utubesummary.model.SummarizationPhase
@@ -64,7 +65,7 @@ class SummaryViewModelTest {
 
     private class FakeAskAboutContentUseCase : AskAboutContentUseCase {
         val availableInputs = mutableSetOf<String>()
-        var answer: Result<String> = Result.success("The answer")
+        var answer: Result<ContentAnswer> = Result.success(ContentAnswer("The answer"))
         var lastHistory: List<ChatExchange> = emptyList()
         var lastQuestion: String? = null
 
@@ -74,7 +75,7 @@ class SummaryViewModelTest {
             input: String,
             history: List<ChatExchange>,
             question: String,
-        ): Result<String> {
+        ): Result<ContentAnswer> {
             lastHistory = history
             lastQuestion = question
             return answer
@@ -365,7 +366,7 @@ class SummaryViewModelTest {
         assertFalse(chat.isAsking)
         assertEquals(emptyList<ChatExchange>(), fakeAsk.lastHistory)
 
-        fakeAsk.answer = Result.success("Second answer")
+        fakeAsk.answer = Result.success(ContentAnswer("Second answer"))
         viewModel.askQuestion("And then?")
         chat = viewModel.chatState.value
         assertEquals(2, chat.turns.size)
@@ -385,6 +386,40 @@ class SummaryViewModelTest {
         assertNull(turn.answer)
         assertNotNull(turn.error)
         assertFalse(viewModel.chatState.value.isAsking)
+    }
+
+    @Test
+    fun `test trying again answers the failed turn in place`() = runTest(testDispatcher) {
+        fakeAsk.availableInputs += "https://example.com/a"
+        viewModel.summarize("https://example.com/a")
+        viewModel.askQuestion("First?")
+        fakeAsk.answer = Result.failure(RuntimeException("boom"))
+        viewModel.askQuestion("Why?")
+        assertNotNull(viewModel.chatState.value.turns.last().error)
+
+        fakeAsk.answer = Result.success(ContentAnswer("Now it works", textShortened = true))
+        viewModel.retryQuestion(1)
+
+        val chat = viewModel.chatState.value
+        assertEquals(2, chat.turns.size)
+        assertEquals("Now it works", chat.turns[1].answer)
+        assertNull(chat.turns[1].error)
+        assertTrue(chat.turns[1].textShortened)
+        assertEquals("Why?", fakeAsk.lastQuestion)
+        assertEquals(listOf(ChatExchange("First?", "The answer")), fakeAsk.lastHistory)
+        assertFalse(chat.isAsking)
+    }
+
+    @Test
+    fun `test trying again is ignored for a turn without an error`() = runTest(testDispatcher) {
+        fakeAsk.availableInputs += "https://example.com/a"
+        viewModel.summarize("https://example.com/a")
+        viewModel.askQuestion("First?")
+        fakeAsk.lastQuestion = null
+
+        viewModel.retryQuestion(0)
+
+        assertNull(fakeAsk.lastQuestion)
     }
 
     @Test

@@ -394,4 +394,11 @@
     <string name="requestTimedOut">La solicitud tardó demasiado. Inténtalo más tarde.</string>
     <string name="askLoadingText">Cargando el texto de esta entrada…</string>
     <string name="askWaitingAnswer">Esperando la respuesta…</string>
+    <string name="askTextShortened">El texto se acortó para caber en el modelo; la respuesta puede no incluir el final de la fuente.</string>
+    <string name="askTryAgain">Reintentar</string>
+    <string name="askLargeTextHint">Con cada pregunta se envía el texto completo (unos %1$s tokens).</string>
+    <string name="contextWindowLabel">Ventana de contexto (tokens)</string>
+    <string name="contextWindowAutomatic">Vacío = automático</string>
+    <string name="contextWindowKnown">Conocida: %1$s</string>
+    <string name="contextWindowInvalid">Introduce un número como 256000, 256k o 1M</string>
 </resources>

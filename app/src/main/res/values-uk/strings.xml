@@ -257,4 +257,11 @@
     <string name="askLoadingText">Завантаження тексту цього запису…</string>
     <string name="askWaitingAnswer">Очікування відповіді…</string>
     <string name="fileUnavailableDocument">Цей файл на іншому пристрої або вже недоступний. Можна відповісти за підсумком.</string>
+    <string name="askTextShortened">Текст скорочено, щоб він поміщався в модель; у відповіді може бракувати кінця джерела.</string>
+    <string name="askTryAgain">Спробувати ще раз</string>
+    <string name="askLargeTextHint">З кожним запитанням надсилається весь текст (приблизно %1$s токенів).</string>
+    <string name="contextWindowLabel">Контекстне вікно (токени)</string>
+    <string name="contextWindowAutomatic">Порожньо = автоматично</string>
+    <string name="contextWindowKnown">Відоме: %1$s</string>
+    <string name="contextWindowInvalid">Введіть число, наприклад 256000, 256k або 1M</string>
 </resources>

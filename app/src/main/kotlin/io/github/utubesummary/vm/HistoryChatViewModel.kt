@@ -60,6 +60,27 @@ class HistoryChatViewModel @Inject constructor(
         }
     }
 
+    /** The question of turn [turnIndex] failed: asks it again, in the same turn. */
+    fun retry(entry: HistorySummary, turnIndex: Int) {
+        val chat = chatOf(entry.id)
+        val turn = chat.turns.getOrNull(turnIndex) ?: return
+        if (chat.isAsking || turn.error == null) return
+        val earlier = exchangesOf(chat.turns.take(turnIndex))
+        update(entry.id) { state ->
+            state.copy(
+                turns = state.turns.mapIndexed { index, t ->
+                    if (index == turnIndex) t.copy(error = null, sourceUnavailable = false) else t
+                },
+                isAsking = true,
+                phase = HistoryAskPhase.LoadingText,
+            )
+        }
+        viewModelScope.launch {
+            val answer = askAboutHistoryEntry(entry, earlier, turn.question, onPhase = { phase -> setPhase(entry.id, phase) })
+            finish(entry.id, turnIndex, answer)
+        }
+    }
+
     private fun chatOf(entryId: String): ChatState = _chats.value[entryId] ?: ChatState(canAsk = true)
 
     private fun exchangesOf(turns: List<ChatTurn>): List<ChatExchange> =
@@ -77,6 +98,7 @@ class HistoryChatViewModel @Inject constructor(
                                 answer = answer.text,
                                 summaryOnly = answer.summaryOnly,
                                 textCut = answer.textCut,
+                                textShortened = answer.textShortened,
                                 error = null,
                                 sourceUnavailable = false,
                             )
@@ -86,7 +108,8 @@ class HistoryChatViewModel @Inject constructor(
                     }
                 }
             }
-            state.copy(turns = turns, isAsking = false, phase = null)
+            val large = (answer as? HistoryAnswer.Answer)?.largeTextTokens ?: state.largeTextTokens
+            state.copy(turns = turns, isAsking = false, phase = null, largeTextTokens = large)
         }
     }
 

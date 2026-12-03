@@ -4,6 +4,7 @@ import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
+import io.github.utubesummary.model.modelContextKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -55,6 +56,11 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 
     override suspend fun setHistoryLatestOnly(value: Boolean) = update { it.copy(historyLatestOnly = value) }
+
+    override suspend fun setModelContextTokens(provider: String, model: String, tokens: Int?) = update { prefs ->
+        val key = modelContextKey(provider, model)
+        prefs.copy(modelContextTokens = if (tokens == null) prefs.modelContextTokens - key else prefs.modelContextTokens + (key to tokens))
+    }
 
     override suspend fun setKeepSourceText(value: Boolean) = update { it.copy(keepSourceText = value) }
 

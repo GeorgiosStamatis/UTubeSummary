@@ -39,6 +39,9 @@ interface LlmGateway {
     /** Fetches the content of a video, article or document again, without asking a model. */
     suspend fun extractContent(source: SummarySource): ExtractedContent
 
+    /** The context window the app knows for [model] (see [knownContextTokens]), or null when it does not know it. */
+    fun contextTokens(provider: AIProvider, model: String?): Int? = provider.knownContextTokens(model)
+
     /** Answers [question] about [sourceText] with a plain request (no agent, no tools). */
     suspend fun askQuestion(
         provider: AIProvider,

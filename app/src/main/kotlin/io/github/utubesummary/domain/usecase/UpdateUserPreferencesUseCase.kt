@@ -8,6 +8,10 @@ import javax.inject.Inject
 class UpdateUserPreferencesUseCase @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
 ) {
+    suspend fun setModelContextTokens(provider: String, model: String, tokens: Int?) {
+        userPreferencesRepository.setModelContextTokens(provider, model, tokens)
+    }
+
     suspend fun setUseOriginalLanguage(value: Boolean) {
         userPreferencesRepository.setUseOriginalLanguage(value)
     }

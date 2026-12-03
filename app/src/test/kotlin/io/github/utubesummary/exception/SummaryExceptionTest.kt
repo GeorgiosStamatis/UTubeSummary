@@ -157,6 +157,30 @@ Error body:
     }
 
     @Test
+    fun `a request that is too big for the tokens per minute limit is a context length error, not a rate limit`() {
+        val message = "Error from client: OpenAILLMClient Status code: 429 Request too large for gpt-4o in organization " +
+            "org-x on tokens per min (TPM): Limit 30000, Requested 45000. The input or output tokens must be reduced."
+
+        val result = LLMClientException(message).toSummaryException()
+
+        assertTrue(result is SummaryException.ContextLengthException)
+    }
+
+    @Test
+    fun `an ordinary rate limit stays a rate limit`() {
+        val result = LLMClientException("Error from client: Status code: 429 Rate limit reached for requests").toSummaryException()
+
+        assertTrue(result is SummaryException.RateLimitException)
+    }
+
+    @Test
+    fun `a 413 payload too large is a context length error`() {
+        val result = LLMClientException("Error from client: Status code: 413 Payload Too Large").toSummaryException()
+
+        assertTrue(result is SummaryException.ContextLengthException)
+    }
+
+    @Test
     fun `numbers and keywords in plain text are not mistaken for provider errors`() {
         val result = RuntimeException("Processed 404 pages and 500 items within the quota").toSummaryException()
 

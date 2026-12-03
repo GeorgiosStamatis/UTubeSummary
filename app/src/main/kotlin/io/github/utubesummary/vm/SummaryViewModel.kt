@@ -60,7 +60,10 @@ class SummaryViewModel @Inject constructor(
 
         viewModelScope.launch {
             askAboutContentUseCase(input, history, trimmed)
-                .onSuccess { answer -> finishLastTurn(answer = answer) }
+                .onSuccess { answer ->
+                    finishLastTurn(answer = answer.text, textShortened = answer.textShortened)
+                    _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
+                }
                 .onFailure { throwable ->
                     Log.e(TAG, "Question failed", throwable)
                     finishLastTurn(error = throwable.toSummaryException())
@@ -68,11 +71,55 @@ class SummaryViewModel @Inject constructor(
         }
     }
 
-    private fun finishLastTurn(answer: String? = null, error: SummaryException? = null) {
+    /** The question of turn [turnIndex] failed: asks it again, in the same turn. */
+    fun retryQuestion(turnIndex: Int) {
+        val input = currentInput ?: return
+        val chat = _chatState.value
+        val turn = chat.turns.getOrNull(turnIndex) ?: return
+        if (chat.isAsking || !chat.canAsk || turn.error == null) return
+
+        val history = chat.turns.take(turnIndex).mapNotNull { earlier ->
+            earlier.answer?.let { ChatExchange(earlier.question, it) }
+        }
         _chatState.update { state ->
-            if (state.turns.isEmpty()) return@update state.copy(isAsking = false)
-            val updated = state.turns.last().copy(answer = answer, error = error)
-            state.copy(turns = state.turns.dropLast(1) + updated, isAsking = false)
+            state.copy(
+                turns = state.turns.mapIndexed { index, t -> if (index == turnIndex) t.copy(error = null) else t },
+                isAsking = true,
+            )
+        }
+
+        viewModelScope.launch {
+            askAboutContentUseCase(input, history, turn.question)
+                .onSuccess { answer ->
+                    finishTurn(turnIndex, answer = answer.text, textShortened = answer.textShortened)
+                    _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
+                }
+                .onFailure { throwable ->
+                    Log.e(TAG, "Question failed", throwable)
+                    finishTurn(turnIndex, error = throwable.toSummaryException())
+                }
+        }
+    }
+
+    private fun finishLastTurn(
+        answer: String? = null,
+        error: SummaryException? = null,
+        textShortened: Boolean = false,
+    ) = finishTurn(_chatState.value.turns.lastIndex, answer, error, textShortened)
+
+    private fun finishTurn(
+        turnIndex: Int,
+        answer: String? = null,
+        error: SummaryException? = null,
+        textShortened: Boolean = false,
+    ) {
+        _chatState.update { state ->
+            if (turnIndex !in state.turns.indices) return@update state.copy(isAsking = false)
+            val updated = state.turns[turnIndex].copy(answer = answer, error = error, textShortened = textShortened)
+            state.copy(
+                turns = state.turns.mapIndexed { index, turn -> if (index == turnIndex) updated else turn },
+                isAsking = false,
+            )
         }
     }
 
