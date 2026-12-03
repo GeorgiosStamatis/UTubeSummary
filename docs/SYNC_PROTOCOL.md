@@ -5,6 +5,7 @@ UTubeSummary Android app through a shared cloud folder, here the Chrome add-on.
 **Describes:** sync file format **2** as written by UTubeSummary **0.8.1** (format 2 exists since 0.4.0; every phone
 with 0.4.0 or newer reads it). This document is the contract. It was written from the app's source and every example,
 test vector and the reference code in it was run (see section 14).
+**How to build it:** see `ADDON_AGENT_BRIEF.md` (milestones, rules, report format); hand both files to the agent.
 **Words:** MUST / MUST NOT / SHOULD / MAY have their usual meaning. "The phone" is the Android app, "a device" is any
 participant (a phone, the add-on in one browser profile).
 
