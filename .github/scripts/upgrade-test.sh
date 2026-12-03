@@ -17,6 +17,22 @@ work="$(mktemp -d)"
 
 fail() { echo "::error::$1"; exit 1; }
 
+# Downloads $1 to $2, three tries with a pause (a rate limit or a network hiccup is often gone after a few seconds).
+# On failure sets $fetch_error to the HTTP status and the first line of the answer (e.g. "API rate limit exceeded").
+fetch_error=""
+fetch() {
+  local url="$1" out="$2" try status accept=()
+  case "$url" in https://api.github.com/*) accept=(-H "Accept: application/vnd.github+json") ;; esac
+  for try in 1 2 3; do
+    status="$(curl -sSL "${auth[@]}" "${accept[@]}" -o "$out" -w '%{http_code}' "$url" 2>&1)" || status="0"
+    [ "$status" = "200" ] && return 0
+    fetch_error="HTTP $status: $(head -c 300 "$out" 2>/dev/null | head -n 1)"
+    echo "Attempt $try of 3 failed: $fetch_error"
+    [ "$try" -lt 3 ] && sleep 10
+  done
+  return 1
+}
+
 # Fails with the crash log when the app crashed or is not running.
 check_running() {
   local what="$1" crash
@@ -47,9 +63,8 @@ expected_version="$(sed -n 's/^ *version = \([0-9][0-9]*\),.*/\1/p' app/src/main
 # 1. The release to upgrade from.
 auth=()
 [ -n "${GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
-curl -fsSL "${auth[@]}" -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/$repo/releases?per_page=30" -o "$work/releases.json" \
-  || fail "The list of releases could not be fetched"
+fetch "https://api.github.com/repos/$repo/releases?per_page=30" "$work/releases.json" \
+  || fail "The list of releases could not be fetched (${fetch_error}). $([ -n "${GITHUB_TOKEN:-}" ] || echo 'No GITHUB_TOKEN was given, so the anonymous rate limit of GitHub applies: pass GITHUB_TOKEN in the workflow.')"
 found="$(python3 "$here/history_db.py" previous-release "$work/releases.json" "v$current_name" "${FROM_TAG:-}")"
 status=$?
 if [ "$status" -eq 3 ]; then
@@ -60,7 +75,7 @@ fi
 old_tag="${found%% *}"
 old_url="${found#* }"
 echo "Upgrading from $old_tag to $current_name (database version $expected_version)"
-curl -fsSL "${auth[@]}" -o "$work/old.apk" "$old_url" || fail "The APK of $old_tag could not be downloaded"
+fetch "$old_url" "$work/old.apk" || fail "The APK of $old_tag could not be downloaded (${fetch_error})"
 
 # 2. The old app, started once so that it creates its database.
 adb uninstall "$package" > /dev/null 2>&1 || true
