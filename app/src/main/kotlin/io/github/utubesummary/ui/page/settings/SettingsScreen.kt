@@ -324,7 +324,8 @@ private fun SettingsContent(
         onShowModelDialog = onShowModelDialog,
         onShowBiliBiliLoginSheet = onShowBiliBiliLoginSheet,
         onShowClearBilibiliSessDataDialog = onShowClearBilibiliSessDataDialog,
-        onImportSummaries = onImportSummaries
+        onImportSummaries = onImportSummaries,
+        onExportHistory = onExportHistory,
     )
 
     LaunchedEffect(highlightSection) {

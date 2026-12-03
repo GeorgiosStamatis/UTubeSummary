@@ -13,7 +13,11 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.UploadFile
@@ -87,6 +91,7 @@ fun rememberSettingsSearchState(
     onShowBiliBiliLoginSheet: () -> Unit,
     onShowClearBilibiliSessDataDialog: () -> Unit,
     onImportSummaries: () -> Unit,
+    onExportHistory: () -> Unit = {},
 ): SettingsSearchState {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -105,6 +110,12 @@ fun rememberSettingsSearchState(
     val advancedSummarySubtitle = stringResource(R.string.advancedSummarySetupDescription)
     val importSummariesTitle = stringResource(R.string.importSummaries)
     val importSummariesSubtitle = stringResource(R.string.importSummariesDescription)
+    val exportHistoryTitle = stringResource(R.string.exportHistory)
+    val exportHistorySubtitle = stringResource(R.string.exportHistoryDescription)
+    val snapshotsTitle = stringResource(R.string.snapshots_title)
+    val snapshotsSubtitle = stringResource(R.string.sync_snapshots_hint)
+    val devicesTitle = stringResource(R.string.devices_title)
+    val backupFolderTitle = stringResource(R.string.sync_backup)
     val syncTitle = stringResource(R.string.sync_title)
     val syncSubtitle = stringResource(R.string.sync_description)
     val savedTextsTitle = stringResource(R.string.saved_texts_title)
@@ -167,7 +178,13 @@ fun rememberSettingsSearchState(
         tutorialTitle,
         tutorialSubtitle,
         repoTitle,
-        repoSubtitle
+        repoSubtitle,
+        exportHistoryTitle,
+        exportHistorySubtitle,
+        snapshotsTitle,
+        snapshotsSubtitle,
+        devicesTitle,
+        backupFolderTitle,
     ) {
         listOf(
             SearchableSetting(
@@ -350,6 +367,23 @@ fun rememberSettingsSearchState(
                 onClick = onImportSummaries
             ),
             SearchableSetting(
+                id = "export_history",
+                title = exportHistoryTitle,
+                subtitle = exportHistorySubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.FileDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = onExportHistory
+            ),
+            SearchableSetting(
                 id = "sync_history",
                 title = syncTitle,
                 subtitle = syncSubtitle,
@@ -359,6 +393,57 @@ fun rememberSettingsSearchState(
                     SettingIconBadge(bg, fg) {
                         Icon(
                             Icons.Rounded.Sync,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = { onNav(Nav.Sync) }
+            ),
+            SearchableSetting(
+                id = "snapshots",
+                title = snapshotsTitle,
+                subtitle = snapshotsSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Restore,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = { onNav(Nav.Snapshots) }
+            ),
+            SearchableSetting(
+                id = "devices",
+                title = devicesTitle,
+                subtitle = null,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Devices,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = { onNav(Nav.Devices) }
+            ),
+            SearchableSetting(
+                id = "backup_folder",
+                title = backupFolderTitle,
+                subtitle = null,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Backup,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
