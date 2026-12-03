@@ -1,7 +1,10 @@
-# Release smoke test: builds the signed release APK, starts it on an Android emulator and fails with the
-# crash log when it closes. Then (smoke-test.sh calls upgrade-test.sh) it installs the previous release, puts
-# entries into its database and installs the new APK over it: the database upgrade must keep the entries. To use it, copy this file to .github/workflows/release-smoke-test.yml
-# (GitHub: Add file, Create new file, paste), then run it from the Actions tab (Run workflow).
+# Release smoke test: builds the signed release APK of both flavors (gms and standalone, two parallel jobs),
+# starts it on an Android emulator and fails with the crash log when it closes. Then smoke-test.sh opens
+# History, Settings, Sync and Storage by tapping (tour-test.sh) and, for gms only (it compares with the released
+# gms APKs), calls upgrade-test.sh: it installs the previous release, puts entries into its database and
+# installs the new APK over it: the database upgrade must keep the entries.
+# To use it, copy this file to .github/workflows/release-smoke-test.yml (GitHub: Add file, Create new file,
+# paste), then run it from the Actions tab (Run workflow).
 name: Release smoke test
 
 on:
@@ -12,8 +15,19 @@ on:
 
 jobs:
   smoke:
+    name: smoke (${{ matrix.flavor }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: gms
+            package: io.github.utubesummary
+            skip_upgrade: "0"
+          - flavor: standalone
+            package: io.github.utubesummary.standalone
+            skip_upgrade: "1"
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -41,7 +55,7 @@ jobs:
           echo "storePassword=$STORE_PASSWORD" >> keystore.properties
 
       - name: Build the release APK
-        run: ./gradlew assembleGmsRelease
+        run: ./gradlew assemble${{ matrix.flavor == 'gms' && 'Gms' || 'Standalone' }}Release
 
       - name: Enable KVM for the emulator
         run: |
@@ -54,8 +68,9 @@ jobs:
         env:
           # Lets the upgrade test list the releases without the anonymous rate limit (optional).
           GITHUB_TOKEN: ${{ github.token }}
+          SKIP_UPGRADE_TEST: ${{ matrix.skip_upgrade }}
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
-          script: bash .github/scripts/smoke-test.sh app/build/outputs/apk/gms/release/app-gms-release.apk
+          script: bash .github/scripts/smoke-test.sh app/build/outputs/apk/${{ matrix.flavor }}/release/app-${{ matrix.flavor }}-release.apk ${{ matrix.package }}
