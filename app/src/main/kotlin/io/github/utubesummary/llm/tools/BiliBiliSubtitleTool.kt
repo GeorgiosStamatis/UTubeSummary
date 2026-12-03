@@ -3,7 +3,7 @@ package io.github.utubesummary.llm.tools
 import ai.koog.agents.core.tools.Tool
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.serialization.typeToken
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.head
@@ -154,7 +154,7 @@ class BiliBiliSubtitleTool(
         }
 
         if (!response.status.isSuccess()) {
-            Log.e(TAG, "Failed to fetch video info for bvid $bvid: ${response.status}")
+            AppLog.e(TAG, "Failed to fetch video info for bvid $bvid: ${response.status}")
             throw bilibiliHttpFailure(response.status.value)
         }
 
@@ -162,7 +162,7 @@ class BiliBiliSubtitleTool(
         val videoInfo = json.decodeFromString<BiliVideoInfoResponse>(responseBody)
 
         if (videoInfo.code != 0) {
-            Log.e(
+            AppLog.e(
                 TAG,
                 "BiliBili API error for video info for bvid $bvid: ${videoInfo.code} ${videoInfo.message}"
             )
@@ -192,7 +192,7 @@ class BiliBiliSubtitleTool(
         }
 
         if (!response.status.isSuccess()) {
-            Log.e(TAG, "Failed to fetch player info for bvid $bvid, cid $cid: ${response.status}")
+            AppLog.e(TAG, "Failed to fetch player info for bvid $bvid, cid $cid: ${response.status}")
             throw bilibiliHttpFailure(response.status.value)
         }
 
@@ -200,7 +200,7 @@ class BiliBiliSubtitleTool(
         val playerInfo = json.decodeFromString<BiliPlayerResponse>(responseBody)
 
         if (playerInfo.code != 0) {
-            Log.e(
+            AppLog.e(
                 TAG,
                 "BiliBili API error for player info for bvid $bvid, cid $cid: ${playerInfo.code} ${playerInfo.message}"
             )
@@ -209,7 +209,7 @@ class BiliBiliSubtitleTool(
 
         val subtitles = playerInfo.data?.subtitle?.subtitles
         if (subtitles.isNullOrEmpty()) {
-            Log.w(TAG, "No subtitles available for bvid $bvid, cid $cid.")
+            AppLog.w(TAG, "No subtitles available for bvid $bvid, cid $cid.")
             throw SummaryException.NoTranscriptException()
         }
 
@@ -220,7 +220,7 @@ class BiliBiliSubtitleTool(
             .sortedByDescending { it.type == 0 || it.lan.contains("zh", ignoreCase = true) }
 
         if (subtitlesUrl.isEmpty()) {
-            Log.w(TAG, "No subtitles available for bvid $bvid, cid $cid.")
+            AppLog.w(TAG, "No subtitles available for bvid $bvid, cid $cid.")
             throw SummaryException.NoTranscriptException()
         }
         return subtitlesUrl
@@ -235,7 +235,7 @@ class BiliBiliSubtitleTool(
         }
 
         if (!response.status.isSuccess()) {
-            Log.e(TAG, "Failed to fetch subtitle content from $subtitleUrl: ${response.status}")
+            AppLog.e(TAG, "Failed to fetch subtitle content from $subtitleUrl: ${response.status}")
             throw bilibiliHttpFailure(response.status.value)
         }
 

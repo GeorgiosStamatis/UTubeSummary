@@ -4,7 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -173,11 +173,11 @@ internal fun SummaryActionButtons(
         var textToSpeech: TextToSpeech? = null
         val onInitListener = TextToSpeech.OnInitListener { status ->
             if (status == TextToSpeech.SUCCESS) {
-                Log.d(TAG, "TTS engine initialized.")
+                AppLog.d(TAG, "TTS engine initialized.")
                 textToSpeech?.setOnUtteranceProgressListener(utteranceProgressListener)
                 tts = textToSpeech
             } else {
-                Log.e(TAG, "TTS engine init error.")
+                AppLog.e(TAG, "TTS engine init error.")
                 onShowSnackbar(ttsInitFailed)
             }
         }
@@ -198,16 +198,16 @@ internal fun SummaryActionButtons(
                 val locale = langCode?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
                 val result = tts?.setLanguage(locale)
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    Log.w(TAG, "Language '$locale' is not supported. Falling back to default.")
+                    AppLog.w(TAG, "Language '$locale' is not supported. Falling back to default.")
                     val defaultResult = tts?.setLanguage(Locale.getDefault())
                     if (defaultResult == TextToSpeech.LANG_MISSING_DATA || defaultResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        Log.e(TAG, "Default language is also not supported.")
+                        AppLog.e(TAG, "Default language is also not supported.")
                         onShowSnackbar(ttsLanguageUnsupported)
                     } else {
-                        Log.d(TAG, "Language set to default: ${Locale.getDefault()}")
+                        AppLog.d(TAG, "Language set to default: ${Locale.getDefault()}")
                     }
                 } else {
-                    Log.d(TAG, "Language set successfully to: $locale")
+                    AppLog.d(TAG, "Language set successfully to: $locale")
                 }
 
                 resumeOffset = 0

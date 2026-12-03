@@ -797,6 +797,7 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **No Content** / **Provided medium is too short.** | There is nothing to summarize or the text is too short. |
 | **Provided medium is too long.** / **This content is too long for the selected model. Choose a model with a larger context window and try again.** | Pick a model with a larger context window in *Select Model* (long videos and books need one). Nothing is cut off silently. |
 | **The request took too long. Try again later.** | A summary stops waiting after 1 minute for a video or web page, 3 minutes for a document or image, and 10 minutes for the answer of the model (a very slow local model or a very long text). Nothing was saved; tap the summarize button again, or choose a faster model. |
+| **A log for a bug report** | Release builds hide links, file names and keys in the log (only the host of a site and the error stay). Check a log before you share it anyway. |
 | **No Internet Connection** | Check your connection. Local servers (Ollama, LM Studio) must be reachable from the phone. |
 | **Incorrect API key** / **Error with server, you have to provide an API key.** | Check the key in *Settings → AI Provider* and use **Test**. |
 | **Access denied: The model or service cannot be accessed.** | Your key has no access to that model. Choose another model or check the plan of your provider. |

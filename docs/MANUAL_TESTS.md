@@ -970,6 +970,20 @@ now has none, and the done message says how many.
 **27.6 `P2` Profiles.** Edit a profile on phone A, export; edit it differently (later) on phone B and import A's file
 on B. *Expected:* B keeps its newer edit; a profile deleted on B after A's edit does not come back.
 
+## 28. Logs and the CHANGELOG rule (0.7.1)
+
+**28.1 `P2` Release logs.** Install the **release** APK, switch on airplane mode, summarize a web link and a YouTube link,
+then read the log of the app (`adb logcat -d | grep -i -E "ArticleExtractorTool|YouTubeExtractor|Summariz"`).
+*Expected:* the host of the failing site and the error are visible; **no** path, query (`?…`), file name, token or
+key. A debug build (CI debug APK) shows the full text, that is intended.
+
+**28.2 `P2` Document name.** Summarize a document whose file cannot be opened any more. *Expected:* the log has
+`<path>` / `<file>.pdf` instead of the real path and name.
+
+**28.3 `P2` The CHANGELOG rule.** `ChangelogRulesTest` (in the Build) fails when the version in
+`app/build.gradle.kts` has no section in `CHANGELOG.md`, when the section is empty or longer than 500
+characters, or when a version heading appears twice.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -993,7 +1007,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `RedactForLogTest`, `ChangelogRulesTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

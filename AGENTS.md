@@ -237,6 +237,9 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`ui/page/settings/StorageScreen.kt`** + **`vm/StorageViewModel.kt`** + **`domain/usecase/StorageUseCases.kt`**: sizes of the database, the saved texts and the image cache (`ImageCacheStorage`, `data/provider/CoilImageCacheStorage.kt`; the Coil disk cache is 150 MB, `App.kt`), Clear image cache
 - **`domain/usecase/ExportSavedTextsUseCase.kt`**: ZIP of the saved texts through `BinaryFileWriter` (button on the Saved texts screen); answers carry `HistoryAnswer.Answer.textCut` when the saved text reached `MAX_SAVED_TEXT_CHARS`
 
+#### Logs (0.7.1)
+- **`util/AppLog.kt`** + **`util/LogRedaction.kt`** (`redactForLog`): every log call goes through `AppLog` (no direct `android.util.Log`); release builds hide links (host stays), paths, file names, tokens and key parameters, also in exception messages (stack frames are kept); debug builds log everything; `RedactForLogTest`
+
 #### Settings file (0.7.0)
 - **`model/SettingsFile.kt`** (format 1, every setting optional) + **`domain/settings/SettingsTransfer.kt`** (`buildSettingsFile`, `SettingsFileCodec`, `sanitized()`, `describe()`) + **`domain/usecase/SettingsFileUseCases.kt`** (`ExportSettingsUseCase`, `ReadSettingsFileUseCase`, `ApplySettingsImportUseCase`) + **`vm/SettingsFileViewModel.kt`** + **`ui/page/settings/dialog/ImportSettingsDialog.kt`**: Settings → Data → Export / Import settings; the file never holds API keys, the BiliBili login, onboarding or sync/backup state (a unit test checks the text); import replaces what the file holds, keeps the keys of the phone and merges profiles with `mergeProfiles`
 
@@ -338,4 +341,4 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **ProGuard / R8**: Release builds enable minification and resource shrinking with rules in `app/proguard-rules.pro`.
 - **Packaging Exclusions**: Certain license and netty property files are excluded from the APK in `packaging.resources`.
 - **Lint**: `MissingTranslation` rule is disabled in `app/build.gradle.kts` for localization flexibility.
-- **Release**: `CHANGELOG.md` will cover the whatsnew for each release, it MUST be within 500 characters for each version. Write the section for the new version before tagging: the release workflow (`.github/scripts/release-notes.sh`) publishes it as the release description; without one it falls back to the commit subjects since the previous tag.
+- **Release**: `CHANGELOG.md` will cover the whatsnew for each release, it MUST be within 500 characters for each version (`ChangelogRulesTest` fails the Build when the section of the current version is missing, empty or longer, or a version heading appears twice). Write the section for the new version before tagging: the release workflow (`.github/scripts/release-notes.sh`) publishes it as the release description; without one it falls back to the commit subjects since the previous tag.

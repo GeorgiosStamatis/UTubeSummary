@@ -1,6 +1,6 @@
 package io.github.utubesummary.vm
 
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,7 +65,7 @@ class SummaryViewModel @Inject constructor(
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
                 }
                 .onFailure { throwable ->
-                    Log.e(TAG, "Question failed", throwable)
+                    AppLog.e(TAG, "Question failed", throwable)
                     finishLastTurn(error = throwable.toSummaryException())
                 }
         }
@@ -95,7 +95,7 @@ class SummaryViewModel @Inject constructor(
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
                 }
                 .onFailure { throwable ->
-                    Log.e(TAG, "Question failed", throwable)
+                    AppLog.e(TAG, "Question failed", throwable)
                     finishTurn(turnIndex, error = throwable.toSummaryException())
                 }
         }
@@ -247,7 +247,7 @@ class SummaryViewModel @Inject constructor(
                     }
                 }
                 .onFailure { throwable ->
-                    Log.e(TAG, "Summarization failed", throwable)
+                    AppLog.e(TAG, "Summarization failed", throwable)
                     val error = throwable.toSummaryException()
                     _summarizationState.update {
                         it.copy(

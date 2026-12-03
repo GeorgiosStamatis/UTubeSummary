@@ -3,7 +3,7 @@ package io.github.utubesummary.llm.tools
 import ai.koog.agents.core.tools.Tool
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.serialization.typeToken
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
@@ -40,7 +40,7 @@ class ArticleExtractorTool(private val client: HttpClient) : Tool<Article, Extra
             val htmlContent = fetchUrlContent(url)
             extractArticleContent(htmlContent, url)
         } catch (e: Exception) {
-            Log.d(
+            AppLog.d(
                 "ArticleExtractorTool",
                 "extractTextFromArticleUrl exception: $e, isPublic=${isPublicWebUrl(url)}, shouldFallback=${
                     shouldFallbackToReader(
@@ -108,7 +108,7 @@ class ArticleExtractorTool(private val client: HttpClient) : Tool<Article, Extra
         fallbackError: Throwable? = null,
     ): ExtractedContent {
         return try {
-            Log.d("ArticleExtractorTool", "Attempting fetchViaReader for $url")
+            AppLog.d("ArticleExtractorTool", "Attempting fetchViaReader for $url")
             val readerUrl = "https://r.jina.ai/$url"
             val response = client.get(readerUrl) {
                 headers {
@@ -116,11 +116,11 @@ class ArticleExtractorTool(private val client: HttpClient) : Tool<Article, Extra
                     append("X-Return-Format", "markdown")
                 }
             }
-            Log.d("ArticleExtractorTool", "fetchViaReader status=${response.status.value}")
+            AppLog.d("ArticleExtractorTool", "fetchViaReader status=${response.status.value}")
 
             if (response.status.value !in 200..299) {
                 val errBody = runCatching { response.bodyAsText() }.getOrDefault("")
-                Log.w(
+                AppLog.w(
                     "ArticleExtractorTool",
                     "fetchViaReader bad status: ${response.status.value}, body=$errBody"
                 )
@@ -129,15 +129,15 @@ class ArticleExtractorTool(private val client: HttpClient) : Tool<Article, Extra
             }
 
             val body = response.bodyAsText()
-            Log.d("ArticleExtractorTool", "fetchViaReader body len=${body.length}")
+            AppLog.d("ArticleExtractorTool", "fetchViaReader body len=${body.length}")
             if (body.isBlank() || isAntiBotPage(body)) {
-                Log.w("ArticleExtractorTool", "fetchViaReader empty or anti-bot body")
+                AppLog.w("ArticleExtractorTool", "fetchViaReader empty or anti-bot body")
                 throw fallbackError ?: SummaryException.NoContentException()
             }
 
             parseReaderContent(body, url, fallbackError)
         } catch (e: Exception) {
-            Log.e("ArticleExtractorTool", "fetchViaReader exception: $e", e)
+            AppLog.e("ArticleExtractorTool", "fetchViaReader exception: $e", e)
             if (e is SummaryException && e !is SummaryException.AccessDeniedException) throw e
             throw fallbackError ?: e
         }

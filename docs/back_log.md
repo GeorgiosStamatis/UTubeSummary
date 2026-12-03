@@ -19,7 +19,7 @@ size ever matters.
 **Also done:** 17, 19 (decided: by design), 20 (0.6.0: questions about entries) and 21, 22, 25 (0.6.1: the smoke test
 taps through the main screens and covers both flavors; time limits for summaries); 24 is partly covered by the tour.
 
-**Also done:** 35 and 43 (0.7.0: Settings search entries, export and import of settings).
+**Also done:** 35 and 43 (0.7.0: Settings search entries, export and import of settings), 32, 37, 38 and 40 (0.7.1: logs, changelog, rename).
 
 **Next:** 26 (a complete test run on devices), 27 (sync
 failure notice), 29 (encryption of the saved texts).
@@ -86,7 +86,7 @@ failure notice), 29 (encryption of the saved texts).
 | 29 | **Nothing is encrypted at rest:** the database, the saved texts, the sync files and the snapshots are plain files. Root access or a device-level extraction can read them. | low / medium | Encrypt the saved texts with a Keystore key; database encryption (SQLCipher) is large. | large |
 | 30 | **Profile prompts travel into Drive** with the History files (the prompts may contain private instructions). | low / low | Option "do not sync profiles". | small |
 | 31 | The CI debug APK is signed with a public key and installs next to the release (separate data). Anyone can sign an APK with the same key. | low / low | Keep it for tests only; do not use it for real data. | small |
-| 32 | Logs may contain technical details of errors; check them before you share a log. | low / low | Review what is logged; hide links and file names. | small |
+| 32 | Logs may contain technical details of errors (links, file names). **Done in 0.7.1:** release builds log through `AppLog`, which keeps only the host of a link, hides paths, file names, tokens and key parameters and cuts long bodies (`util/LogRedaction.kt`, `RedactForLogTest`); debug builds and the CI debug APK log everything. Best effort: a file name with spaces keeps its first words; check a log before you share it. | low / low | Nothing now. | small |
 
 ## Product and usability
 
@@ -101,10 +101,10 @@ failure notice), 29 (encryption of the saved texts).
 
 | No. | Issue | Likelihood / impact | Idea to fix | Effort |
 |-----|-------|---------------------|-------------|--------|
-| 37 | **The CHANGELOG has upstream headings with the same version numbers as ours** (`[0.2.1] - 2025-08-09`, from the original app), which confuses readers and the release-notes script. | high / low | Rename the upstream headings (for example "upstream 0.2.1"). | small |
-| 38 | Nothing checks in CI that a CHANGELOG section is within 500 characters. | medium / low | A small script step in the Build workflow. | small |
+| 37 | The CHANGELOG had headings of the original app with the same version numbers as ours. **Done in 0.7.1:** every section before 0.6.0 was removed (no device has an older version; the git history and the GitHub releases keep them) and `ChangelogRulesTest` keeps each version heading unique. | high / low | Nothing now. | small |
+| 38 | Nothing checked that a CHANGELOG section is within 500 characters. **Done in 0.7.1:** `ChangelogRulesTest` (runs in the Build) needs a section for the version in `app/build.gradle.kts`, not empty and at most 500 characters. Older sections are not checked. | medium / low | Check every section, if an old one ever grows. | small |
 | 39 | Dependencies need a routine: WorkManager 2.10.0, the Material 3 alpha and beta versions, Kotlin 2.4. | high over time / medium | Check the versions before each release; enable automatic update proposals. | small |
-| 40 | The name `SyncChangeListener` is also used for profile changes. | low / low | Rename to `SyncChangeListener`. | small |
+| 40 | The name `HistoryChangeListener` was also used for profile changes. **Done in 0.7.1:** renamed to `SyncChangeListener` (and `NoSyncChangeListener`). | low / low | Nothing now. | small |
 | 41 | The smoke test uses the release signing secrets on every push to `main`. Fine for a private repository; review it before the repository becomes public. | low / medium | Sign with a throw-away key for the test instead. | small |
 | 44 | **The Release smoke test fails when GitHub's Gradle cache is inconsistent.** The cache entry with the Gradle state is restored but the entry with the downloaded jars is gone (evicted), so the build stops within 5 seconds with "Could not find hilt-android-gradle-plugin-2.60.1.jar". It happened on the push to `main` after the 0.4.1 merge and on every run of 0.5.0 that restored that state; the Build workflow (own cache) was not affected. | medium / low | Delete the cache entries `gradle-home-v2…smoke…` in GitHub (Actions → Caches); or copy the updated template workflow (a changed workflow file gets a new cache key); or set `cache-disabled: true` for the smoke job (it builds a fresh release anyway). | small |
 | 45 | **Summaries of very long videos are not cut or split.** A transcript longer than the model's window fails with "too long for the selected model" (decision 0.6.0: a clear error, no cut). | medium / medium | Split the text, summarize the parts, then summarize the summaries (map-reduce). | large |

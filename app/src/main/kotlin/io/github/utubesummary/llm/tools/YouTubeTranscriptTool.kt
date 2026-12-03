@@ -3,7 +3,7 @@ package io.github.utubesummary.llm.tools
 import ai.koog.agents.core.tools.Tool
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.serialization.typeToken
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -225,7 +225,7 @@ private class YouTubeExtractor(private val client: HttpClient) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Error parsing URL to extract video ID: $urlInput", e)
+                AppLog.e(TAG, "Error parsing URL to extract video ID: $urlInput", e)
                 return null
             }
         }
@@ -261,13 +261,13 @@ private class YouTubeExtractor(private val client: HttpClient) {
             }
         }
         if (!pageResponse.status.isSuccess()) {
-            Log.e(TAG, "Failed to fetch watch page: ${pageResponse.status}")
+            AppLog.e(TAG, "Failed to fetch watch page: ${pageResponse.status}")
             return@withContext KeyResult.Missing(PlayerOutcome.HttpError("watch page", pageResponse.status.value))
         }
         val html = pageResponse.bodyAsText()
         val apiKey = Regex("\"INNERTUBE_API_KEY\"\\s*:\\s*\"([^\"]+)\"").find(html)?.groupValues?.get(1)
         if (apiKey == null) {
-            Log.e(TAG, "Could not find INNERTUBE_API_KEY in watch page HTML.")
+            AppLog.e(TAG, "Could not find INNERTUBE_API_KEY in watch page HTML.")
             return@withContext KeyResult.Missing(PlayerOutcome.NoApiKey("watch page"))
         }
         KeyResult.Found(apiKey)
@@ -285,16 +285,16 @@ private class YouTubeExtractor(private val client: HttpClient) {
                 setBody(playerRequestBody(profile, videoId).toString())
             }
             if (!response.status.isSuccess()) {
-                Log.e(TAG, "Failed to fetch from /player API: ${response.status}. Body: ${response.bodyAsText()}")
+                AppLog.e(TAG, "Failed to fetch from /player API: ${response.status}. Body: ${response.bodyAsText()}")
                 return@withContext PlayerOutcome.HttpError("player API", response.status.value)
             }
             val playerResponse = try {
                 json.parseToJsonElement(response.bodyAsText()).jsonObject
             } catch (e: SerializationException) {
-                Log.e(TAG, "The player API answer is not JSON", e)
+                AppLog.e(TAG, "The player API answer is not JSON", e)
                 return@withContext PlayerOutcome.BadBody("player API")
             } catch (e: IllegalArgumentException) {
-                Log.e(TAG, "The player API answer is not a JSON object", e)
+                AppLog.e(TAG, "The player API answer is not a JSON object", e)
                 return@withContext PlayerOutcome.BadBody("player API")
             }
             classifyPlayerResponse(playerResponse)
@@ -311,7 +311,7 @@ private class YouTubeExtractor(private val client: HttpClient) {
                 val result = tryExtract(videoId, step, preferredLanguages) {
                     key ?: fetchApiKey(videoId).also { key = it }
                 }
-                Log.i(TAG, "Attempt ${step.label} for $videoId: ${result::class.simpleName}")
+                AppLog.i(TAG, "Attempt ${step.label} for $videoId: ${result::class.simpleName}")
                 result
             }
         }
@@ -361,25 +361,25 @@ private class YouTubeExtractor(private val client: HttpClient) {
             ?.get("playerCaptionsTracklistRenderer")?.jsonObject
             ?.get("captionTracks")?.jsonArray
         if (captionTracksJson == null) {
-            Log.w(TAG, "No caption tracks found for video $videoId.")
+            AppLog.w(TAG, "No caption tracks found for video $videoId.")
             return@withContext TranscriptOutcome.NoCaptions
         }
 
         val tracks = try {
             json.decodeFromJsonElement<List<CaptionTrack>>(captionTracksJson)
         } catch (e: SerializationException) {
-            Log.e(TAG, "The caption track list is not readable", e)
+            AppLog.e(TAG, "The caption track list is not readable", e)
             return@withContext TranscriptOutcome.Failed("caption track list unreadable")
         }
         if (tracks.isEmpty()) {
-            Log.w(TAG, "No caption tracks found for video $videoId.")
+            AppLog.w(TAG, "No caption tracks found for video $videoId.")
             return@withContext TranscriptOutcome.NoCaptions
         }
 
         // Select the best track (prefer manual to auto, prefer the wanted languages over English)
         val track = selectCaptionTrack(tracks, preferredLanguages, defaultCaptionTrackIndex(playerResponse))
             ?: return@withContext TranscriptOutcome.NoCaptions
-        Log.i(
+        AppLog.i(
             TAG,
             "Caption tracks for $videoId: ${tracks.joinToString { "${it.languageCode}${if (it.kind == "asr") "(auto)" else ""}" }}; " +
                     "chosen ${track.languageCode}${if (track.kind == "asr") "(auto)" else ""}"
@@ -399,12 +399,12 @@ private class YouTubeExtractor(private val client: HttpClient) {
             requestHeaders(profile).forEach { (name, value) -> header(name, value) }
         }
         if (!transcriptResponse.status.isSuccess()) {
-            Log.e(TAG, "Failed to download transcript from $transcriptUrl: ${transcriptResponse.status}")
+            AppLog.e(TAG, "Failed to download transcript from $transcriptUrl: ${transcriptResponse.status}")
             return@withContext TranscriptOutcome.Failed("subtitle download: HTTP ${transcriptResponse.status.value}")
         }
         val transcriptJson = transcriptResponse.bodyAsText()
         if (transcriptJson.isEmpty()) {
-            Log.e(TAG, "Transcript response body is empty for $transcriptUrl")
+            AppLog.e(TAG, "Transcript response body is empty for $transcriptUrl")
             return@withContext TranscriptOutcome.Failed("subtitle download: empty answer")
         }
 
@@ -439,7 +439,7 @@ private class YouTubeExtractor(private val client: HttpClient) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to parse JSON transcript", e)
+            AppLog.e(TAG, "Failed to parse JSON transcript", e)
             ""
         }
     }

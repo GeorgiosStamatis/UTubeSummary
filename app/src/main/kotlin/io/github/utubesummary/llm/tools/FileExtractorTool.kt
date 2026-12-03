@@ -8,7 +8,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import android.util.Xml
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
@@ -69,7 +69,7 @@ private object PdfTextExtractor : TextExtractor {
                                                 pageText = pageLayerText
                                             }
                                         } catch (e: Exception) {
-                                            Log.w(
+                                            AppLog.w(
                                                 "PdfTextExtractor",
                                                 "Failed to extract text from PDF's text layer",
                                                 e

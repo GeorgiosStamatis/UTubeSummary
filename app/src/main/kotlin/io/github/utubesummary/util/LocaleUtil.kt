@@ -1,7 +1,6 @@
 package io.github.utubesummary.util
 
 import android.content.Context
-import android.util.Log
 import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextLanguage
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +23,7 @@ private suspend fun identifyLanguage(context: Context, text: String): String? {
                 null
             }
         } catch (e: Exception) {
-            Log.e("LangId", "Language identification with TextClassifier failed", e)
+            AppLog.e("LangId", "Language identification with TextClassifier failed", e)
             null
         }
     }

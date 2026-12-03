@@ -1,7 +1,7 @@
 package io.github.utubesummary.data.repository
 
 import android.content.Context
-import android.util.Log
+import io.github.utubesummary.util.AppLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -47,13 +47,13 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             is DecodedSecret.Value -> {
                 if (decoded.needsMigration) {
                     runCatching { setBilibiliSessData(decoded.text, bilibiliSessDataExpires) }
-                        .onFailure { Log.w(TAG, "Could not encrypt the stored BiliBili cookie", it) }
+                        .onFailure { AppLog.w(TAG, "Could not encrypt the stored BiliBili cookie", it) }
                 }
                 copy(bilibiliSessData = decoded.text)
             }
 
             DecodedSecret.Unreadable -> {
-                Log.w(TAG, "Stored BiliBili cookie can't be decrypted; clearing it")
+                AppLog.w(TAG, "Stored BiliBili cookie can't be decrypted; clearing it")
                 clearBilibiliSessData()
                 copy(bilibiliSessData = "", bilibiliSessDataExpires = 0L)
             }

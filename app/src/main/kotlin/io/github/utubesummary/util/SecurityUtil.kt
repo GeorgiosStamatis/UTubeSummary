@@ -4,7 +4,6 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import android.util.Log
 import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
@@ -68,7 +67,7 @@ object SecurityUtil : SecretCipher {
                 e is InvalidKeyException
             ) {
                 // The key can no longer be used: start over with a new one, once.
-                Log.w(TAG, "Keystore key unusable, creating a new one", e)
+                AppLog.w(TAG, "Keystore key unusable, creating a new one", e)
                 resetKey()
                 try {
                     encryptOnce(plainText)
@@ -103,7 +102,7 @@ object SecurityUtil : SecretCipher {
             cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), GCMParameterSpec(TAG_SIZE, iv))
             String(cipher.doFinal(encryptedBytes), Charsets.UTF_8)
         } catch (e: Exception) {
-            Log.e(TAG, "Decryption failed", e)
+            AppLog.e(TAG, "Decryption failed", e)
             throw SecureStorageException("Decryption failed", e)
         }
     }
