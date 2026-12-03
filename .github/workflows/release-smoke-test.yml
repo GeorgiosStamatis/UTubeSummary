@@ -3,6 +3,7 @@
 # History, Settings, Sync and Storage by tapping (tour-test.sh) and, for gms only (it compares with the released
 # gms APKs), calls upgrade-test.sh: it installs the previous release, puts entries into its database and
 # installs the new APK over it: the database upgrade must keep the entries.
+# Only the gms job uses the signing secrets (see below); standalone signs with a key made for the run.
 # To use it, copy this file to .github/workflows/release-smoke-test.yml (GitHub: Add file, Create new file,
 # paste), then run it from the Actions tab (Run workflow).
 name: Release smoke test
@@ -41,7 +42,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Setup Keystore
+      # The gms job signs with the real release key: its upgrade test installs the new APK over the previous
+      # GitHub release, and Android refuses an update that is signed with another key.
+      - name: Setup Keystore (release key)
+        if: matrix.flavor == 'gms'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -53,6 +57,17 @@ jobs:
           echo "keyAlias=$KEY_ALIAS" >> keystore.properties
           echo "keyPassword=$KEY_PASSWORD" >> keystore.properties
           echo "storePassword=$STORE_PASSWORD" >> keystore.properties
+
+      # The standalone job has no upgrade test, so a key made on the spot is enough: no secret is used.
+      - name: Setup Keystore (throw-away key)
+        if: matrix.flavor != 'gms'
+        run: |
+          keytool -genkeypair -keystore release.jks -alias smoke -keyalg RSA -keysize 2048 -validity 2 \
+            -storepass smoke-test -keypass smoke-test -dname "CN=smoke test"
+          echo "storeFile=release.jks" > keystore.properties
+          echo "keyAlias=smoke" >> keystore.properties
+          echo "keyPassword=smoke-test" >> keystore.properties
+          echo "storePassword=smoke-test" >> keystore.properties
 
       - name: Build the release APK
         run: ./gradlew assemble${{ matrix.flavor == 'gms' && 'Gms' || 'Standalone' }}Release
