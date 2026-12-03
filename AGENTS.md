@@ -238,7 +238,7 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 - **`domain/usecase/ExportSavedTextsUseCase.kt`**: ZIP of the saved texts through `BinaryFileWriter` (button on the Saved texts screen); answers carry `HistoryAnswer.Answer.textCut` when the saved text reached `MAX_SAVED_TEXT_CHARS`
 
 #### Sync notice (0.8.0)
-- **`model/SyncStatus.kt`** (`withSyncStatus`, `withSyncSetup`: the failure counter, `syncLastSuccessTime` and the dismissal in `UserPreferences`, shared by the repository and the test fake) + **`domain/sync/SyncProblem.kt`** (`shouldShowSyncProblem`: 3 failures in a row, or a failure with the last success 24 h old) + **`domain/usecase/SyncProblemUseCases.kt`** + **`vm/SyncProblemViewModel.kt`** + **`ui/component/SyncProblemCard.kt`** on the Home screen; release routine in `docs/RELEASE_CHECKLIST.md`
+- **`model/SyncStatus.kt`** (`withSyncStatus`: the failure counter, `syncLastSuccessTime` and the dismissal in `UserPreferences`, shared by the repository and the test fake) + **`domain/sync/SyncProblem.kt`** (`shouldShowSyncProblem`: 3 failures in a row, or a failure with the last success 24 h old) + **`domain/usecase/SyncProblemUseCases.kt`** + **`vm/SyncProblemViewModel.kt`** + **`ui/component/SyncProblemCard.kt`** on the Home screen; release routine in `docs/RELEASE_CHECKLIST.md`
 
 #### Logs (0.7.1)
 - **`util/AppLog.kt`** + **`util/LogRedaction.kt`** (`redactForLog`): every log call goes through `AppLog` (no direct `android.util.Log`); release builds hide links (host stays), paths, file names, tokens and key parameters, also in exception messages (stack frames are kept); debug builds log everything; `RedactForLogTest`

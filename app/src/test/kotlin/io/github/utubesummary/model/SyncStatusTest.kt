@@ -39,23 +39,4 @@ class SyncStatusTest {
 
         assertFalse(dismissed.withSyncStatus(time = 1L, added = 0, removed = 0, error = "x").syncNoticeDismissed)
     }
-
-    @Test
-    fun `turning sync on or off starts the sync history over`() {
-        val before = UserPreferences(
-            syncEnabled = true,
-            syncFailures = 5,
-            syncLastSuccessTime = 100L,
-            syncNoticeDismissed = true,
-        )
-
-        val after = before.withSyncSetup(enabled = false, folderUri = "content://f", deviceId = "d", deviceName = "Pixel")
-
-        assertEquals(0, after.syncFailures)
-        assertEquals(0L, after.syncLastSuccessTime)
-        assertFalse(after.syncNoticeDismissed)
-        assertEquals("content://f", after.syncFolderUri)
-        assertEquals("Pixel", after.syncDeviceName)
-        assertFalse(after.syncEnabled)
-    }
 }

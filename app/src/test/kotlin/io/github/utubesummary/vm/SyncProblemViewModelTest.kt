@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -51,10 +52,12 @@ class SyncProblemViewModelTest {
         )
         val vm = viewModel()
         val job = vm.problem.launchIn(backgroundScope)
+        advanceUntilIdle()
 
         assertEquals(SyncProblem(3, 0L, "No network", false), vm.problem.value)
 
         vm.dismiss()
+        advanceUntilIdle()
 
         assertNull(vm.problem.value)
         job.cancel()

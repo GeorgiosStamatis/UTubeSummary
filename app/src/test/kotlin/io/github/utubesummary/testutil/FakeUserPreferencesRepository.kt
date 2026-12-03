@@ -5,7 +5,6 @@ import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.model.modelContextKey
-import io.github.utubesummary.model.withSyncSetup
 import io.github.utubesummary.model.withSyncStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +45,14 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setSelectedProfileId(value: String) = update { it.copy(selectedProfileId = value) }
 
     override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
-        update { it.withSyncSetup(enabled, folderUri, deviceId, deviceName) }
+        update {
+            it.copy(
+                syncEnabled = enabled,
+                syncFolderUri = folderUri,
+                syncDeviceId = deviceId,
+                syncDeviceName = deviceName,
+            )
+        }
 
     override suspend fun setSyncDeviceName(value: String) = update { it.copy(syncDeviceName = value) }
 

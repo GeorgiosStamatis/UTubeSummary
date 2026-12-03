@@ -12,7 +12,6 @@ import io.github.utubesummary.model.ProfileEntry
 import io.github.utubesummary.model.ProfileSyncState
 import io.github.utubesummary.model.UserPreferences
 import io.github.utubesummary.model.modelContextKey
-import io.github.utubesummary.model.withSyncSetup
 import io.github.utubesummary.model.withSyncStatus
 import io.github.utubesummary.util.DecodedSecret
 import io.github.utubesummary.util.SecurityUtil
@@ -123,7 +122,14 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         updatePreferences { it.copy(selectedProfileId = value) }
 
     override suspend fun setSyncSetup(enabled: Boolean, folderUri: String, deviceId: String, deviceName: String) =
-        updatePreferences { it.withSyncSetup(enabled, folderUri, deviceId, deviceName) }
+        updatePreferences {
+            it.copy(
+                syncEnabled = enabled,
+                syncFolderUri = folderUri,
+                syncDeviceId = deviceId,
+                syncDeviceName = deviceName,
+            )
+        }
 
     override suspend fun updateProfileSync(transform: (ProfileSyncState) -> ProfileSyncState) =
         updatePreferences { prefs ->
