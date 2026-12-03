@@ -401,4 +401,26 @@
     <string name="contextWindowAutomatic">Vacío = automático</string>
     <string name="contextWindowKnown">Conocida: %1$s</string>
     <string name="contextWindowInvalid">Introduce un número como 256000, 256k o 1M</string>
+    <string name="export_settings">Exportar ajustes</string>
+    <string name="export_settings_description">Guarda el idioma, el tema, los proveedores, los modelos y los prompts en un archivo. Sin claves de API.</string>
+    <string name="import_settings">Importar ajustes</string>
+    <string name="import_settings_description">Carga un archivo de ajustes que esta app creó en otro teléfono.</string>
+    <string name="settings_export_done">Ajustes guardados.</string>
+    <string name="settings_export_failed">No se pudieron guardar los ajustes.</string>
+    <string name="import_settings_confirm_intro">Esto reemplaza en este teléfono:</string>
+    <string name="import_settings_item_providers">Proveedores de IA: %1$d (con %2$d modelos)</string>
+    <string name="import_settings_item_prompts">Prompts personalizados</string>
+    <string name="import_settings_item_profiles">Perfiles: %1$d (gana la edición más reciente de cada perfil)</string>
+    <string name="import_settings_item_options">Idioma, tema y otras opciones</string>
+    <string name="import_settings_confirm_outro">Tus claves de API, el inicio de sesión de BiliBili y la configuración de sincronización no cambian. No se puede deshacer.</string>
+    <string name="import_settings_do">Importar</string>
+    <string name="import_settings_done">Ajustes importados.</string>
+    <string name="import_settings_done_keys">Ajustes importados. %1$d de los proveedores importados no tienen clave de API en este teléfono: introdúcela de nuevo en Ajustes → Proveedor de IA.</string>
+    <string name="import_settings_not_file">Este no es un archivo de ajustes de esta app.</string>
+    <string name="import_settings_too_new">Este archivo lo creó una versión más reciente de la app. Actualiza la app primero.</string>
+    <string name="import_settings_too_large">El archivo es demasiado grande.</string>
+    <string name="import_settings_empty">El archivo no tiene ajustes que importar.</string>
+    <string name="import_settings_unreadable">No se pudo leer el archivo.</string>
+    <string name="import_settings_apply_failed">No se pudieron guardar los ajustes. Es posible que se hayan importado algunos.</string>
+    <string name="import_settings_reading">Leyendo el archivo…</string>
 </resources>

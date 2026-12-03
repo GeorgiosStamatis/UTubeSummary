@@ -10,6 +10,8 @@ import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.ImportResult
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.ProviderTestResult
+import io.github.utubesummary.model.SettingsFile
+import io.github.utubesummary.model.SettingsImportDescription
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.domain.usecase.UpdateOutcome
@@ -102,6 +104,22 @@ sealed interface ImportState {
     data class Done(val result: ImportResult) : ImportState
     data class Failed(val reason: ImportFailure) : ImportState
 }
+
+/** Importing a settings file (Settings): read, confirm, apply. */
+sealed interface SettingsFileState {
+    data object Idle : SettingsFileState
+    data object Reading : SettingsFileState
+
+    /** The file is valid; [description] says what an import would replace. Nothing is changed yet. */
+    data class Confirm(val file: SettingsFile, val description: SettingsImportDescription) : SettingsFileState
+    data object Applying : SettingsFileState
+
+    /** [providersWithoutKey]: imported providers that still need an API key on this device. */
+    data class Done(val providersWithoutKey: Int) : SettingsFileState
+    data class Failed(val reason: SettingsFileFailure) : SettingsFileState
+}
+
+enum class SettingsFileFailure { NOT_A_SETTINGS_FILE, TOO_NEW, TOO_LARGE, EMPTY, UNREADABLE, APPLY_FAILED }
 
 /** Whether a History entry is being updated (fetched again and re-summarized). */
 sealed interface UpdateUiState {

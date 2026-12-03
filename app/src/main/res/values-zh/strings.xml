@@ -331,4 +331,26 @@
     <string name="contextWindowAutomatic">留空 = 自动</string>
     <string name="contextWindowKnown">已知：%1$s</string>
     <string name="contextWindowInvalid">请输入数字，如 256000、256k 或 1M</string>
+    <string name="export_settings">导出设置</string>
+    <string name="export_settings_description">将语言、主题、提供商、模型和提示词保存到文件。不含 API 密钥。</string>
+    <string name="import_settings">导入设置</string>
+    <string name="import_settings_description">加载此应用在另一部手机上创建的设置文件。</string>
+    <string name="settings_export_done">设置已保存。</string>
+    <string name="settings_export_failed">无法保存设置。</string>
+    <string name="import_settings_confirm_intro">这将替换本手机上的以下设置：</string>
+    <string name="import_settings_item_providers">AI 提供商：%1$d（含 %2$d 个模型）</string>
+    <string name="import_settings_item_prompts">自定义提示词</string>
+    <string name="import_settings_item_profiles">配置文件：%1$d（同一配置文件以较新的修改为准）</string>
+    <string name="import_settings_item_options">语言、主题和其他选项</string>
+    <string name="import_settings_confirm_outro">您的 API 密钥、BiliBili 登录和同步设置不会改变。此操作无法撤销。</string>
+    <string name="import_settings_do">导入</string>
+    <string name="import_settings_done">设置已导入。</string>
+    <string name="import_settings_done_keys">设置已导入。导入的提供商中有 %1$d 个在本手机上没有 API 密钥：请在 设置 → AI 提供商 中重新输入。</string>
+    <string name="import_settings_not_file">这不是此应用的设置文件。</string>
+    <string name="import_settings_too_new">此文件由更新版本的应用创建。请先更新应用。</string>
+    <string name="import_settings_too_large">文件太大。</string>
+    <string name="import_settings_empty">文件中没有可导入的设置。</string>
+    <string name="import_settings_unreadable">无法读取该文件。</string>
+    <string name="import_settings_apply_failed">无法保存设置。其中一部分可能已被导入。</string>
+    <string name="import_settings_reading">正在读取文件…</string>
 </resources>

@@ -19,7 +19,9 @@ size ever matters.
 **Also done:** 17, 19 (decided: by design), 20 (0.6.0: questions about entries) and 21, 22, 25 (0.6.1: the smoke test
 taps through the main screens and covers both flavors; time limits for summaries); 24 is partly covered by the tour.
 
-**Next:** 35 (Settings search), 43 (export and import of settings), 26 (a complete test run on devices), 27 (sync
+**Also done:** 35 and 43 (0.7.0: Settings search entries, export and import of settings).
+
+**Next:** 26 (a complete test run on devices), 27 (sync
 failure notice), 29 (encryption of the saved texts).
 
 ## Storage and size
@@ -53,7 +55,7 @@ failure notice), 29 (encryption of the saved texts).
 | 15 | **Drive quirks.** **Done in 0.5.0:** a copy of a sync file made by a cloud drive ("(1)", "copy") is reported and not merged, copies of snapshots are deleted, a sync that does not finish in 4 minutes is given up with a message (the lock is freed), and the docs say that only Google Drive was tried (OneDrive and Dropbox untested). | low / low | Try OneDrive and Dropbox once; show a clearer message when the listing is slow. | small |
 | 16 | **Sync files and snapshots are not encrypted.** Anyone who can open the cloud account can read the History: summaries of YouTube videos are public, but also summaries of articles, documents and pasted text, and the profile prompts. **Decision (0.5.0): not now.** A passphrase would touch every read and write path (about 1,000 lines with tests and 12 languages) and a lost passphrase would lock the sync files and snapshots. Protect the cloud account (two-step verification). | low / medium | Optional passphrase (PBKDF2 + AES-GCM, no new library), only if the folder moves to a shared or less trusted cloud. | large |
 | 42 | **The 0.3.0 clean-up cannot be undone by the app.** At the first start every entry was cut to its newest summary and doubles were joined, without remembering deletions; older summaries exist only in a snapshot made before (or an export). **Done in 0.5.0 (the second part):** saving a summary now finds the entry by the canonical key of every stored link (www, http/https, trailing slash, tracking parameters), not only YouTube ids. | low / low | Make a snapshot-like copy automatically before such a clean-up. | small |
-| 43 | **A new phone loses the settings** (provider, models, language, theme, Home options): only the History and the profiles come back through the sync, the API keys never move. | medium / low | "Export settings" and "Import settings" without the API keys and the BiliBili login (a readable file), next to Export history. | medium |
+| 43 | **A new phone lost the settings.** **Done in 0.7.0:** *Settings → Data → Export settings / Import settings*: a readable JSON file (format 1) with providers (address, models, selected model), context windows, language, theme, options, prompts and profiles; never API keys, BiliBili login, onboarding or sync/backup state. Import replaces what the file holds after a confirmation (no undo), keeps the keys of the phone and merges profiles (newer edit wins). The file holds server addresses and prompts in plain text. | medium / low | An "Include addresses and prompts?" choice at export; an undo copy before an import. | small |
 
 ## Questions about entries
 
@@ -92,7 +94,7 @@ failure notice), 29 (encryption of the saved texts).
 |-----|-------|---------------------|-------------|--------|
 | 33 | The 11 other languages are **machine translations**; the long privacy and sync texts are not reviewed by a person. | high / low | Review the most visible screens with native speakers. | medium |
 | 34 | **No accessibility check** of the new screens (TalkBack labels, contrast, large fonts). | medium / medium | Run the accessibility scanner and fix the findings. | medium |
-| 35 | Settings search does not list Snapshots, Other devices and Backup folder. | high / low | Add them to the search entries. | small |
+| 35 | Settings search did not list Snapshots, Other devices and Backup folder. **Done in 0.7.0:** they are in the search, with Export history and the two new settings-file rows. | high / low | Nothing now. | small |
 | 36 | The user guide has **no screenshots** of the new screens (Sync, Snapshots, Other devices, Saved texts). | high / low | Take the screenshots on a phone and a tablet. | small |
 
 ## Release and maintenance

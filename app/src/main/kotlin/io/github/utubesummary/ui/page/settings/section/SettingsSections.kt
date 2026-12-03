@@ -314,6 +314,8 @@ fun DataSettingsGroup(
     onImportSummaries: () -> Unit,
     modifier: Modifier = Modifier,
     onExportHistory: () -> Unit = {},
+    onExportSettings: () -> Unit = {},
+    onImportSettings: () -> Unit = {},
     onOpenSync: () -> Unit = {},
     onOpenSavedTexts: () -> Unit = {},
     onOpenStorage: () -> Unit = {},
@@ -350,6 +352,38 @@ fun DataSettingsGroup(
                 }
             },
             onClick = onExportHistory
+        )
+        SettingItem(
+            title = stringResource(id = R.string.export_settings),
+            subtitle = stringResource(id = R.string.export_settings_description),
+            position = GroupPosition.MIDDLE,
+            iconBadge = {
+                val (bg, fg) = SettingBadges.advancedColors()
+                SettingIconBadge(bg, fg) {
+                    Icon(
+                        Icons.Rounded.FileDownload,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            },
+            onClick = onExportSettings
+        )
+        SettingItem(
+            title = stringResource(id = R.string.import_settings),
+            subtitle = stringResource(id = R.string.import_settings_description),
+            position = GroupPosition.MIDDLE,
+            iconBadge = {
+                val (bg, fg) = SettingBadges.advancedColors()
+                SettingIconBadge(bg, fg) {
+                    Icon(
+                        Icons.Rounded.UploadFile,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            },
+            onClick = onImportSettings
         )
         SettingItem(
             title = stringResource(id = R.string.sync_title),

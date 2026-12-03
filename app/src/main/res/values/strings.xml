@@ -394,4 +394,26 @@
     <string name="contextWindowAutomatic">Empty = automatic</string>
     <string name="contextWindowKnown">Known: %1$s</string>
     <string name="contextWindowInvalid">Enter a number such as 256000, 256k or 1M</string>
+    <string name="export_settings">Export settings</string>
+    <string name="export_settings_description">Save the language, theme, providers, models and prompts to a file. No API keys.</string>
+    <string name="import_settings">Import settings</string>
+    <string name="import_settings_description">Load a settings file that this app made on another phone.</string>
+    <string name="settings_export_done">Settings saved.</string>
+    <string name="settings_export_failed">The settings could not be saved.</string>
+    <string name="import_settings_confirm_intro">This replaces these settings on this phone:</string>
+    <string name="import_settings_item_providers">AI providers: %1$d (with %2$d models)</string>
+    <string name="import_settings_item_prompts">Custom prompts</string>
+    <string name="import_settings_item_profiles">Profiles: %1$d (the newer edit of a profile wins)</string>
+    <string name="import_settings_item_options">Language, theme and other options</string>
+    <string name="import_settings_confirm_outro">Your API keys, the BiliBili login and the sync setup are not changed. This cannot be undone.</string>
+    <string name="import_settings_do">Import</string>
+    <string name="import_settings_done">Settings imported.</string>
+    <string name="import_settings_done_keys">Settings imported. %1$d of the imported providers have no API key on this phone: enter it again in Settings → AI Provider.</string>
+    <string name="import_settings_not_file">This is not a settings file of this app.</string>
+    <string name="import_settings_too_new">This file was made by a newer version of the app. Update the app first.</string>
+    <string name="import_settings_too_large">The file is too large.</string>
+    <string name="import_settings_empty">The file has no settings to import.</string>
+    <string name="import_settings_unreadable">The file could not be read.</string>
+    <string name="import_settings_apply_failed">The settings could not be saved. Some of them may have been imported.</string>
+    <string name="import_settings_reading">Reading the file…</string>
 </resources>

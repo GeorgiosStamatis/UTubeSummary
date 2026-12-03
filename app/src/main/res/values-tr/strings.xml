@@ -283,4 +283,26 @@
     <string name="contextWindowAutomatic">Boş = otomatik</string>
     <string name="contextWindowKnown">Bilinen: %1$s</string>
     <string name="contextWindowInvalid">256000, 256k veya 1M gibi bir sayı girin</string>
+    <string name="export_settings">Ayarları dışa aktar</string>
+    <string name="export_settings_description">Dil, tema, sağlayıcılar, modeller ve istemleri bir dosyaya kaydeder. API anahtarları dahil değildir.</string>
+    <string name="import_settings">Ayarları içe aktar</string>
+    <string name="import_settings_description">Bu uygulamanın başka bir telefonda oluşturduğu ayar dosyasını yükler.</string>
+    <string name="settings_export_done">Ayarlar kaydedildi.</string>
+    <string name="settings_export_failed">Ayarlar kaydedilemedi.</string>
+    <string name="import_settings_confirm_intro">Bu, bu telefonda şunları değiştirir:</string>
+    <string name="import_settings_item_providers">Yapay zekâ sağlayıcıları: %1$d (%2$d model ile)</string>
+    <string name="import_settings_item_prompts">Özel istemler</string>
+    <string name="import_settings_item_profiles">Profiller: %1$d (bir profilin daha yeni düzenlemesi geçerli olur)</string>
+    <string name="import_settings_item_options">Dil, tema ve diğer seçenekler</string>
+    <string name="import_settings_confirm_outro">API anahtarlarınız, BiliBili girişi ve eşitleme kurulumu değişmez. Geri alınamaz.</string>
+    <string name="import_settings_do">İçe aktar</string>
+    <string name="import_settings_done">Ayarlar içe aktarıldı.</string>
+    <string name="import_settings_done_keys">Ayarlar içe aktarıldı. İçe aktarılan sağlayıcılardan %1$d tanesinin bu telefonda API anahtarı yok: Ayarlar → Yapay zekâ sağlayıcısı bölümünde yeniden girin.</string>
+    <string name="import_settings_not_file">Bu, bu uygulamanın bir ayar dosyası değil.</string>
+    <string name="import_settings_too_new">Bu dosya uygulamanın daha yeni bir sürümü tarafından oluşturuldu. Önce uygulamayı güncelleyin.</string>
+    <string name="import_settings_too_large">Dosya çok büyük.</string>
+    <string name="import_settings_empty">Dosyada içe aktarılacak ayar yok.</string>
+    <string name="import_settings_unreadable">Dosya okunamadı.</string>
+    <string name="import_settings_apply_failed">Ayarlar kaydedilemedi. Bazıları içe aktarılmış olabilir.</string>
+    <string name="import_settings_reading">Dosya okunuyor…</string>
 </resources>

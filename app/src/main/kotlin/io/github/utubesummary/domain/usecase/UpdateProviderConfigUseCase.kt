@@ -31,19 +31,21 @@ private fun isLocalHost(url: String): Boolean {
     return host == "localhost" || host.endsWith(".local") || privateIpv4.matches(host)
 }
 
+/** Normalizes [url]; the provider's official endpoint is stored as "" (meaning "default"). */
+fun storableProviderBaseUrl(provider: String, url: String): String {
+    val normalized = normalizeProviderBaseUrl(url)
+    val aiProvider = AIProvider.entries.find { it.name == provider } ?: return normalized
+    val root = aiProvider.normalizeRootUrl(normalized)
+    return if (root.isBlank() || root in aiProvider.officialBaseUrls) "" else root
+}
+
 class UpdateProviderConfigUseCase @Inject constructor(
     private val aiProviderConfigRepository: AIProviderConfigRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) {
     fun normalizeBaseUrl(url: String): String = normalizeProviderBaseUrl(url)
 
-    /** Normalizes [url]; the provider's official endpoint is stored as "" (meaning "default"). */
-    private fun storableBaseUrl(provider: String, url: String): String {
-        val normalized = normalizeBaseUrl(url)
-        val aiProvider = AIProvider.entries.find { it.name == provider } ?: return normalized
-        val root = aiProvider.normalizeRootUrl(normalized)
-        return if (root.isBlank() || root in aiProvider.officialBaseUrls) "" else root
-    }
+    private fun storableBaseUrl(provider: String, url: String): String = storableProviderBaseUrl(provider, url)
 
     suspend fun updateApiKey(provider: String? = null, apiKey: String) {
         val targetProvider = provider

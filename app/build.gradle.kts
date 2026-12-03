@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.utubesummary"
         minSdk = 33
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.6.1"
+        versionCode = 13
+        versionName = "0.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

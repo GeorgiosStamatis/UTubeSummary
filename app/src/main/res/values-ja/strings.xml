@@ -295,4 +295,26 @@
     <string name="contextWindowAutomatic">空 = 自動</string>
     <string name="contextWindowKnown">既知: %1$s</string>
     <string name="contextWindowInvalid">256000、256k、1M のような数値を入力してください</string>
+    <string name="export_settings">設定をエクスポート</string>
+    <string name="export_settings_description">言語、テーマ、プロバイダー、モデル、プロンプトをファイルに保存します。APIキーは含まれません。</string>
+    <string name="import_settings">設定をインポート</string>
+    <string name="import_settings_description">このアプリが別の端末で作成した設定ファイルを読み込みます。</string>
+    <string name="settings_export_done">設定を保存しました。</string>
+    <string name="settings_export_failed">設定を保存できませんでした。</string>
+    <string name="import_settings_confirm_intro">この端末の次の設定が置き換えられます:</string>
+    <string name="import_settings_item_providers">AIプロバイダー: %1$d（モデル %2$d 件）</string>
+    <string name="import_settings_item_prompts">カスタムプロンプト</string>
+    <string name="import_settings_item_profiles">プロファイル: %1$d（新しい編集が優先されます）</string>
+    <string name="import_settings_item_options">言語、テーマ、その他のオプション</string>
+    <string name="import_settings_confirm_outro">APIキー、BiliBiliのログイン、同期の設定は変更されません。元に戻せません。</string>
+    <string name="import_settings_do">インポート</string>
+    <string name="import_settings_done">設定をインポートしました。</string>
+    <string name="import_settings_done_keys">設定をインポートしました。インポートしたプロバイダーのうち %1$d 件はこの端末にAPIキーがありません。設定 → AIプロバイダーでもう一度入力してください。</string>
+    <string name="import_settings_not_file">このアプリの設定ファイルではありません。</string>
+    <string name="import_settings_too_new">このファイルは新しいバージョンのアプリで作成されました。先にアプリを更新してください。</string>
+    <string name="import_settings_too_large">ファイルが大きすぎます。</string>
+    <string name="import_settings_empty">インポートする設定がファイルにありません。</string>
+    <string name="import_settings_unreadable">ファイルを読み込めませんでした。</string>
+    <string name="import_settings_apply_failed">設定を保存できませんでした。一部はインポートされた可能性があります。</string>
+    <string name="import_settings_reading">ファイルを読み込み中…</string>
 </resources>

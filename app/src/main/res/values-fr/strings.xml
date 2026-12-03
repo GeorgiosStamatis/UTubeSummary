@@ -399,4 +399,26 @@
     <string name="contextWindowAutomatic">Vide = automatique</string>
     <string name="contextWindowKnown">Connue : %1$s</string>
     <string name="contextWindowInvalid">Saisissez un nombre comme 256000, 256k ou 1M</string>
+    <string name="export_settings">Exporter les réglages</string>
+    <string name="export_settings_description">Enregistre la langue, le thème, les fournisseurs, les modèles et les prompts dans un fichier. Sans clés API.</string>
+    <string name="import_settings">Importer les réglages</string>
+    <string name="import_settings_description">Charge un fichier de réglages créé par cette application sur un autre téléphone.</string>
+    <string name="settings_export_done">Réglages enregistrés.</string>
+    <string name="settings_export_failed">Les réglages n\'ont pas pu être enregistrés.</string>
+    <string name="import_settings_confirm_intro">Cela remplace sur ce téléphone :</string>
+    <string name="import_settings_item_providers">Fournisseurs d\'IA : %1$d (avec %2$d modèles)</string>
+    <string name="import_settings_item_prompts">Prompts personnalisés</string>
+    <string name="import_settings_item_profiles">Profils : %1$d (la modification la plus récente d\'un profil l\'emporte)</string>
+    <string name="import_settings_item_options">Langue, thème et autres options</string>
+    <string name="import_settings_confirm_outro">Vos clés API, la connexion BiliBili et la configuration de la synchronisation ne changent pas. Impossible d\'annuler.</string>
+    <string name="import_settings_do">Importer</string>
+    <string name="import_settings_done">Réglages importés.</string>
+    <string name="import_settings_done_keys">Réglages importés. %1$d des fournisseurs importés n\'ont pas de clé API sur ce téléphone : saisissez-la de nouveau dans Réglages → Fournisseur d\'IA.</string>
+    <string name="import_settings_not_file">Ce n\'est pas un fichier de réglages de cette application.</string>
+    <string name="import_settings_too_new">Ce fichier a été créé par une version plus récente de l\'application. Mettez d\'abord l\'application à jour.</string>
+    <string name="import_settings_too_large">Le fichier est trop volumineux.</string>
+    <string name="import_settings_empty">Le fichier ne contient aucun réglage à importer.</string>
+    <string name="import_settings_unreadable">Le fichier n\'a pas pu être lu.</string>
+    <string name="import_settings_apply_failed">Les réglages n\'ont pas pu être enregistrés. Certains ont peut-être été importés.</string>
+    <string name="import_settings_reading">Lecture du fichier…</string>
 </resources>

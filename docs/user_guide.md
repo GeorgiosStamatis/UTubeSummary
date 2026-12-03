@@ -673,9 +673,13 @@ History comes back through the sync folder**, the rest you set again.
    phone. The first sync brings all your History (the old phone's file appears as another device).
 3. *Sync between devices → Other devices*: tap the old phone and **Forget** it, once it is no longer used. Do this
    only when the old phone is retired: a phone that is still in use writes its file again at its next sync.
-4. Enter your **API keys** again (*Settings → AI Provider*): they are encrypted with the phone's secure storage and
-   never leave it. Your **profiles** come with the sync; provider, model, language, theme and the other settings
-   are set again by hand (a few minutes).
+4. Move your **settings**: on the old phone *Settings → Data → Export settings* saves a file with the language,
+   theme, providers (with their addresses), models, context windows, prompts and profiles; put the file on the
+   new phone (cloud drive, cable) and use *Import settings* there. The file has **no API keys**, no BiliBili
+   login and no sync setup. The confirmation lists what is replaced; there is no undo. The file contains your server
+   addresses (for example Ollama) and your own prompts in plain text, so keep it private. Then enter your **API
+   keys** again (*Settings → AI Provider*): they are encrypted with the phone's secure storage and never leave it.
+   Your **profiles** also come with the sync (an import merges them: the newer edit wins).
 5. The **saved texts** (for questions about old entries) stay on the old phone; the app fetches a text again the
    first time you ask about an entry. *Export saved texts* (*Settings → Saved texts*) makes a ZIP copy if you want
    to keep them.
@@ -743,6 +747,7 @@ name.
 |---|---|
 | **Import video summaries** | See [8.8](#88-export-and-import). |
 | **Export History** | See [8.8](#88-export-and-import). |
+| **Export settings** / **Import settings** | A settings file without API keys for a new phone, see [8.11](#811-a-new-phone). Import replaces the settings that are in the file after you confirm; keys, BiliBili login and sync setup stay as they are. |
 | **Sync between devices** | Keeps your History equal on your devices through a cloud folder, see [8.9](#89-sync-history-between-your-devices). |
 
 ### 10.5 Help and about

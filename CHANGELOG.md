@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
+### Added
+
+- Settings → Data: **Export settings** and **Import settings** (a file without API keys, BiliBili login or sync setup; providers, models, context windows, language, theme, prompts and profiles). Import asks first and keeps your keys
+- Settings search finds Snapshots, Other devices, Backup folder and Export history
+
 ## [0.6.1] - 2026-12-03
 
 ### Changed

@@ -39,7 +39,13 @@ import io.github.utubesummary.domain.provider.DocumentMetadataProvider
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
+import io.github.utubesummary.domain.usecase.ApplySettingsImportUseCase
+import io.github.utubesummary.domain.usecase.ApplySettingsImportUseCaseImpl
 import io.github.utubesummary.domain.usecase.ExportHistoryUseCase
+import io.github.utubesummary.domain.usecase.ExportSettingsUseCase
+import io.github.utubesummary.domain.usecase.ExportSettingsUseCaseImpl
+import io.github.utubesummary.domain.usecase.ReadSettingsFileUseCase
+import io.github.utubesummary.domain.usecase.ReadSettingsFileUseCaseImpl
 import io.github.utubesummary.domain.usecase.UpdateHistoryEntryUseCase
 import io.github.utubesummary.domain.usecase.UpdateHistoryEntryUseCaseImpl
 import io.github.utubesummary.domain.usecase.ExportHistoryUseCaseImpl
@@ -94,6 +100,18 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindExportHistoryUseCase(impl: ExportHistoryUseCaseImpl): ExportHistoryUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindExportSettingsUseCase(impl: ExportSettingsUseCaseImpl): ExportSettingsUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindReadSettingsFileUseCase(impl: ReadSettingsFileUseCaseImpl): ReadSettingsFileUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindApplySettingsImportUseCase(impl: ApplySettingsImportUseCaseImpl): ApplySettingsImportUseCase
 
     @Binds
     @Singleton

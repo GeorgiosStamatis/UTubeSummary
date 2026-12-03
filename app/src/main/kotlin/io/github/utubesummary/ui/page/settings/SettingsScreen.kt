@@ -30,7 +30,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import io.github.utubesummary.ui.page.settings.dialog.ImportSettingsDialog
 import io.github.utubesummary.ui.page.settings.section.DataSettingsGroup
+import io.github.utubesummary.vm.SettingsFileViewModel
 import io.github.utubesummary.ui.page.settings.dialog.ImportSummariesDialog
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -126,9 +129,32 @@ fun SettingsScreen(
         if (uri != null) settingsViewModel.exportHistory(uri.toString())
     }
 
+    val settingsFileViewModel: SettingsFileViewModel = hiltViewModel<SettingsFileViewModel>()
+    val settingsFileState by settingsFileViewModel.state.collectAsState()
+    ImportSettingsDialog(
+        state = settingsFileState,
+        onConfirm = settingsFileViewModel::confirm,
+        onDismiss = settingsFileViewModel::clear,
+    )
+    val exportSettingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) settingsFileViewModel.export(uri.toString())
+    }
+    val importSettingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) settingsFileViewModel.read(uri.toString())
+    }
+
     val screenContext = LocalContext.current
     LaunchedEffect(settingsViewModel) {
         settingsViewModel.userMessages.collect { messageRes ->
+            Toast.makeText(screenContext, messageRes, Toast.LENGTH_LONG).show()
+        }
+    }
+    LaunchedEffect(settingsFileViewModel) {
+        settingsFileViewModel.messages.collect { messageRes ->
             Toast.makeText(screenContext, messageRes, Toast.LENGTH_LONG).show()
         }
     }
@@ -290,6 +316,8 @@ fun SettingsScreen(
             onShowClearBilibiliSessDataDialog = { showClearBilibiliSessDataDialog = true },
             onImportSummaries = { importLauncher.launch(arrayOf("application/json", "*/*")) },
             onExportHistory = { exportLauncher.launch("utubesummary-history.json") },
+            onExportSettings = { exportSettingsLauncher.launch("utubesummary-settings.json") },
+            onImportSettings = { importSettingsLauncher.launch(arrayOf("application/json", "*/*")) },
             highlightSection = highlightSection
         )
     }
@@ -308,6 +336,8 @@ private fun SettingsContent(
     onShowClearBilibiliSessDataDialog: () -> Unit,
     onImportSummaries: () -> Unit,
     onExportHistory: () -> Unit = {},
+    onExportSettings: () -> Unit = {},
+    onImportSettings: () -> Unit = {},
     highlightSection: String?,
 ) {
     val context = LocalContext.current
@@ -326,6 +356,8 @@ private fun SettingsContent(
         onShowClearBilibiliSessDataDialog = onShowClearBilibiliSessDataDialog,
         onImportSummaries = onImportSummaries,
         onExportHistory = onExportHistory,
+        onExportSettings = onExportSettings,
+        onImportSettings = onImportSettings,
     )
 
     LaunchedEffect(highlightSection) {
@@ -425,6 +457,8 @@ private fun SettingsContent(
                     DataSettingsGroup(
                         onImportSummaries = onImportSummaries,
                         onExportHistory = onExportHistory,
+                        onExportSettings = onExportSettings,
+                        onImportSettings = onImportSettings,
                         onOpenSync = { onNav(Nav.Sync) },
                         onOpenSavedTexts = { onNav(Nav.SavedTexts) },
                         onOpenStorage = { onNav(Nav.Storage) },

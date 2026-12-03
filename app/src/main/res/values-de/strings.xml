@@ -370,4 +370,26 @@
     <string name="contextWindowAutomatic">Leer = automatisch</string>
     <string name="contextWindowKnown">Bekannt: %1$s</string>
     <string name="contextWindowInvalid">Zahl eingeben, z. B. 256000, 256k oder 1M</string>
+    <string name="export_settings">Einstellungen exportieren</string>
+    <string name="export_settings_description">Speichert Sprache, Design, Anbieter, Modelle und Prompts in einer Datei. Ohne API-Schlüssel.</string>
+    <string name="import_settings">Einstellungen importieren</string>
+    <string name="import_settings_description">Lädt eine Einstellungsdatei, die diese App auf einem anderen Telefon erstellt hat.</string>
+    <string name="settings_export_done">Einstellungen gespeichert.</string>
+    <string name="settings_export_failed">Die Einstellungen konnten nicht gespeichert werden.</string>
+    <string name="import_settings_confirm_intro">Dadurch werden auf diesem Telefon ersetzt:</string>
+    <string name="import_settings_item_providers">KI-Anbieter: %1$d (mit %2$d Modellen)</string>
+    <string name="import_settings_item_prompts">Eigene Prompts</string>
+    <string name="import_settings_item_profiles">Profile: %1$d (die neuere Änderung eines Profils gewinnt)</string>
+    <string name="import_settings_item_options">Sprache, Design und weitere Optionen</string>
+    <string name="import_settings_confirm_outro">Ihre API-Schlüssel, die BiliBili-Anmeldung und die Sync-Einrichtung bleiben unverändert. Das lässt sich nicht rückgängig machen.</string>
+    <string name="import_settings_do">Importieren</string>
+    <string name="import_settings_done">Einstellungen importiert.</string>
+    <string name="import_settings_done_keys">Einstellungen importiert. %1$d der importierten Anbieter haben auf diesem Telefon keinen API-Schlüssel: Geben Sie ihn unter Einstellungen → KI-Anbieter erneut ein.</string>
+    <string name="import_settings_not_file">Das ist keine Einstellungsdatei dieser App.</string>
+    <string name="import_settings_too_new">Die Datei wurde von einer neueren Version der App erstellt. Aktualisieren Sie zuerst die App.</string>
+    <string name="import_settings_too_large">Die Datei ist zu groß.</string>
+    <string name="import_settings_empty">Die Datei enthält keine Einstellungen zum Importieren.</string>
+    <string name="import_settings_unreadable">Die Datei konnte nicht gelesen werden.</string>
+    <string name="import_settings_apply_failed">Die Einstellungen konnten nicht gespeichert werden. Einige wurden möglicherweise importiert.</string>
+    <string name="import_settings_reading">Datei wird gelesen…</string>
 </resources>

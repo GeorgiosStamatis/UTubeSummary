@@ -264,4 +264,26 @@
     <string name="contextWindowAutomatic">Порожньо = автоматично</string>
     <string name="contextWindowKnown">Відоме: %1$s</string>
     <string name="contextWindowInvalid">Введіть число, наприклад 256000, 256k або 1M</string>
+    <string name="export_settings">Експортувати налаштування</string>
+    <string name="export_settings_description">Зберігає мову, тему, провайдерів, моделі та промпти у файл. Без ключів API.</string>
+    <string name="import_settings">Імпортувати налаштування</string>
+    <string name="import_settings_description">Завантажує файл налаштувань, створений цим застосунком на іншому телефоні.</string>
+    <string name="settings_export_done">Налаштування збережено.</string>
+    <string name="settings_export_failed">Не вдалося зберегти налаштування.</string>
+    <string name="import_settings_confirm_intro">Це замінить на цьому телефоні:</string>
+    <string name="import_settings_item_providers">Провайдери ШІ: %1$d (з %2$d моделями)</string>
+    <string name="import_settings_item_prompts">Власні промпти</string>
+    <string name="import_settings_item_profiles">Профілі: %1$d (перемагає новіша правка профілю)</string>
+    <string name="import_settings_item_options">Мова, тема та інші параметри</string>
+    <string name="import_settings_confirm_outro">Ваші ключі API, вхід у BiliBili та налаштування синхронізації не змінюються. Скасувати не можна.</string>
+    <string name="import_settings_do">Імпортувати</string>
+    <string name="import_settings_done">Налаштування імпортовано.</string>
+    <string name="import_settings_done_keys">Налаштування імпортовано. %1$d з імпортованих провайдерів не мають ключа API на цьому телефоні: введіть його знову в Налаштування → Провайдер ШІ.</string>
+    <string name="import_settings_not_file">Це не файл налаштувань цього застосунку.</string>
+    <string name="import_settings_too_new">Цей файл створено новішою версією застосунку. Спершу оновіть застосунок.</string>
+    <string name="import_settings_too_large">Файл завеликий.</string>
+    <string name="import_settings_empty">У файлі немає налаштувань для імпорту.</string>
+    <string name="import_settings_unreadable">Не вдалося прочитати файл.</string>
+    <string name="import_settings_apply_failed">Не вдалося зберегти налаштування. Деякі могли бути імпортовані.</string>
+    <string name="import_settings_reading">Читання файлу…</string>
 </resources>

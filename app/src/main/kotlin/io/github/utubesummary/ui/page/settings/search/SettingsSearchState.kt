@@ -92,6 +92,8 @@ fun rememberSettingsSearchState(
     onShowClearBilibiliSessDataDialog: () -> Unit,
     onImportSummaries: () -> Unit,
     onExportHistory: () -> Unit = {},
+    onExportSettings: () -> Unit = {},
+    onImportSettings: () -> Unit = {},
 ): SettingsSearchState {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -112,6 +114,10 @@ fun rememberSettingsSearchState(
     val importSummariesSubtitle = stringResource(R.string.importSummariesDescription)
     val exportHistoryTitle = stringResource(R.string.exportHistory)
     val exportHistorySubtitle = stringResource(R.string.exportHistoryDescription)
+    val exportSettingsTitle = stringResource(R.string.export_settings)
+    val exportSettingsSubtitle = stringResource(R.string.export_settings_description)
+    val importSettingsTitle = stringResource(R.string.import_settings)
+    val importSettingsSubtitle = stringResource(R.string.import_settings_description)
     val snapshotsTitle = stringResource(R.string.snapshots_title)
     val snapshotsSubtitle = stringResource(R.string.sync_snapshots_hint)
     val devicesTitle = stringResource(R.string.devices_title)
@@ -181,6 +187,10 @@ fun rememberSettingsSearchState(
         repoSubtitle,
         exportHistoryTitle,
         exportHistorySubtitle,
+        exportSettingsTitle,
+        exportSettingsSubtitle,
+        importSettingsTitle,
+        importSettingsSubtitle,
         snapshotsTitle,
         snapshotsSubtitle,
         devicesTitle,
@@ -399,6 +409,40 @@ fun rememberSettingsSearchState(
                     }
                 },
                 onClick = { onNav(Nav.Sync) }
+            ),
+            SearchableSetting(
+                id = "export_settings",
+                title = exportSettingsTitle,
+                subtitle = exportSettingsSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.FileDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = onExportSettings
+            ),
+            SearchableSetting(
+                id = "import_settings",
+                title = importSettingsTitle,
+                subtitle = importSettingsSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.UploadFile,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = onImportSettings
             ),
             SearchableSetting(
                 id = "snapshots",

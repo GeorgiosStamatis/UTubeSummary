@@ -267,5 +267,27 @@
     <string name="contextWindowAutomatic">Prázdné = automaticky</string>
     <string name="contextWindowKnown">Známé: %1$s</string>
     <string name="contextWindowInvalid">Zadejte číslo, například 256000, 256k nebo 1M</string>
+    <string name="export_settings">Exportovat nastavení</string>
+    <string name="export_settings_description">Uloží jazyk, motiv, poskytovatele, modely a prompty do souboru. Bez klíčů API.</string>
+    <string name="import_settings">Importovat nastavení</string>
+    <string name="import_settings_description">Načte soubor nastavení, který tato aplikace vytvořila v jiném telefonu.</string>
+    <string name="settings_export_done">Nastavení uložena.</string>
+    <string name="settings_export_failed">Nastavení se nepodařilo uložit.</string>
+    <string name="import_settings_confirm_intro">Tím se v tomto telefonu nahradí:</string>
+    <string name="import_settings_item_providers">Poskytovatelé AI: %1$d (s %2$d modely)</string>
+    <string name="import_settings_item_prompts">Vlastní prompty</string>
+    <string name="import_settings_item_profiles">Profily: %1$d (u profilu vyhrává novější úprava)</string>
+    <string name="import_settings_item_options">Jazyk, motiv a další volby</string>
+    <string name="import_settings_confirm_outro">Vaše klíče API, přihlášení k BiliBili a nastavení synchronizace se nemění. Nelze vrátit zpět.</string>
+    <string name="import_settings_do">Importovat</string>
+    <string name="import_settings_done">Nastavení importována.</string>
+    <string name="import_settings_done_keys">Nastavení importována. %1$d importovaných poskytovatelů nemá v tomto telefonu klíč API: zadejte jej znovu v Nastavení → Poskytovatel AI.</string>
+    <string name="import_settings_not_file">Toto není soubor nastavení této aplikace.</string>
+    <string name="import_settings_too_new">Soubor vytvořila novější verze aplikace. Nejprve aplikaci aktualizujte.</string>
+    <string name="import_settings_too_large">Soubor je příliš velký.</string>
+    <string name="import_settings_empty">Soubor neobsahuje žádná nastavení k importu.</string>
+    <string name="import_settings_unreadable">Soubor se nepodařilo přečíst.</string>
+    <string name="import_settings_apply_failed">Nastavení se nepodařilo uložit. Část z nich mohla být importována.</string>
+    <string name="import_settings_reading">Čtení souboru…</string>
 </resources>
 

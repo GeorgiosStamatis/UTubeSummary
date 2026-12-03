@@ -946,6 +946,30 @@ a model server that does not answer. *Expected:* the summary stops with "The req
 (about 1 minute for a video or page, 3 minutes for a document or image, 10 minutes for the model); tapping Summarize
 again works. A **Cancel** before that still just stops it, without the message.
 
+## 27. Settings search and settings file (0.7.0)
+
+**27.1 `P2` Search.** In Settings type "snapshots", "other devices", "backup", "export" and "import": each finds its
+entries (Snapshots, Other devices, Backup folder, Export history, Export settings, Import settings); tapping one
+opens the screen or the file picker.
+
+**27.2 `P1` Export has no secrets.** *Settings → Data → Export settings*, save `utubesummary-settings.json`, open it
+in a text editor. *Expected:* readable JSON with providers, models, prompts, theme, language; **no** API key, no
+BiliBili cookie, no sync folder or device id.
+
+**27.3 `P1` Import on a clean install.** On a second install (or after *Clear data*) *Import settings*, choose the
+file. *Expected:* a confirmation "This replaces these settings…" with the counts; **Cancel** changes nothing;
+**Import** brings the providers, models, language, theme and profiles; a provider that had a key on the old phone
+now has none, and the done message says how many.
+
+**27.4 `P1` The key stays.** On a phone with an OpenAI key, import a file whose OpenAI models differ.
+*Expected:* the models change, the key still works (Test button).
+
+**27.5 `P2` Bad files.** Import a photo, an old *history* export (`utubesummary-history.json`) and an empty `{}`.
+*Expected:* "This is not a settings file of this app." / "The file has no settings to import."; nothing changes.
+
+**27.6 `P2` Profiles.** Edit a profile on phone A, export; edit it differently (later) on phone B and import A's file
+on B. *Expected:* B keeps its newer edit; a profile deleted on B after A's edit does not come back.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -969,7 +993,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

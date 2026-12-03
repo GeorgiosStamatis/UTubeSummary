@@ -270,4 +270,26 @@
     <string name="contextWindowAutomatic">فارغ = تلقائي</string>
     <string name="contextWindowKnown">المعروف: %1$s</string>
     <string name="contextWindowInvalid">أدخل رقماً مثل 256000 أو 256k أو 1M</string>
+    <string name="export_settings">تصدير الإعدادات</string>
+    <string name="export_settings_description">احفظ اللغة والمظهر والمزوّدين والنماذج والتعليمات في ملف. بدون مفاتيح API.</string>
+    <string name="import_settings">استيراد الإعدادات</string>
+    <string name="import_settings_description">حمّل ملف إعدادات أنشأه هذا التطبيق على هاتف آخر.</string>
+    <string name="settings_export_done">تم حفظ الإعدادات.</string>
+    <string name="settings_export_failed">تعذّر حفظ الإعدادات.</string>
+    <string name="import_settings_confirm_intro">سيستبدل هذا الإعدادات التالية على هذا الهاتف:</string>
+    <string name="import_settings_item_providers">مزوّدو الذكاء الاصطناعي: %1$d (مع %2$d نموذجاً)</string>
+    <string name="import_settings_item_prompts">تعليمات مخصّصة</string>
+    <string name="import_settings_item_profiles">الملفات الشخصية: %1$d (يفوز التعديل الأحدث لكل ملف)</string>
+    <string name="import_settings_item_options">اللغة والمظهر وخيارات أخرى</string>
+    <string name="import_settings_confirm_outro">لا تتغيّر مفاتيح API وتسجيل دخول BiliBili وإعداد المزامنة. لا يمكن التراجع عن ذلك.</string>
+    <string name="import_settings_do">استيراد</string>
+    <string name="import_settings_done">تم استيراد الإعدادات.</string>
+    <string name="import_settings_done_keys">تم استيراد الإعدادات. %1$d من المزوّدين المستوردين ليس لديهم مفتاح API على هذا الهاتف: أدخله مجدداً في الإعدادات ← مزوّد الذكاء الاصطناعي.</string>
+    <string name="import_settings_not_file">هذا ليس ملف إعدادات لهذا التطبيق.</string>
+    <string name="import_settings_too_new">أُنشئ هذا الملف بإصدار أحدث من التطبيق. حدّث التطبيق أولاً.</string>
+    <string name="import_settings_too_large">الملف كبير جداً.</string>
+    <string name="import_settings_empty">لا يحتوي الملف على إعدادات للاستيراد.</string>
+    <string name="import_settings_unreadable">تعذّرت قراءة الملف.</string>
+    <string name="import_settings_apply_failed">تعذّر حفظ الإعدادات. قد يكون بعضها قد استُورد.</string>
+    <string name="import_settings_reading">جارٍ قراءة الملف…</string>
 </resources>
