@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import io.github.utubesummary.domain.provider.Clock
-import io.github.utubesummary.testutil.CountingHistoryChangeListener
+import io.github.utubesummary.testutil.CountingSyncChangeListener
 
 class HistoryRepositoryImplTest {
 
@@ -420,7 +420,7 @@ class HistoryRepositoryImplTest {
     @Test
     fun `every change the user makes tells the sync, a sync result does not`() = runTest {
         val dao = FakeHistoryDao()
-        val changes = CountingHistoryChangeListener()
+        val changes = CountingSyncChangeListener()
         val repository = HistoryRepositoryImpl(dao, changes = changes)
         val entry = summary(SummaryLength.SHORT, "short", link = "https://example.com/a")
 
@@ -451,7 +451,7 @@ class HistoryRepositoryImplTest {
     @Test
     fun `a restore writes the entries and the deletions and removes the old entries`() = runTest {
         val dao = FakeHistoryDao()
-        val changes = CountingHistoryChangeListener()
+        val changes = CountingSyncChangeListener()
         val repository = HistoryRepositoryImpl(dao, changes = changes)
         repository.addSummary(summary(SummaryLength.SHORT, "old", link = "https://example.com/old"))
         val oldId = dao.rows.keys.single()

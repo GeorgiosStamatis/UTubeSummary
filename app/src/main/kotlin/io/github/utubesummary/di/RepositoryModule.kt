@@ -16,7 +16,7 @@ import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
 import io.github.utubesummary.domain.provider.AppLocaleProvider
 import io.github.utubesummary.domain.provider.BackupFolder
 import io.github.utubesummary.domain.provider.DeviceNameProvider
-import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncChangeListener
 import io.github.utubesummary.domain.provider.SyncScheduler
 import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.provider.SyncFolder
@@ -149,5 +149,5 @@ abstract class RepositoryModule {
     abstract fun bindSyncScheduler(impl: WorkManagerSyncScheduler): SyncScheduler
 
     @Binds
-    abstract fun bindHistoryChangeListener(impl: SyncTrigger): HistoryChangeListener
+    abstract fun bindSyncChangeListener(impl: SyncTrigger): SyncChangeListener
 }

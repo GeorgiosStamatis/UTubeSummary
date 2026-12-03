@@ -1,7 +1,7 @@
 package io.github.utubesummary.testutil
 
 import io.github.utubesummary.domain.provider.DeviceNameProvider
-import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncChangeListener
 import io.github.utubesummary.domain.provider.IdGenerator
 import io.github.utubesummary.domain.provider.SyncScheduler
 import io.github.utubesummary.domain.provider.SyncFolderAccess
@@ -62,7 +62,7 @@ class FakeSyncScheduler : SyncScheduler {
 }
 
 /** Counts how often the History was changed by the user. */
-class CountingHistoryChangeListener : HistoryChangeListener {
+class CountingSyncChangeListener : SyncChangeListener {
     var count = 0
         private set
 

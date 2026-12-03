@@ -28,8 +28,8 @@ import io.github.utubesummary.model.normalizeForSearch
 import javax.inject.Inject
 import javax.inject.Singleton
 import io.github.utubesummary.domain.provider.Clock
-import io.github.utubesummary.domain.provider.HistoryChangeListener
-import io.github.utubesummary.domain.provider.NoHistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncChangeListener
+import io.github.utubesummary.domain.provider.NoSyncChangeListener
 import io.github.utubesummary.domain.provider.SystemClock
 
 private const val PAGE_SIZE = 20
@@ -42,7 +42,7 @@ internal fun escapeLikePattern(text: String): String =
 class HistoryRepositoryImpl @Inject constructor(
     private val historyDao: HistoryDao,
     private val clock: Clock = SystemClock,
-    private val changes: HistoryChangeListener = NoHistoryChangeListener,
+    private val changes: SyncChangeListener = NoSyncChangeListener,
 ) : HistoryRepository {
     @Volatile
     private var isDeduplicated = false

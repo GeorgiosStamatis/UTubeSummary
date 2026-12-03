@@ -1,7 +1,7 @@
 package io.github.utubesummary.domain.sync
 
 import io.github.utubesummary.domain.provider.Clock
-import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncChangeListener
 import io.github.utubesummary.domain.provider.SyncScheduler
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.first
@@ -28,7 +28,7 @@ class SyncTrigger @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val scheduler: SyncScheduler,
     private val clock: Clock,
-) : HistoryChangeListener {
+) : SyncChangeListener {
 
     @Volatile
     private var changePending = false

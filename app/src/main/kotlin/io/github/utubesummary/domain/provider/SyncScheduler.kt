@@ -15,12 +15,12 @@ interface SyncScheduler {
     fun cancel()
 }
 
-/** Told when the user changed the History on this device (not when a sync did). */
-interface HistoryChangeListener {
+/** Told when the user changed the History or the profiles on this device (not when a sync did). */
+interface SyncChangeListener {
     suspend fun onHistoryChanged()
 }
 
 /** Ignores every change; for code that does not take part in syncing (and for tests). */
-object NoHistoryChangeListener : HistoryChangeListener {
+object NoSyncChangeListener : SyncChangeListener {
     override suspend fun onHistoryChanged() = Unit
 }

@@ -5,7 +5,7 @@ import io.github.utubesummary.model.CRITICAL_ANALYST_PROFILE_ID
 import io.github.utubesummary.llm.criticalAnalystPrompt
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.ProfileDeletion
-import io.github.utubesummary.testutil.CountingHistoryChangeListener
+import io.github.utubesummary.testutil.CountingSyncChangeListener
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.testutil.TestClock
 import kotlinx.coroutines.runBlocking
@@ -100,7 +100,7 @@ class UpdateSummaryProfilesUseCaseTest {
     // --- stamps and deletions for syncing ---
 
     private val clock = TestClock(now = 5_000L)
-    private val changes = CountingHistoryChangeListener()
+    private val changes = CountingSyncChangeListener()
     private val syncing = UpdateSummaryProfilesUseCase(repository, clock = clock, changes = changes)
 
     @Test

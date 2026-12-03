@@ -1,9 +1,9 @@
 package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.Clock
-import io.github.utubesummary.domain.provider.HistoryChangeListener
+import io.github.utubesummary.domain.provider.SyncChangeListener
 import io.github.utubesummary.domain.provider.IdGenerator
-import io.github.utubesummary.domain.provider.NoHistoryChangeListener
+import io.github.utubesummary.domain.provider.NoSyncChangeListener
 import io.github.utubesummary.domain.provider.RandomIdGenerator
 import io.github.utubesummary.domain.provider.SystemClock
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
@@ -23,7 +23,7 @@ class UpdateSummaryProfilesUseCase @Inject constructor(
     private val repository: UserPreferencesRepository,
     private val ids: IdGenerator = RandomIdGenerator,
     private val clock: Clock = SystemClock,
-    private val changes: HistoryChangeListener = NoHistoryChangeListener,
+    private val changes: SyncChangeListener = NoSyncChangeListener,
 ) {
     suspend fun select(profileId: String) {
         repository.setSelectedProfileId(profileId)
