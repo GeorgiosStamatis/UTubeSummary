@@ -9,7 +9,6 @@ import io.github.utubesummary.domain.usecase.RestoreSnapshotUseCase
 import io.github.utubesummary.domain.usecase.SnapshotHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncHistoryUseCase
 import io.github.utubesummary.domain.usecase.SyncNowUseCase
-import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.snapshotFileName
 import io.github.utubesummary.model.toSyncEntry
@@ -187,7 +186,8 @@ class SnapshotsViewModelTest {
         assertEquals(SnapshotsResultView.Restored(entries = 2, syncFailure = null), state.result)
         assertNull(state.pending)
         assertFalse(state.working)
-        assertEquals(SNAPSHOT_BEFORE_RESTORE_FILE, state.snapshots.first().fileName)
+        assertTrue(state.snapshots.first().isBeforeRestore)
+        assertNotNull(state.snapshots.first().restoredAt)
     }
 
     @Test
