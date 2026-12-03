@@ -194,6 +194,8 @@
     <string name="sync_notice_newer">%1$s üzerindeki uygulamayı güncelleyin: dosyası daha yeni bir sürümden ve atlandı.</string>
     <string name="sync_notice_newer_unknown">Uygulamanın daha yeni bir sürümünden gelen bir dosya atlandı. Diğer cihazlarınızdaki uygulamayı güncelleyin.</string>
     <string name="sync_notice_unreadable">%1$s dosyası okunamadı ve atlandı.</string>
+    <string name="sync_notice_clock_ahead">%1$s cihazının saati yaklaşık %2$d dakika ileride. Cihazlarınızda tarih ve saati otomatik yapın.</string>
+    <string name="sync_notice_duplicate">%1$s dosyası bir kopya olduğu için atlandı. Bulut uygulamasında silin.</string>
     <string name="sync_turn_off">Kapat</string>
     <string name="sync_turn_off_title">Eşitleme kapatılsın mı?</string>
     <string name="sync_turn_off_text">Bu cihazdaki geçmişiniz ve klasördeki dosyalar olduğu gibi kalır. Eşitlemeyi daha sonra yeniden açabilirsiniz.</string>
@@ -211,8 +213,8 @@
     <string name="snapshots_title">Anlık görüntüler</string>
     <string name="snapshots_explain">Başarılı bir eşitlemeden sonra günde bir kez geçmişinizin bir kopyası eşitleme klasörüne kaydedilir. Yalnızca en yeni 3 kopya saklanır.</string>
     <string name="snapshots_empty">Henüz anlık görüntü yok. İlki bir sonraki başarılı eşitlemeden sonra yazılır.</string>
-    <string name="snapshots_before_restore">Son geri yüklemeden önce</string>
-    <string name="snapshots_before_restore_hint">Bu cihazın en son değiştirilmeden hemen önce sahip olduğu geçmiş</string>
+    <string name="snapshots_before_restore">Geri yüklemeden önce</string>
+    <string name="snapshots_before_restore_hint">Bu cihazın geçmişi, bir geri yükleme onu değiştirmeden hemen önce</string>
     <string name="snapshots_reload">Yeniden yükle</string>
     <string name="snapshots_restore_title">Bu anlık görüntü geri yüklensin mi?</string>
     <string name="snapshots_restore_text">Bu cihazdaki geçmiş, %1$s tarihli anlık görüntüyle (%2$d kayıt, yazan: %3$s) değiştirilecek. İçinde olmayan kayıtlar burada ve bir sonraki eşitlemede diğer cihazlarınızda da silinir. Geçerli geçmişin bir kopyası “Son geri yüklemeden önce” olarak saklanır.</string>
@@ -229,7 +231,7 @@
     <string name="devices_title">Diğer cihazlar</string>
     <string name="devices_explain">Her cihaz eşitleme klasörüne kendi dosyasını yazar. Artık kullanmadığınız bir cihazı unutun: dosyası silinir ve sahip olduğu her şey bu cihazda kalır.</string>
     <string name="devices_empty">Bu klasörü henüz kullanan başka cihaz yok.</string>
-    <string name="devices_last">Son eşitleme %1$s · %2$d kayıt</string>
+    <string name="devices_last">Son değişiklik %1$s · %2$d kayıt</string>
     <string name="devices_problem_newer">Uygulamanın daha yeni bir sürümüyle yazılmış</string>
     <string name="devices_problem_unreadable">Dosya okunamıyor</string>
     <string name="devices_forget">Unut</string>
@@ -273,4 +275,5 @@
     <string name="requestTimedOut">İstek çok uzun sürdü. Daha sonra tekrar deneyin.</string>
     <string name="askLoadingText">Bu kaydın metni yükleniyor…</string>
     <string name="askWaitingAnswer">Yanıt bekleniyor…</string>
+    <string name="fileUnavailableDocument">Bu dosya başka bir cihazda veya artık kullanılamıyor. Bunun yerine özetten yanıtlayabilirsiniz.</string>
 </resources>

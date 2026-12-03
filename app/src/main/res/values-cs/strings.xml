@@ -178,6 +178,8 @@
     <string name="sync_notice_newer">Aktualizujte aplikaci na zařízení %1$s: jeho soubor je z novější verze a byl přeskočen.</string>
     <string name="sync_notice_newer_unknown">Soubor z novější verze aplikace byl přeskočen. Aktualizujte aplikaci na ostatních zařízeních.</string>
     <string name="sync_notice_unreadable">Soubor %1$s nelze přečíst a byl přeskočen.</string>
+    <string name="sync_notice_clock_ahead">Hodiny zařízení %1$s předbíhají asi o %2$d minut. Nastavte na svých zařízeních automatické datum a čas.</string>
+    <string name="sync_notice_duplicate">Soubor %1$s je kopie a byl přeskočen. Smažte ho v cloudové aplikaci.</string>
     <string name="sync_turn_off">Vypnout</string>
     <string name="sync_turn_off_title">Vypnout synchronizaci?</string>
     <string name="sync_turn_off_text">Historie v tomto zařízení a soubory ve složce zůstanou beze změny. Synchronizaci můžete později znovu zapnout.</string>
@@ -195,8 +197,8 @@
     <string name="snapshots_title">Snímky</string>
     <string name="snapshots_explain">Kopie vaší historie se jednou denně po úspěšné synchronizaci uloží do synchronizační složky. Uchovávají se pouze 3 nejnovější kopie.</string>
     <string name="snapshots_empty">Zatím není žádný snímek. První se zapíše po příští úspěšné synchronizaci.</string>
-    <string name="snapshots_before_restore">Před poslední obnovou</string>
-    <string name="snapshots_before_restore_hint">Historie, kterou toto zařízení mělo těsně předtím, než byla naposledy nahrazena</string>
+    <string name="snapshots_before_restore">Před obnovením</string>
+    <string name="snapshots_before_restore_hint">Historie tohoto zařízení těsně předtím, než ji nahradilo obnovení</string>
     <string name="snapshots_reload">Načíst znovu</string>
     <string name="snapshots_restore_title">Obnovit tento snímek?</string>
     <string name="snapshots_restore_text">Historie v tomto zařízení bude nahrazena snímkem z %1$s (%2$d záznamů, zapsal %3$s). Záznamy, které v něm nejsou, se odstraní zde a při příští synchronizaci i na vašich dalších zařízeních. Kopie aktuální historie se uchová jako „Před poslední obnovou“.</string>
@@ -213,7 +215,7 @@
     <string name="devices_title">Další zařízení</string>
     <string name="devices_explain">Každé zařízení zapisuje do synchronizační složky vlastní soubor. Zařízení, které už nepoužíváte, zapomeňte: jeho soubor se smaže a vše, co mělo, zůstane v tomto zařízení.</string>
     <string name="devices_empty">Tuto složku zatím nepoužívá žádné jiné zařízení.</string>
-    <string name="devices_last">Naposledy synchronizováno %1$s · %2$d záznamů</string>
+    <string name="devices_last">Naposledy změněno %1$s · %2$d záznamů</string>
     <string name="devices_problem_newer">Zapsáno novější verzí aplikace</string>
     <string name="devices_problem_unreadable">Soubor nelze přečíst</string>
     <string name="devices_forget">Zapomenout</string>
@@ -257,5 +259,6 @@
     <string name="requestTimedOut">Požadavek trval příliš dlouho. Zkuste to později.</string>
     <string name="askLoadingText">Načítá se text tohoto záznamu…</string>
     <string name="askWaitingAnswer">Čeká se na odpověď…</string>
+    <string name="fileUnavailableDocument">Tento soubor je v jiném zařízení nebo už není dostupný. Můžete odpovědět ze shrnutí.</string>
 </resources>
 

@@ -9,6 +9,7 @@ import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.SyncProfile
 import io.github.utubesummary.model.SyncProfileDeletion
 import io.github.utubesummary.model.isSyncFileName
+import io.github.utubesummary.model.syncFileDeviceId
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.model.toHistorySummary
 import io.github.utubesummary.model.toSyncEntry
@@ -203,5 +204,14 @@ class SyncFileCodecTest {
         assertFalse(isSyncFileName("history-.json"))
         assertFalse(isSyncFileName("notes.json"))
         assertFalse(isSyncFileName("history-abc.json.tmp"))
+    }
+
+    @Test
+    fun `only a plain device file name carries a device id, not a copy of it`() {
+        assertEquals("abc123", syncFileDeviceId("history-abc123.json"))
+        assertEquals(null, syncFileDeviceId("history-abc (1).json"))
+        assertEquals(null, syncFileDeviceId("history-abc copy.json"))
+        assertEquals(null, syncFileDeviceId("history-abc.json.json"))
+        assertEquals(null, syncFileDeviceId("history-.json"))
     }
 }

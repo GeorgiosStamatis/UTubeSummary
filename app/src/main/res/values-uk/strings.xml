@@ -175,6 +175,8 @@
     <string name="sync_notice_newer">Оновіть застосунок на пристрої %1$s: його файл із новішої версії й був пропущений.</string>
     <string name="sync_notice_newer_unknown">Файл із новішої версії застосунку пропущено. Оновіть застосунок на інших пристроях.</string>
     <string name="sync_notice_unreadable">Файл %1$s неможливо прочитати, його пропущено.</string>
+    <string name="sync_notice_clock_ahead">Годинник пристрою %1$s поспішає приблизно на %2$d хв. Увімкніть автоматичні дату й час на ваших пристроях.</string>
+    <string name="sync_notice_duplicate">Файл %1$s є копією й був пропущений. Видаліть його в хмарному застосунку.</string>
     <string name="sync_turn_off">Вимкнути</string>
     <string name="sync_turn_off_title">Вимкнути синхронізацію?</string>
     <string name="sync_turn_off_text">Історія на цьому пристрої та файли в папці залишаться без змін. Синхронізацію можна ввімкнути знову пізніше.</string>
@@ -192,8 +194,8 @@
     <string name="snapshots_title">Знімки</string>
     <string name="snapshots_explain">Раз на день після успішної синхронізації копія вашої історії зберігається в папці синхронізації. Зберігаються лише 3 найновіші копії.</string>
     <string name="snapshots_empty">Знімків ще немає. Перший буде записано після наступної успішної синхронізації.</string>
-    <string name="snapshots_before_restore">Перед останнім відновленням</string>
-    <string name="snapshots_before_restore_hint">Історія, яку цей пристрій мав безпосередньо перед тим, як її востаннє замінили</string>
+    <string name="snapshots_before_restore">Перед відновленням</string>
+    <string name="snapshots_before_restore_hint">Історія цього пристрою безпосередньо перед тим, як її замінило відновлення</string>
     <string name="snapshots_reload">Оновити</string>
     <string name="snapshots_restore_title">Відновити цей знімок?</string>
     <string name="snapshots_restore_text">Історію на цьому пристрої буде замінено знімком від %1$s (%2$d записів, записав %3$s). Записи, яких у ньому немає, буде видалено тут і під час наступної синхронізації на ваших інших пристроях. Копію поточної історії буде збережено як «Перед останнім відновленням».</string>
@@ -210,7 +212,7 @@
     <string name="devices_title">Інші пристрої</string>
     <string name="devices_explain">Кожен пристрій записує власний файл у папку синхронізації. Забудьте пристрій, яким більше не користуєтеся: його файл буде видалено, а все, що він мав, залишиться на цьому пристрої.</string>
     <string name="devices_empty">Цю папку ще не використовує жоден інший пристрій.</string>
-    <string name="devices_last">Остання синхронізація %1$s · %2$d записів</string>
+    <string name="devices_last">Остання зміна %1$s · записів: %2$d</string>
     <string name="devices_problem_newer">Записано новішою версією застосунку</string>
     <string name="devices_problem_unreadable">Файл неможливо прочитати</string>
     <string name="devices_forget">Забути</string>
@@ -254,4 +256,5 @@
     <string name="requestTimedOut">Запит тривав занадто довго. Спробуйте пізніше.</string>
     <string name="askLoadingText">Завантаження тексту цього запису…</string>
     <string name="askWaitingAnswer">Очікування відповіді…</string>
+    <string name="fileUnavailableDocument">Цей файл на іншому пристрої або вже недоступний. Можна відповісти за підсумком.</string>
 </resources>

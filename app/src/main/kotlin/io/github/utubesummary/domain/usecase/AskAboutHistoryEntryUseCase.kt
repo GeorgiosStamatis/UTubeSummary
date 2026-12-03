@@ -87,7 +87,15 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
-                    return@withContext HistoryAnswer.SourceUnavailable(e.toSummaryException())
+                    val error = e.toSummaryException()
+                    // The file of a document lives on the phone that read it; say so instead of "pick it again".
+                    return@withContext HistoryAnswer.SourceUnavailable(
+                        if (entry.type == SummaryType.DOCUMENT && error is SummaryException.FileUnavailableException) {
+                            SummaryException.DocumentNotHereException()
+                        } else {
+                            error
+                        }
+                    )
                 }
             }
 

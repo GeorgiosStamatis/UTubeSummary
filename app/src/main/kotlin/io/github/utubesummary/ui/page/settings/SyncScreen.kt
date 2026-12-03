@@ -391,6 +391,9 @@ private fun syncResultText(result: SyncResultView): String = when (result) {
                             ?: stringResource(R.string.sync_notice_newer_unknown)
 
                     is SyncNotice.UnreadableFile -> stringResource(R.string.sync_notice_unreadable, notice.fileName)
+                    is SyncNotice.DuplicateFile -> stringResource(R.string.sync_notice_duplicate, notice.fileName)
+                    is SyncNotice.ClockAhead ->
+                        stringResource(R.string.sync_notice_clock_ahead, notice.deviceName, notice.minutes)
                 }
             )
         }

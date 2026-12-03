@@ -25,7 +25,6 @@ import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.historyVariantKey
 import io.github.utubesummary.model.latestOnly
 import io.github.utubesummary.model.normalizeForSearch
-import io.github.utubesummary.model.youtubeVideoId
 import javax.inject.Inject
 import javax.inject.Singleton
 import io.github.utubesummary.domain.provider.Clock
@@ -220,14 +219,10 @@ class HistoryRepositoryImpl @Inject constructor(
         val link = summary.sourceLink?.trim()
         if (!link.isNullOrBlank()) {
             val sameLink = historyDao.getAllBySourceLink(link)
-            val videoId = youtubeVideoId(link)
-            val sameVideo = if (videoId != null) {
-                historyDao.getAllBySourceLinkContaining(escapeLikePattern(videoId))
-                    .filter { historyEntryKey(it.sourceLink, it.sourceText) == key }
-            } else {
-                emptyList()
-            }
-            val records = (sameLink + sameVideo).distinctBy { it.id }.sortedByDescending { it.createdOn }
+            // The same video or page under another form of its link: compare the canonical key of every stored link.
+            val sameKeyIds = historyDao.getAllLinks().filter { historyEntryKey(it.sourceLink, null) == key }.map { it.id }
+            val sameKey = if (sameKeyIds.isEmpty()) emptyList() else historyDao.getByIds(sameKeyIds)
+            val records = (sameLink + sameKey).distinctBy { it.id }.sortedByDescending { it.createdOn }
             if (records.isNotEmpty()) return records
         }
         val text = summary.sourceText?.trim()

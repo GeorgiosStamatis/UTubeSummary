@@ -19,6 +19,7 @@ import io.github.utubesummary.testutil.syncEntry
 import io.github.utubesummary.testutil.syncResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -79,6 +80,28 @@ class SyncSetupUseCasesTest {
         folder.unreachable = true
         syncNow()
         assertEquals(1, runs)
+    }
+
+    @Test
+    fun `a cloud folder that does not answer ends the sync with a message and frees the lock`() = runTest {
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        val syncNow = SyncNowUseCase(
+            preferences,
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
+            clock,
+        )
+        preferences.setSyncSetup(enabled = true, folderUri = treeUri, deviceId = "d1", deviceName = "Phone")
+        folder.onList = { awaitCancellation() }
+
+        val first = syncNow() as SyncNowResult.Done
+
+        assertEquals(SyncOutcome.Failed(SYNC_TIMEOUT_MESSAGE), first.outcome)
+        assertEquals(SYNC_TIMEOUT_MESSAGE, preferences.prefs.value.syncLastError)
+
+        folder.onList = null
+        assertTrue(syncNow() is SyncNowResult.Done, "the next sync is not blocked")
     }
 
     @Test

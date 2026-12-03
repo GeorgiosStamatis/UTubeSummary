@@ -45,6 +45,7 @@ import io.github.utubesummary.ui.page.settings.section.SettingItem
 import io.github.utubesummary.ui.page.settings.section.SettingsGroup
 import io.github.utubesummary.vm.SnapshotsResultView
 import io.github.utubesummary.vm.SnapshotsViewModel
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -68,7 +69,7 @@ fun SnapshotsScreen(
     val resultText = state.result?.let { snapshotsResultText(it) }
 
     state.pending?.let { pending ->
-        val dateText = pending.info.date?.format(dateFormat) ?: beforeRestore
+        val dateText = snapshotTitle(pending.info, dateFormat, beforeRestore)
         AlertDialog(
             onDismissRequest = viewModel::onRestoreCancelled,
             title = { Text(stringResource(R.string.snapshots_restore_title)) },
@@ -228,8 +229,13 @@ private fun SnapshotSection(
     }
 }
 
-private fun snapshotTitle(snapshot: SnapshotInfo, format: DateTimeFormatter, beforeRestore: String): String =
-    snapshot.date?.format(format) ?: beforeRestore
+/** The day of a daily snapshot, or "Before a restore" with the time of the restore (the old single copy has none). */
+private fun snapshotTitle(snapshot: SnapshotInfo, format: DateTimeFormatter, beforeRestore: String): String {
+    snapshot.date?.let { return it.format(format) }
+    val restoredAt = snapshot.restoredAt ?: return beforeRestore
+    val timeFormat = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    return beforeRestore + " · " + timeFormat.format(restoredAt.atZone(ZoneId.systemDefault()))
+}
 
 private fun groupPositionOf(index: Int, size: Int): GroupPosition = when {
     size == 1 -> GroupPosition.SINGLE

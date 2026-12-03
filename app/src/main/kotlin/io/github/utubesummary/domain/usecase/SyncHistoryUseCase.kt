@@ -22,6 +22,7 @@ import io.github.utubesummary.model.SyncNotice
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.isSyncFileName
+import io.github.utubesummary.model.syncFileDeviceId
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.model.toHistoryDeletion
 import io.github.utubesummary.model.toHistorySummary
@@ -36,6 +37,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
+
+/** A device whose file is written further ahead than this has a clock that is ahead. */
+internal const val CLOCK_AHEAD_NOTICE_MILLIS = 10 * 60_000L
 
 /**
  * Synchronizes the History of this device with the other devices through the shared [SyncFolder].
@@ -72,9 +76,25 @@ class SyncHistoryUseCase @Inject constructor(
         val remoteDeletions = mutableListOf<HistoryDeletion>()
         val remoteProfiles = mutableListOf<ProfileSyncState>()
         val notices = mutableListOf<SyncNotice>()
+        val now = clock.nowMillis()
         for (file in folder.list().filter { isSyncFileName(it.name) && it.name != ownName }.sortedBy { it.name }) {
+            // Only `history-<id>.json` is a device's file; a copy a cloud drive made is not merged.
+            val nameId = syncFileDeviceId(file.name)
+            if (nameId == null) {
+                notices += SyncNotice.DuplicateFile(file.name)
+                continue
+            }
             when (val read = folder.readSyncFile(file.name)) {
                 is SyncFileReadResult.Ok -> {
+                    if (read.file.deviceId != nameId) {
+                        notices += SyncNotice.DuplicateFile(file.name)
+                        continue
+                    }
+                    // A file written "in the future" can only come from a clock that is ahead.
+                    val aheadMillis = read.file.writtenAt - now
+                    if (aheadMillis > CLOCK_AHEAD_NOTICE_MILLIS) {
+                        notices += SyncNotice.ClockAhead(read.file.deviceName, (aheadMillis / 60_000L).toInt())
+                    }
                     remoteEntries += read.file.entries.mapNotNull { it.toHistorySummary() }
                     remoteDeletions += read.file.deletions.map { it.toHistoryDeletion() }
                     remoteProfiles += ProfileSyncState(
@@ -89,7 +109,6 @@ class SyncHistoryUseCase @Inject constructor(
         }
 
         // 2. Forget old deletions, then merge this device's History with what the others wrote.
-        val now = clock.nowMillis()
         historyRepository.pruneDeletions(now - HISTORY_DELETION_RETENTION_MILLIS)
         val localDeletions = historyRepository.getDeletions()
         val merge = mergeHistory(

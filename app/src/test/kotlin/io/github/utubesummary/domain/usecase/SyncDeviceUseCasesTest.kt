@@ -80,6 +80,22 @@ class SyncDeviceUseCasesTest {
     }
 
     @Test
+    fun `a copy of a device file is not listed as a device`() = runTest {
+        val phone = device("phone")
+        val tablet = device("tablet")
+        tablet.history.items += syncEntry("https://a", syncResult("a", at = 10), id = "ta")
+        tablet.at(2_000)
+        tablet.syncNow()
+        folder.plant("history-tablet (1).json", folder.files.getValue(syncFileName("tablet")))
+        folder.plant(syncFileName("other"), folder.files.getValue(syncFileName("tablet")))
+
+        val listed = phone.list() as SyncDevicesResult.Loaded
+
+        // "other" holds the header of the tablet: the name and the header disagree, so it is a copy too.
+        assertEquals(listOf(syncFileName("tablet")), listed.devices.map { it.fileName })
+    }
+
+    @Test
     fun `an unreadable file and a file of a newer version are listed with their problem`() = runTest {
         val phone = device("phone")
         folder.plant("history-broken.json", "not json")

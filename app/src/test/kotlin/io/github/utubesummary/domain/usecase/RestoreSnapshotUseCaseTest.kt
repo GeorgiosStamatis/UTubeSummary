@@ -2,7 +2,8 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
-import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
+import io.github.utubesummary.model.beforeRestoreFileName
+import io.github.utubesummary.model.beforeRestoreInstant
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.snapshotFileName
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,6 +66,11 @@ class RestoreSnapshotUseCaseTest {
         (SyncFileCodec.decode(folder.files.getValue(name)) as SyncFileReadResult.Ok).file
 
     private val firstDay = snapshotFileName(LocalDate.of(1970, 1, 1))
+
+    /** The name of the copy that a restore at [time] makes. */
+    private fun copyAt(time: Long) = beforeRestoreFileName(Instant.ofEpochMilli(time))
+
+    private fun beforeRestoreCopies() = folder.files.keys.filter { beforeRestoreInstant(it) != null }.sorted()
 
     /**
      * The story up to the restore: A has X and Y, both devices sync (the snapshot of the day holds X and Y). Then
@@ -178,8 +185,36 @@ class RestoreSnapshotUseCaseTest {
 
         a.restore(readSnapshot(firstDay))
 
-        val copy = readSnapshot(SNAPSHOT_BEFORE_RESTORE_FILE)
+        val copy = readSnapshot(copyAt(3_000))
         assertEquals(setOf("https://x", "https://z"), copy.entries.mapNotNull { it.sourceLink }.toSet())
+    }
+
+    @Test
+    fun `every restore makes its own copy and only the newest three are kept`() = runTest {
+        val (a, _) = untilRestore()
+        val snapshot = readSnapshot(firstDay)
+
+        listOf(3_000L, 4_000L, 5_000L, 6_000L).forEach { time ->
+            a.at(time)
+            a.restore(snapshot)
+        }
+
+        assertEquals(listOf(copyAt(4_000), copyAt(5_000), copyAt(6_000)), beforeRestoreCopies())
+    }
+
+    @Test
+    fun `the old single copy of an earlier version is deleted once there are three newer ones`() = runTest {
+        val (a, _) = untilRestore()
+        folder.plant("snapshot-before-restore.json", "old copy")
+        val snapshot = readSnapshot(firstDay)
+
+        listOf(3_000L, 4_000L, 5_000L).forEach { time ->
+            a.at(time)
+            a.restore(snapshot)
+        }
+
+        assertFalse("snapshot-before-restore.json" in folder.files)
+        assertEquals(3, beforeRestoreCopies().size)
     }
 
     @Test
@@ -190,7 +225,7 @@ class RestoreSnapshotUseCaseTest {
         a.restore(readSnapshot(firstDay))
 
         a.at(6_000)
-        a.restore(readSnapshot(SNAPSHOT_BEFORE_RESTORE_FILE))
+        a.restore(readSnapshot(copyAt(3_000)))
         b.at(7_000)
         b.syncNow()
         a.at(7_100)
@@ -230,7 +265,7 @@ class RestoreSnapshotUseCaseTest {
 
         assertEquals(RestoreResult.Busy, result)
         assertEquals(setOf("https://x"), a.links())
-        assertFalse(SNAPSHOT_BEFORE_RESTORE_FILE in folder.files)
+        assertTrue(beforeRestoreCopies().isEmpty())
     }
 
     @Test

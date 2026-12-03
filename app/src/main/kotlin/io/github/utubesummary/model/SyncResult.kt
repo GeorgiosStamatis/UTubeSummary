@@ -7,6 +7,15 @@ sealed interface SyncNotice {
 
     /** The file [fileName] is not a readable sync file and was skipped. */
     data class UnreadableFile(val fileName: String) : SyncNotice
+
+    /**
+     * The file [fileName] is a copy (a cloud drive made it, or it belongs to another device than its name says)
+     * and was not merged. The user can delete it in the cloud app.
+     */
+    data class DuplicateFile(val fileName: String) : SyncNotice
+
+    /** The file of [deviceName] was written at a time about [minutes] minutes ahead of this device's clock. */
+    data class ClockAhead(val deviceName: String, val minutes: Int) : SyncNotice
 }
 
 /** The outcome of one sync. */

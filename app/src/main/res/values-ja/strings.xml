@@ -206,6 +206,8 @@
     <string name="sync_notice_newer">%1$s のアプリを更新してください。そのファイルは新しいバージョンのもので、スキップされました。</string>
     <string name="sync_notice_newer_unknown">新しいバージョンのアプリのファイルをスキップしました。他のデバイスのアプリを更新してください。</string>
     <string name="sync_notice_unreadable">ファイル %1$s を読み取れないためスキップしました。</string>
+    <string name="sync_notice_clock_ahead">%1$s の時計が約 %2$d 分進んでいます。各デバイスで日付と時刻を自動に設定してください。</string>
+    <string name="sync_notice_duplicate">ファイル %1$s はコピーのためスキップされました。クラウドアプリで削除してください。</string>
     <string name="sync_turn_off">オフにする</string>
     <string name="sync_turn_off_title">同期をオフにしますか？</string>
     <string name="sync_turn_off_text">このデバイスの履歴とフォルダー内のファイルはそのまま残ります。同期は後でもう一度オンにできます。</string>
@@ -223,8 +225,8 @@
     <string name="snapshots_title">スナップショット</string>
     <string name="snapshots_explain">同期が成功した後、履歴のコピーが 1 日に 1 回、同期フォルダーに保存されます。最新の 3 件のコピーのみが保持されます。</string>
     <string name="snapshots_empty">スナップショットはまだありません。最初のものは、次に同期が成功した後に作成されます。</string>
-    <string name="snapshots_before_restore">前回の復元の前</string>
-    <string name="snapshots_before_restore_hint">このデバイスが前回置き換えられる直前に持っていた履歴</string>
+    <string name="snapshots_before_restore">復元の前</string>
+    <string name="snapshots_before_restore_hint">復元で置き換えられる直前のこのデバイスの履歴</string>
     <string name="snapshots_reload">再読み込み</string>
     <string name="snapshots_restore_title">このスナップショットを復元しますか？</string>
     <string name="snapshots_restore_text">このデバイスの履歴は、%1$s のスナップショット（%2$d 件、作成: %3$s）に置き換えられます。その中にない項目はここで削除され、次回の同期で他のデバイスからも削除されます。現在の履歴のコピーは「前回の復元の前」として残ります。</string>
@@ -241,7 +243,7 @@
     <string name="devices_title">他のデバイス</string>
     <string name="devices_explain">各デバイスは同期フォルダーに自分のファイルを書き込みます。使わなくなったデバイスを削除すると、そのファイルが削除され、そのデバイスが持っていた内容はこのデバイスに残ります。</string>
     <string name="devices_empty">このフォルダーを使っている他のデバイスはまだありません。</string>
-    <string name="devices_last">最終同期 %1$s · %2$d 件</string>
+    <string name="devices_last">最終更新 %1$s · %2$d 件</string>
     <string name="devices_problem_newer">新しいバージョンのアプリで書き込まれました</string>
     <string name="devices_problem_unreadable">ファイルを読み取れません</string>
     <string name="devices_forget">削除</string>
@@ -285,4 +287,5 @@
     <string name="requestTimedOut">リクエストに時間がかかりすぎました。後でもう一度お試しください。</string>
     <string name="askLoadingText">この項目のテキストを読み込んでいます…</string>
     <string name="askWaitingAnswer">回答を待っています…</string>
+    <string name="fileUnavailableDocument">このファイルは別のデバイスにあるか、利用できなくなっています。代わりに要約から回答できます。</string>
 </resources>

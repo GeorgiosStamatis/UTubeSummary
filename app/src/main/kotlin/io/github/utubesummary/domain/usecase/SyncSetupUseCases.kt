@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -200,14 +202,25 @@ class SyncNowUseCase(
         val prefs = preferences.preferencesFlow.first()
         if (!prefs.syncEnabled || prefs.syncDeviceId.isBlank()) return SyncNowResult.NotEnabled
         val device = SyncDevice(prefs.syncDeviceId, prefs.syncDeviceName)
-        val outcome = syncHistory(device)
+        // A cloud folder that does not answer must not hold the single-flight lock for ever.
+        val outcome = try {
+            withTimeout(SYNC_TIMEOUT_MILLIS) { syncHistory(device) }
+        } catch (e: TimeoutCancellationException) {
+            SyncOutcome.Failed(SYNC_TIMEOUT_MESSAGE)
+        }
         when (outcome) {
             is SyncOutcome.Synced -> {
                 preferences.setSyncStatus(clock.nowMillis(), outcome.added, outcome.removed, error = "")
-                // The daily snapshot comes after the sync, so it holds the merged History.
-                snapshots(device)
-                backup(device)
-                afterSync()
+                try {
+                    withTimeout(SYNC_TIMEOUT_MILLIS) {
+                        // The daily snapshot comes after the sync, so it holds the merged History.
+                        snapshots(device)
+                        backup(device)
+                        afterSync()
+                    }
+                } catch (e: TimeoutCancellationException) {
+                    // Best effort: the snapshot is tried again at the next sync.
+                }
             }
 
             is SyncOutcome.Failed ->
@@ -216,6 +229,11 @@ class SyncNowUseCase(
         return SyncNowResult.Done(outcome)
     }
 }
+
+/** A sync that has not finished after this long is given up (the cloud folder does not answer). */
+internal const val SYNC_TIMEOUT_MILLIS = 4 * 60_000L
+
+internal const val SYNC_TIMEOUT_MESSAGE = "The cloud folder did not answer in time."
 
 /** Gives this device another name; the file in the folder is rewritten at the next sync. */
 class RenameSyncDeviceUseCase @Inject constructor(

@@ -264,6 +264,7 @@
     <string name="release_to_switch">Rilascia per cambiare</string>
     <string name="open_in_app">Apri nell\'app</string>
     <string name="fileUnavailable">Impossibile aprire il file. Selezionalo di nuovo o controlla che sia valido.</string>
+    <string name="fileUnavailableDocument">Questo file è su un altro dispositivo o non è più disponibile. Puoi rispondere dal riassunto.</string>
     <string name="tooShort">Il contenuto fornito è troppo breve.</string>
     <string name="skip">Salta</string>
     <string name="tutorial">Tutorial</string>
@@ -307,6 +308,8 @@
     <string name="sync_notice_newer">Aggiorna l’app su %1$s: il suo file è di una versione più recente ed è stato ignorato.</string>
     <string name="sync_notice_newer_unknown">Un file di una versione più recente dell’app è stato ignorato. Aggiorna l’app sugli altri dispositivi.</string>
     <string name="sync_notice_unreadable">Il file %1$s non può essere letto ed è stato ignorato.</string>
+    <string name="sync_notice_clock_ahead">L’orologio di %1$s è avanti di circa %2$d minuti. Imposta data e ora su automatico sui tuoi dispositivi.</string>
+    <string name="sync_notice_duplicate">Il file %1$s è una copia ed è stato saltato. Eliminalo nell’app cloud.</string>
     <string name="sync_turn_off">Disattiva</string>
     <string name="sync_turn_off_title">Disattivare la sincronizzazione?</string>
     <string name="sync_turn_off_text">La cronologia su questo dispositivo e i file nella cartella restano come sono. Potrai riattivare la sincronizzazione più tardi.</string>
@@ -324,8 +327,8 @@
     <string name="snapshots_title">Istantanee</string>
     <string name="snapshots_explain">Una volta al giorno, dopo una sincronizzazione riuscita, una copia della cronologia viene salvata nella cartella di sincronizzazione. Si conservano solo le 3 copie più recenti.</string>
     <string name="snapshots_empty">Non c’è ancora nessuna istantanea. La prima viene scritta dopo la prossima sincronizzazione riuscita.</string>
-    <string name="snapshots_before_restore">Prima dell’ultimo ripristino</string>
-    <string name="snapshots_before_restore_hint">La cronologia che questo dispositivo aveva subito prima di essere sostituita l’ultima volta</string>
+    <string name="snapshots_before_restore">Prima di un ripristino</string>
+    <string name="snapshots_before_restore_hint">La cronologia di questo dispositivo subito prima che un ripristino la sostituisse</string>
     <string name="snapshots_reload">Ricarica</string>
     <string name="snapshots_restore_title">Ripristinare questa istantanea?</string>
     <string name="snapshots_restore_text">La cronologia di questo dispositivo sarà sostituita dall’istantanea del %1$s (%2$d voci, scritta da %3$s). Le voci che non ne fanno parte vengono rimosse qui e, alla prossima sincronizzazione, anche sugli altri dispositivi. Una copia della cronologia attuale resta come «Prima dell’ultimo ripristino».</string>
@@ -342,7 +345,7 @@
     <string name="devices_title">Altri dispositivi</string>
     <string name="devices_explain">Ogni dispositivo scrive il proprio file nella cartella di sincronizzazione. Dimentica un dispositivo che non usi più: il suo file viene eliminato e tutto ciò che aveva resta su questo dispositivo.</string>
     <string name="devices_empty">Nessun altro dispositivo usa ancora questa cartella.</string>
-    <string name="devices_last">Ultima sincronizzazione %1$s · %2$d voci</string>
+    <string name="devices_last">Ultima modifica %1$s · %2$d voci</string>
     <string name="devices_problem_newer">Scritto da una versione più recente dell’app</string>
     <string name="devices_problem_unreadable">Il file non può essere letto</string>
     <string name="devices_forget">Dimentica</string>

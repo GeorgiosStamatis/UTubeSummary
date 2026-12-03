@@ -741,13 +741,13 @@ in the folder do not change) and **Last sync** keeps its old time. Turn on again
 **19.19 `P0` Restore on one device.** On A delete two entries and summarize something new, then open **Snapshots**,
 tap today's snapshot. *Expected:* the dialog names the day, the number of entries and the device, and says that
 entries not in it are removed here and on the other devices; after **Restore** the two entries are back, the new one
-is gone, a message says how many entries were restored, and **Before the last restore** appears first in the list.
+is gone, a message says how many entries were restored, and **Before a restore** (with the date and time) appears first in the list.
 
 **19.20 `P0` The other devices follow.** After 19.19, **Sync now** on B (and on C). *Expected:* B shows exactly the
 restored History: the two entries are back, the new one is gone, pins as in the snapshot; syncing again on A and B
 changes nothing. Something made on B after the restore stays and reaches A.
 
-**19.21 `P1` Undo a restore.** Restore **Before the last restore**, sync both. *Expected:* the History is again as it
+**19.21 `P1` Undo a restore.** Restore **Before a restore** (the newest), sync both. *Expected:* the History is again as it
 was before 19.19 on A and on B.
 
 **19.22 `P1` Restore failures.** (a) Airplane mode, tap a snapshot: a clear "folder cannot be read" message, no crash.
@@ -756,7 +756,7 @@ running (tap **Sync now** and **Restore** quickly): "A sync is running", nothing
 
 **19.23 `P2` Retention.** Change the phone's date forward day by day (or wait): at most one snapshot per day appears;
 only the 3 newest are kept, older ones are deleted (also in the backup folder). The `history-….json` files and
-**Before the last restore** are never deleted.
+the copies **Before a restore** (the last 3) are never deleted by the daily snapshots.
 
 **19.24 `P0` A profile travels.** On A create a profile (or edit a built-in one), **Sync now**, then **Sync now** on B.
 *Expected:* it is in the profile list on B with the same name and prompt; the selected profile of B did not change.
@@ -845,7 +845,7 @@ saved texts to export." and no file.
 the answer ends with "The saved text was cut at its limit…".
 
 **21.6 `P0` Snapshots.** After the first sync of this version, *Snapshots* lists at most 3 daily snapshots (plus
-**Before the last restore** if there is one).
+the copies **Before a restore**, if there are any).
 
 ## 22. Search and sync format (0.4.0)
 
@@ -885,6 +885,28 @@ folder: the check runs, **Sync now** works, the device name is unchanged, no sec
 
 **23.2 `P2` No Android backup.** `adb shell dumpsys backup` (or *Settings → System → Backup*) does not list the app
 as backed up; the app's manifest has `allowBackup="false"` (CI checks this: `ManifestRulesTest`).
+
+## 24. Sync correctness (0.5.0)
+
+**24.1 `P1` A copy of a sync file.** In the Drive app copy your own `history-<id>.json` and name the copy
+`history-<id> (1).json` (or make a copy with the cloud app). **Sync now**. *Expected:* the result says "The file
+history-… (1).json is a copy and was skipped"; the History does not change; *Other devices* does not list the copy.
+Delete the copy afterwards. The same for `snapshot-<date> (1).json`: after the next sync it is gone.
+
+**24.2 `P1` Two restores.** Restore a snapshot, then restore another one. *Expected:* *Snapshots* lists two
+**Before a restore** entries with their date and time, the newest first; restoring the older copy works. After four
+restores only the last three copies are listed.
+
+**24.3 `P2` A document on another device.** Summarize an image or a document on phone A; on phone B (same folder)
+open the entry and ask a question. *Expected:* "This file is on another device or is no longer available." with the
+button to answer from the summary.
+
+**24.4 `P2` The same page twice.** Summarize `https://www.example.com/post/`, then the same page as
+`http://example.com/post?utm_source=x`. *Expected:* one entry in History, with the newer summary (sync off or on).
+
+**24.5 `P2` A clock that is ahead (two devices).** Set the date of B one hour ahead (automatic time off), change
+something on B, **Sync now** on B, then on A. *Expected:* A's result says the clock of B is about 60 minutes ahead.
+Set B's time back to automatic.
 
 ## What the unit tests already cover
 

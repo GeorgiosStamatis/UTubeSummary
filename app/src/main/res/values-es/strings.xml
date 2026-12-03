@@ -267,6 +267,7 @@
     <string name="release_to_switch">Suelta para cambiar</string>
     <string name="open_in_app">Abrir en la app</string>
     <string name="fileUnavailable">No se pudo abrir el archivo. Vuelve a elegirlo o comprueba que sea válido.</string>
+    <string name="fileUnavailableDocument">Este archivo está en otro dispositivo o ya no está disponible. Puedes responder desde el resumen.</string>
     <string name="tooShort">El contenido proporcionado es demasiado corto.</string>
     <string name="tooLong">El contenido proporcionado es demasiado largo.</string>
     <string name="rateLimit">Servidor sobrecargado, inténtalo de nuevo más tarde.</string>
@@ -312,6 +313,8 @@
     <string name="sync_notice_newer">Actualiza la app en %1$s: su archivo es de una versión más reciente y se omitió.</string>
     <string name="sync_notice_newer_unknown">Se omitió un archivo de una versión más reciente de la app. Actualiza la app en tus otros dispositivos.</string>
     <string name="sync_notice_unreadable">El archivo %1$s no se puede leer y se omitió.</string>
+    <string name="sync_notice_clock_ahead">El reloj de %1$s va unos %2$d minutos adelantado. Pon la fecha y la hora en automático en tus dispositivos.</string>
+    <string name="sync_notice_duplicate">El archivo %1$s es una copia y se omitió. Elimínalo en la app de la nube.</string>
     <string name="sync_turn_off">Desactivar</string>
     <string name="sync_turn_off_title">¿Desactivar la sincronización?</string>
     <string name="sync_turn_off_text">Tu historial en este dispositivo y los archivos de la carpeta se quedan como están. Puedes volver a activarla más tarde.</string>
@@ -329,8 +332,8 @@
     <string name="snapshots_title">Instantáneas</string>
     <string name="snapshots_explain">Una vez al día, tras una sincronización correcta, se guarda una copia de tu historial en la carpeta de sincronización. Solo se conservan las 3 copias más recientes.</string>
     <string name="snapshots_empty">Todavía no hay ninguna instantánea. La primera se escribe tras la próxima sincronización correcta.</string>
-    <string name="snapshots_before_restore">Antes de la última restauración</string>
-    <string name="snapshots_before_restore_hint">El historial que tenía este dispositivo justo antes de ser reemplazado por última vez</string>
+    <string name="snapshots_before_restore">Antes de una restauración</string>
+    <string name="snapshots_before_restore_hint">El historial de este dispositivo justo antes de que una restauración lo reemplazara</string>
     <string name="snapshots_reload">Recargar</string>
     <string name="snapshots_restore_title">¿Restaurar esta instantánea?</string>
     <string name="snapshots_restore_text">El historial de este dispositivo se reemplazará por la instantánea del %1$s (%2$d entradas, escrita por %3$s). Las entradas que no estén en ella se eliminarán aquí y, en la próxima sincronización, también en tus otros dispositivos. Se conserva una copia del historial actual como «Antes de la última restauración».</string>
@@ -347,7 +350,7 @@
     <string name="devices_title">Otros dispositivos</string>
     <string name="devices_explain">Cada dispositivo escribe su propio archivo en la carpeta de sincronización. Olvida un dispositivo que ya no usas: se borra su archivo y todo lo que tenía se queda en este dispositivo.</string>
     <string name="devices_empty">Todavía ningún otro dispositivo usa esta carpeta.</string>
-    <string name="devices_last">Última sincronización %1$s · %2$d entradas</string>
+    <string name="devices_last">Último cambio %1$s · %2$d entradas</string>
     <string name="devices_problem_newer">Escrito por una versión más reciente de la app</string>
     <string name="devices_problem_unreadable">No se puede leer el archivo</string>
     <string name="devices_forget">Olvidar</string>

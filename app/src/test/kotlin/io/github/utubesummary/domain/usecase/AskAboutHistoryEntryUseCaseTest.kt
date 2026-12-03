@@ -30,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.Locale
 
@@ -127,6 +128,24 @@ class AskAboutHistoryEntryUseCaseTest {
             )
         ),
     )
+
+    @Test
+    fun `a document whose file is not on this device says so and offers the summary`() = runTest {
+        gateway.extractFailure = FileNotFoundException("content://doc/1")
+
+        val answer = useCase(this)(entry(type = SummaryType.DOCUMENT, sourceLink = "content://doc/1"), emptyList(), "Q?")
+
+        assertTrue((answer as HistoryAnswer.SourceUnavailable).error is SummaryException.DocumentNotHereException)
+    }
+
+    @Test
+    fun `the same failure for another kind of entry keeps the general file message`() = runTest {
+        gateway.extractFailure = FileNotFoundException("x")
+
+        val answer = useCase(this)(entry(), emptyList(), "Q?")
+
+        assertTrue((answer as HistoryAnswer.SourceUnavailable).error is SummaryException.FileUnavailableException)
+    }
 
     @Test
     fun `an answer from a text that was cut at the limit says so`() = runTest {

@@ -247,6 +247,7 @@
     <string name="release_to_switch">Loslassen zum Wechseln</string>
     <string name="open_in_app">In der App öffnen</string>
     <string name="fileUnavailable">Die Datei konnte nicht geöffnet werden. Wähle sie erneut aus oder prüfe, ob sie gültig ist.</string>
+    <string name="fileUnavailableDocument">Diese Datei liegt auf einem anderen Gerät oder ist nicht mehr verfügbar. Du kannst stattdessen aus der Zusammenfassung antworten.</string>
     <string name="history_select_hint">Wähle eine Zusammenfassung, um sie hier zu lesen</string>
     <string name="youtubeExtractionFailed">Dieses YouTube-Video konnte nicht gelesen werden. YouTube hat möglicherweise etwas geändert. Versuche es später erneut oder aktualisiere die App; unter „Details anzeigen“ stehen weitere Informationen.</string>
     <string name="history_update">Aktualisieren</string>
@@ -281,6 +282,8 @@
     <string name="sync_notice_newer">Aktualisiere die App auf %1$s: Die Datei stammt von einer neueren Version und wurde übersprungen.</string>
     <string name="sync_notice_newer_unknown">Eine Datei einer neueren App-Version wurde übersprungen. Aktualisiere die App auf deinen anderen Geräten.</string>
     <string name="sync_notice_unreadable">Die Datei %1$s kann nicht gelesen werden und wurde übersprungen.</string>
+    <string name="sync_notice_clock_ahead">Die Uhr von %1$s geht etwa %2$d Minuten vor. Stelle Datum und Uhrzeit auf deinen Geräten auf automatisch.</string>
+    <string name="sync_notice_duplicate">Die Datei %1$s ist eine Kopie und wurde übersprungen. Lösche sie in der Cloud-App.</string>
     <string name="sync_turn_off">Ausschalten</string>
     <string name="sync_turn_off_title">Synchronisierung ausschalten?</string>
     <string name="sync_turn_off_text">Dein Verlauf auf diesem Gerät und die Dateien im Ordner bleiben unverändert. Du kannst die Synchronisierung später wieder einschalten.</string>
@@ -298,8 +301,8 @@
     <string name="snapshots_title">Schnappschüsse</string>
     <string name="snapshots_explain">Einmal am Tag nach einer erfolgreichen Synchronisierung wird eine Kopie deines Verlaufs im Synchronisierungsordner gespeichert. Aufbewahrt werden nur die 3 neuesten Kopien.</string>
     <string name="snapshots_empty">Es gibt noch keinen Schnappschuss. Der erste wird nach der nächsten erfolgreichen Synchronisierung geschrieben.</string>
-    <string name="snapshots_before_restore">Vor der letzten Wiederherstellung</string>
-    <string name="snapshots_before_restore_hint">Der Verlauf, den dieses Gerät direkt vor dem letzten Ersetzen hatte</string>
+    <string name="snapshots_before_restore">Vor einer Wiederherstellung</string>
+    <string name="snapshots_before_restore_hint">Der Verlauf dieses Geräts unmittelbar bevor eine Wiederherstellung ihn ersetzt hat</string>
     <string name="snapshots_reload">Neu laden</string>
     <string name="snapshots_restore_title">Diesen Schnappschuss wiederherstellen?</string>
     <string name="snapshots_restore_text">Der Verlauf auf diesem Gerät wird durch den Schnappschuss vom %1$s ersetzt (%2$d Einträge, geschrieben von %3$s). Einträge, die darin nicht enthalten sind, werden hier und bei der nächsten Synchronisierung auch auf deinen anderen Geräten entfernt. Eine Kopie des aktuellen Verlaufs bleibt als „Vor der letzten Wiederherstellung“ erhalten.</string>
@@ -316,7 +319,7 @@
     <string name="devices_title">Andere Geräte</string>
     <string name="devices_explain">Jedes Gerät schreibt seine eigene Datei in den Synchronisierungsordner. Vergiss ein Gerät, das du nicht mehr nutzt: Seine Datei wird gelöscht und alles, was es hatte, bleibt auf diesem Gerät.</string>
     <string name="devices_empty">Noch kein anderes Gerät nutzt diesen Ordner.</string>
-    <string name="devices_last">Zuletzt synchronisiert %1$s · %2$d Einträge</string>
+    <string name="devices_last">Zuletzt geändert %1$s · %2$d Einträge</string>
     <string name="devices_problem_newer">Von einer neueren Version der App geschrieben</string>
     <string name="devices_problem_unreadable">Die Datei kann nicht gelesen werden</string>
     <string name="devices_forget">Vergessen</string>

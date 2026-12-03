@@ -14,4 +14,4 @@ data class HistoryDeletion(
 )
 
 /** How long a deletion is remembered: a device that stays offline longer may bring old entries back. */
-const val HISTORY_DELETION_RETENTION_MILLIS: Long = 90L * 24 * 60 * 60 * 1000
+const val HISTORY_DELETION_RETENTION_MILLIS: Long = 365L * 24 * 60 * 60 * 1000

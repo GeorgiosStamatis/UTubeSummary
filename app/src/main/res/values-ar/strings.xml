@@ -181,6 +181,8 @@
     <string name="sync_notice_newer">حدّث التطبيق على %1$s: ملفه من إصدار أحدث وتم تخطيه.</string>
     <string name="sync_notice_newer_unknown">تم تخطي ملف من إصدار أحدث من التطبيق. حدّث التطبيق على أجهزتك الأخرى.</string>
     <string name="sync_notice_unreadable">تعذّرت قراءة الملف %1$s وتم تخطيه.</string>
+    <string name="sync_notice_clock_ahead">ساعة %1$s متقدمة بنحو %2$d دقيقة. اضبط التاريخ والوقت تلقائيًا على أجهزتك.</string>
+    <string name="sync_notice_duplicate">الملف %1$s نسخة مكررة وتم تخطيه. احذفه من تطبيق السحابة.</string>
     <string name="sync_turn_off">إيقاف</string>
     <string name="sync_turn_off_title">إيقاف المزامنة؟</string>
     <string name="sync_turn_off_text">يبقى سجلّك على هذا الجهاز والملفات في المجلد كما هي. يمكنك تشغيل المزامنة مرة أخرى لاحقًا.</string>
@@ -198,8 +200,8 @@
     <string name="snapshots_title">اللقطات</string>
     <string name="snapshots_explain">تُحفظ نسخة من سجلك في مجلد المزامنة مرة واحدة يوميًا بعد مزامنة ناجحة. يتم الاحتفاظ بأحدث 3 نسخ فقط.</string>
     <string name="snapshots_empty">لا توجد لقطة بعد. تُكتب أول لقطة بعد المزامنة الناجحة التالية.</string>
-    <string name="snapshots_before_restore">قبل آخر استرجاع</string>
-    <string name="snapshots_before_restore_hint">السجل الذي كان على هذا الجهاز قبل استبداله آخر مرة مباشرة</string>
+    <string name="snapshots_before_restore">قبل الاستعادة</string>
+    <string name="snapshots_before_restore_hint">سجل هذا الجهاز قبل أن تستبدله الاستعادة مباشرة</string>
     <string name="snapshots_reload">إعادة التحميل</string>
     <string name="snapshots_restore_title">استرجاع هذه اللقطة؟</string>
     <string name="snapshots_restore_text">سيُستبدل السجل على هذا الجهاز بلقطة %1$s (%2$d عنصرًا، كتبها %3$s). تُحذف العناصر غير الموجودة فيها هنا، وعند المزامنة التالية على أجهزتك الأخرى أيضًا. تُحفظ نسخة من السجل الحالي باسم «قبل آخر استرجاع».</string>
@@ -216,7 +218,7 @@
     <string name="devices_title">الأجهزة الأخرى</string>
     <string name="devices_explain">يكتب كل جهاز ملفه الخاص في مجلد المزامنة. انسَ الجهاز الذي لم تعد تستخدمه: يُحذف ملفه ويبقى كل ما كان لديه على هذا الجهاز.</string>
     <string name="devices_empty">لا يستخدم أي جهاز آخر هذا المجلد بعد.</string>
-    <string name="devices_last">آخر مزامنة %1$s · %2$d عنصرًا</string>
+    <string name="devices_last">آخر تغيير %1$s · %2$d مدخلات</string>
     <string name="devices_problem_newer">كُتب بإصدار أحدث من التطبيق</string>
     <string name="devices_problem_unreadable">لا يمكن قراءة الملف</string>
     <string name="devices_forget">نسيان</string>
@@ -260,4 +262,5 @@
     <string name="requestTimedOut">استغرق الطلب وقتًا طويلًا. حاول مرة أخرى لاحقًا.</string>
     <string name="askLoadingText">جارٍ تحميل نص هذا العنصر…</string>
     <string name="askWaitingAnswer">في انتظار الإجابة…</string>
+    <string name="fileUnavailableDocument">هذا الملف موجود على جهاز آخر أو لم يعد متاحًا. يمكنك الإجابة من الملخص بدلًا من ذلك.</string>
 </resources>

@@ -6,13 +6,17 @@ import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
+import io.github.utubesummary.domain.sync.beforeRestoreCopiesToDelete
 import io.github.utubesummary.domain.sync.readSyncFile
 import io.github.utubesummary.domain.sync.writeSyncFile
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.domain.sync.planRestore
 import io.github.utubesummary.domain.sync.snapshotsToKeep
 import io.github.utubesummary.domain.sync.utcDateOf
-import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
+import io.github.utubesummary.model.beforeRestoreFileName
+import io.github.utubesummary.model.beforeRestoreInstant
+import io.github.utubesummary.model.isBeforeRestoreFileName
+import io.github.utubesummary.model.isSnapshotCopyName
 import io.github.utubesummary.model.SnapshotInfo
 import io.github.utubesummary.model.SnapshotSource
 import io.github.utubesummary.model.SyncDevice
@@ -27,6 +31,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.Instant
 import javax.inject.Inject
 
 /**
@@ -66,13 +71,16 @@ internal suspend fun writeDailySnapshot(
     now: Long,
 ) {
     val today = utcDateOf(now)
-    val existing = folder.list().mapNotNull { snapshotDate(it.name) }.toSet()
+    val files = folder.list()
+    val existing = files.mapNotNull { snapshotDate(it.name) }.toSet()
     if (today !in existing) {
         val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
         folder.writeSyncFile(snapshotFileName(today), header, historyRepository)
     }
     val keep = snapshotsToKeep(existing + today)
     existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
+    // Copies of a snapshot that a cloud drive made when two writes met are not listed anywhere: delete them.
+    files.filter { isSnapshotCopyName(it.name) }.forEach { folder.delete(it.name) }
 }
 
 /** What listing the snapshots gave. */
@@ -94,8 +102,10 @@ class ListSnapshotsUseCase @Inject constructor(
             val names = (if (source == SnapshotSource.Sync) folder else backupFolder).list().map { it.name }
             val daily = names.mapNotNull { name -> snapshotDate(name)?.let { SnapshotInfo(name, it, source) } }
                 .sortedByDescending { it.date }
-            // The copy before the last restore is only written into the sync folder.
-            val beforeRestore = names.filter { it == SNAPSHOT_BEFORE_RESTORE_FILE }.map { SnapshotInfo(it, null, source) }
+            // The copies made before a restore are only written into the sync folder; the newest comes first.
+            val beforeRestore = names.filter { isBeforeRestoreFileName(it) }
+                .map { SnapshotInfo(it, null, source, restoredAt = beforeRestoreInstant(it)) }
+                .sortedByDescending { it.restoredAt ?: Instant.MIN }
             SnapshotListResult.Loaded(beforeRestore + daily)
         } catch (e: CancellationException) {
             throw e
@@ -193,7 +203,13 @@ class RestoreSnapshotUseCase @Inject constructor(
         val now = clock.nowMillis()
         val current = historyRepository.getAllSummaries()
         val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
-        folder.writeSyncFile(SNAPSHOT_BEFORE_RESTORE_FILE, header, historyRepository)
+        folder.writeSyncFile(beforeRestoreFileName(Instant.ofEpochMilli(now)), header, historyRepository)
+        // Only the newest few copies are kept; failing to delete an old one never stops the restore.
+        try {
+            beforeRestoreCopiesToDelete(folder.list().map { it.name }).forEach { folder.delete(it) }
+        } catch (e: IOException) {
+            // Tried again at the next restore.
+        }
 
         val plan = planRestore(current, snapshot.entries.mapNotNull { it.toHistorySummary() }, now)
         historyRepository.restoreHistory(plan.upserts, plan.deleteIds, plan.deletions)

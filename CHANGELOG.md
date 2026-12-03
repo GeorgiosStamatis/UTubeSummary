@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+### Changed
+
+- Sync: copies of sync files made by a cloud drive are reported, not merged; a sync that gets no answer from the cloud ends after 4 minutes; a device with a clock that is ahead is reported
+- Deletions are remembered for a year; Devices shows "Last changed"
+- The last 3 restores keep their copy, with date and time
+- The same web page under another form of its link is one entry; a document from another device says so
+
 ## [0.4.1] - 2026-12-03
 
 ### Changed

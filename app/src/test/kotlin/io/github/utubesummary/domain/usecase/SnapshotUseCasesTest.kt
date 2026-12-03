@@ -3,6 +3,7 @@ package io.github.utubesummary.domain.usecase
 import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
+import io.github.utubesummary.model.beforeRestoreFileName
 import io.github.utubesummary.model.SnapshotSource
 import io.github.utubesummary.model.SyncDevice
 import io.github.utubesummary.model.SyncFile
@@ -18,8 +19,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -101,6 +104,21 @@ class SnapshotUseCasesTest {
     }
 
     @Test
+    fun `copies of a snapshot that a cloud drive made are deleted`() = runTest {
+        folder.plant(daily(today), "today")
+        folder.plant("snapshot-2026-11-29 (1).json", "copy")
+        folder.plant("snapshot-2026-11-29 copy.json", "copy")
+        folder.plant(beforeRestoreFileName(Instant.ofEpochSecond(1_700_000_000)), "restore copy")
+
+        snapshotUseCase()(device)
+
+        assertEquals(
+            setOf(daily(today), beforeRestoreFileName(Instant.ofEpochSecond(1_700_000_000))),
+            folder.files.keys.toSet(),
+        )
+    }
+
+    @Test
     fun `the copy before the last restore is not deleted by the retention`() = runTest {
         folder.plant(SNAPSHOT_BEFORE_RESTORE_FILE, "safety copy")
         (1..9).forEach { folder.plant(daily(LocalDate.of(2026, 11, it)), "old") }
@@ -131,20 +149,26 @@ class SnapshotUseCasesTest {
     // --- listing ---
 
     @Test
-    fun `the list shows the copy before the last restore first and then the days, newest first`() = runTest {
+    fun `the list shows the copies made before a restore first, newest first, and then the days, newest first`() = runTest {
+        val older = beforeRestoreFileName(Instant.parse("2026-11-20T10:00:00Z"))
+        val newer = beforeRestoreFileName(Instant.parse("2026-11-25T08:30:15Z"))
         folder.plant(daily(LocalDate.of(2026, 11, 3)), "x")
         folder.plant(daily(LocalDate.of(2026, 11, 28)), "x")
         folder.plant(SNAPSHOT_BEFORE_RESTORE_FILE, "x")
+        folder.plant(older, "x")
+        folder.plant(newer, "x")
         folder.plant("history-abc.json", "x")
         folder.plant("notes.txt", "x")
 
         val result = ListSnapshotsUseCase(folder, backupFolder, dispatcher())() as SnapshotListResult.Loaded
 
         assertEquals(
-            listOf(SNAPSHOT_BEFORE_RESTORE_FILE, daily(LocalDate.of(2026, 11, 28)), daily(LocalDate.of(2026, 11, 3))),
+            listOf(newer, older, SNAPSHOT_BEFORE_RESTORE_FILE, daily(LocalDate.of(2026, 11, 28)), daily(LocalDate.of(2026, 11, 3))),
             result.snapshots.map { it.fileName },
         )
-        assertTrue(result.snapshots.first().isBeforeRestore)
+        assertEquals(Instant.parse("2026-11-25T08:30:15Z"), result.snapshots.first().restoredAt)
+        assertNull(result.snapshots[2].restoredAt)
+        assertTrue(result.snapshots.take(3).all { it.isBeforeRestore })
         assertFalse(result.snapshots.last().isBeforeRestore)
     }
 

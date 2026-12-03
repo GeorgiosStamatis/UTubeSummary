@@ -1,7 +1,11 @@
 package io.github.utubesummary.model
 
 import kotlinx.serialization.Serializable
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 /**
  * The version of the sync file format this app writes (2: JSON Lines, one object per line, ending in a footer
@@ -121,14 +125,43 @@ fun syncFileName(deviceId: String): String = "history-$deviceId.json"
 
 private val syncFileNamePattern = Regex("""history-.+\.json""")
 
-/** Whether [fileName] looks like the History file of some device. */
+/** Whether [fileName] looks like the History file of some device (or a copy of one made by a cloud drive). */
 fun isSyncFileName(fileName: String): Boolean = syncFileNamePattern.matches(fileName)
+
+private val deviceFilePattern = Regex("""history-([A-Za-z0-9]+)\.json""")
+
+/**
+ * The device id in the name of a device's own file (`history-<id>.json`), or null for any other name, such as a
+ * copy a cloud drive made (`history-abc (1).json`, `history-abc copy.json`).
+ */
+fun syncFileDeviceId(fileName: String): String? = deviceFilePattern.matchEntire(fileName)?.groupValues?.get(1)
+
+private val snapshotCopyPattern = Regex("""snapshot-\d{4}-\d{2}-\d{2}(?: \(\d+\)| copy[^.]*)\.json""")
+
+/** Whether [fileName] is a copy of a daily snapshot that a cloud drive made (`snapshot-2026-12-03 (1).json`). */
+fun isSnapshotCopyName(fileName: String): Boolean = snapshotCopyPattern.matches(fileName)
 
 /** The copy of the whole History that is written once a day, so a mistake can be undone. */
 fun snapshotFileName(date: LocalDate): String = "snapshot-$date.json"
 
-/** The copy of the History made just before a restore replaced it (only the last one is kept). */
+/** The copy of the History made just before a restore, as older versions wrote it (one file, overwritten). */
 const val SNAPSHOT_BEFORE_RESTORE_FILE = "snapshot-before-restore.json"
+
+private val beforeRestoreFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss").withZone(ZoneOffset.UTC)
+private val beforeRestorePattern = Regex("""snapshot-before-restore-(\d{4}-\d{2}-\d{2}-\d{6})\.json""")
+
+/** The name of the copy made just before a restore at [at]; the last few of them are kept. */
+fun beforeRestoreFileName(at: Instant): String = "snapshot-before-restore-${beforeRestoreFormat.format(at)}.json"
+
+/** When the restore of the copy named [fileName] happened (UTC), or null when it is not such a name. */
+fun beforeRestoreInstant(fileName: String): Instant? =
+    beforeRestorePattern.matchEntire(fileName)?.groupValues?.get(1)?.let {
+        runCatching { LocalDateTime.parse(it, beforeRestoreFormat).toInstant(ZoneOffset.UTC) }.getOrNull()
+    }
+
+/** Whether [fileName] is a copy made before a restore: the old single file or one with a time in its name. */
+fun isBeforeRestoreFileName(fileName: String): Boolean =
+    fileName == SNAPSHOT_BEFORE_RESTORE_FILE || beforeRestoreInstant(fileName) != null
 
 private val snapshotFileNamePattern = Regex("""snapshot-(\d{4}-\d{2}-\d{2})\.json""")
 

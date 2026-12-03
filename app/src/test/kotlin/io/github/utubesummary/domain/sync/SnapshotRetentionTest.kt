@@ -1,11 +1,18 @@
 package io.github.utubesummary.domain.sync
 
 import io.github.utubesummary.model.SNAPSHOT_BEFORE_RESTORE_FILE
+import io.github.utubesummary.model.beforeRestoreFileName
+import io.github.utubesummary.model.beforeRestoreInstant
+import io.github.utubesummary.model.isBeforeRestoreFileName
+import io.github.utubesummary.model.isSnapshotCopyName
 import io.github.utubesummary.model.snapshotDate
 import io.github.utubesummary.model.snapshotFileName
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -71,5 +78,48 @@ class SnapshotRetentionTest {
 
         assertEquals(day(2026, 11, 29), utcDateOf(endOfDay - 1))
         assertEquals(day(2026, 11, 30), utcDateOf(endOfDay))
+    }
+
+    @Test
+    fun `a copy made before a restore carries its time in its name`() {
+        val at = Instant.parse("2026-12-03T09:05:07Z")
+
+        val name = beforeRestoreFileName(at)
+
+        assertEquals("snapshot-before-restore-2026-12-03-090507.json", name)
+        assertEquals(at, beforeRestoreInstant(name))
+        assertTrue(isBeforeRestoreFileName(name))
+        assertTrue(isBeforeRestoreFileName(SNAPSHOT_BEFORE_RESTORE_FILE))
+        assertNull(beforeRestoreInstant(SNAPSHOT_BEFORE_RESTORE_FILE))
+        assertNull(snapshotDate(name))
+        assertFalse(isBeforeRestoreFileName("snapshot-2026-12-03.json"))
+        assertFalse(isBeforeRestoreFileName("snapshot-before-restore-2026-13-45-999999.json"))
+    }
+
+    @Test
+    fun `all but the three newest copies made before a restore can be deleted, the old single copy first`() {
+        val names = (1..4).map { beforeRestoreFileName(Instant.parse("2026-12-0${it}T10:00:00Z")) } +
+            SNAPSHOT_BEFORE_RESTORE_FILE + "snapshot-2026-12-01.json"
+
+        val doomed = beforeRestoreCopiesToDelete(names)
+
+        assertEquals(setOf(SNAPSHOT_BEFORE_RESTORE_FILE, beforeRestoreFileName(Instant.parse("2026-12-01T10:00:00Z"))), doomed.toSet())
+    }
+
+    @Test
+    fun `three copies or fewer are all kept`() {
+        val names = listOf(SNAPSHOT_BEFORE_RESTORE_FILE, beforeRestoreFileName(Instant.parse("2026-12-01T10:00:00Z")))
+
+        assertTrue(beforeRestoreCopiesToDelete(names).isEmpty())
+    }
+
+    @Test
+    fun `copies of a snapshot made by a cloud drive are recognised`() {
+        assertTrue(isSnapshotCopyName("snapshot-2026-12-03 (1).json"))
+        assertTrue(isSnapshotCopyName("snapshot-2026-12-03 (12).json"))
+        assertTrue(isSnapshotCopyName("snapshot-2026-12-03 copy.json"))
+        assertFalse(isSnapshotCopyName("snapshot-2026-12-03.json"))
+        assertFalse(isSnapshotCopyName("snapshot-before-restore.json"))
+        assertFalse(isSnapshotCopyName("history-abc (1).json"))
     }
 }

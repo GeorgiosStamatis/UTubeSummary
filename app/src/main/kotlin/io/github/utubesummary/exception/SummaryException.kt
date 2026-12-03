@@ -123,6 +123,11 @@ sealed class SummaryException(message: String) : Exception(message) {
         override fun getUserMessageResId(apiKey: String?) = R.string.fileUnavailable
     }
 
+    /** The file of a document entry is on another device (or gone): only the stored summary can answer. */
+    class DocumentNotHereException : SummaryException("The file is on another device or no longer available.") {
+        override fun getUserMessageResId(apiKey: String?) = R.string.fileUnavailableDocument
+    }
+
     class NoKeyException : SummaryException("API key is not set.") {
         override fun getUserMessageResId(apiKey: String?) = R.string.noKey
     }

@@ -10,6 +10,7 @@ import io.github.utubesummary.model.SyncDeviceInfo
 import io.github.utubesummary.model.SyncDeviceProblem
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.isSyncFileName
+import io.github.utubesummary.model.syncFileDeviceId
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.model.toHistoryDeletion
 import kotlinx.coroutines.CancellationException
@@ -36,9 +37,9 @@ class ListSyncDevicesUseCase @Inject constructor(
         try {
             val ownName = syncFileName(preferences.preferencesFlow.first().syncDeviceId)
             val devices = folder.list()
-                .filter { isSyncFileName(it.name) && it.name != ownName }
+                .filter { isSyncFileName(it.name) && it.name != ownName && syncFileDeviceId(it.name) != null }
                 .sortedBy { it.name }
-                .map { file -> describe(file.name) }
+                .mapNotNull { file -> describe(file.name) }
                 .sortedByDescending { it.writtenAt }
             SyncDevicesResult.Loaded(devices)
         } catch (e: CancellationException) {
@@ -48,9 +49,10 @@ class ListSyncDevicesUseCase @Inject constructor(
         }
     }
 
-    private suspend fun describe(fileName: String): SyncDeviceInfo =
+    /** The device that wrote [fileName], or null when the file belongs to another device than its name says (a copy). */
+    private suspend fun describe(fileName: String): SyncDeviceInfo? =
         when (val read = SyncFileCodec.decode(folder.read(fileName))) {
-            is SyncFileReadResult.Ok -> SyncDeviceInfo(
+            is SyncFileReadResult.Ok -> if (read.file.deviceId != syncFileDeviceId(fileName)) null else SyncDeviceInfo(
                 fileName = fileName,
                 deviceName = read.file.deviceName,
                 writtenAt = read.file.writtenAt,

@@ -14,6 +14,7 @@ import io.github.utubesummary.model.SyncNotice
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.syncFileName
+import io.github.utubesummary.model.toSyncEntry
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
@@ -225,7 +226,96 @@ class SyncHistoryUseCaseTest {
     }
 
     @Test
-    fun `deletions older than 90 days are forgotten and no longer published`() = runTest {
+    fun `a copy of a device file that a cloud drive made is reported and not merged`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        tablet.history.items += syncEntry(a, syncResult("from the tablet", at = 10), id = "t1")
+        tablet.sync()
+        // A copy with entries that the real file does not have must not be merged.
+        val copy = SyncFileCodec.encode(
+            SyncFile(deviceId = "tablet", deviceName = "Tablet", writtenAt = 5, entries = listOf(syncEntry(b, syncResult("copy only", at = 20)).toSyncEntry()))
+        )
+        folder.plant("history-tablet (1).json", copy)
+
+        val outcome = phone.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(added = 1, removed = 0, notices = listOf(SyncNotice.DuplicateFile("history-tablet (1).json"))),
+            outcome,
+        )
+        assertEquals(setOf(historyEntryKey(syncEntry(a, syncResult("x", at = 1)))), phone.history.items.mapNotNull { historyEntryKey(it) }.toSet())
+    }
+
+    @Test
+    fun `a copy of this device's own file is reported too`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        phone.sync()
+        folder.plant("history-phone copy.json", folder.files.getValue(syncFileName("phone")))
+
+        val outcome = phone.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(added = 0, removed = 0, notices = listOf(SyncNotice.DuplicateFile("history-phone copy.json"))),
+            outcome,
+        )
+    }
+
+    @Test
+    fun `a file whose header names another device than its file name is reported as a copy`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        folder.plant(syncFileName("tablet"), SyncFileCodec.encode(SyncFile(deviceId = "someoneelse", deviceName = "X", writtenAt = 1)))
+
+        val outcome = phone.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(added = 0, removed = 0, notices = listOf(SyncNotice.DuplicateFile(syncFileName("tablet")))),
+            outcome,
+        )
+    }
+
+    @Test
+    fun `a device whose clock is ahead is reported`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        tablet.history.items += syncEntry(a, syncResult("t", at = 10), id = "t1")
+        clock.now = 1_000_000L + 3_600_000L
+        tablet.sync()
+        clock.now = 1_000_000L
+
+        val outcome = phone.sync()
+
+        assertEquals(
+            SyncOutcome.Synced(added = 1, removed = 0, notices = listOf(SyncNotice.ClockAhead("Tablet", 60))),
+            outcome,
+        )
+    }
+
+    @Test
+    fun `a small difference between the clocks is not reported`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        tablet.history.items += syncEntry(a, syncResult("t", at = 10), id = "t1")
+        clock.now = 1_000_000L + 5 * 60_000L
+        tablet.sync()
+        clock.now = 1_000_000L
+
+        assertEquals(SyncOutcome.Synced(added = 1, removed = 0, notices = emptyList()), phone.sync())
+    }
+
+    @Test
+    fun `a device whose clock is behind cannot be told from an idle one and is not reported`() = runTest {
+        val phone = Device("phone", "Phone", this)
+        val tablet = Device("tablet", "Tablet", this)
+        tablet.history.items += syncEntry(a, syncResult("t", at = 10), id = "t1")
+        clock.now = 1_000_000L - 3_600_000L
+        tablet.sync()
+        clock.now = 1_000_000L
+
+        assertEquals(SyncOutcome.Synced(added = 1, removed = 0, notices = emptyList()), phone.sync())
+    }
+
+    @Test
+    fun `deletions are remembered for a year and forgotten after that`() = runTest {
         val phone = Device("phone", "Phone", this)
         phone.history.items += syncEntry(a, syncResult("summary", at = 10), id = "p1")
         phone.history.nowMillis = clock.now

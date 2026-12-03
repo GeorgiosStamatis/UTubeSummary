@@ -581,7 +581,7 @@ Deleting an entry deletes its saved text. A text longer than the limit is cut; a
 
 **Storage.** *Settings → Storage* shows what the app keeps on the phone: the History database, the saved texts and
 the images (thumbnails and icons, up to 150 MB, with **Clear image cache**). At every start the app also tidies up:
-it forgets deletions older than 90 days, deletes saved texts of entries that no longer exist and compacts the database
+it forgets deletions older than a year, deletes saved texts of entries that no longer exist and compacts the database
 when more than a fifth of its file (or 5 MB) is free space left by deleted entries.
 
 ### 8.8 Export and import
@@ -602,7 +602,7 @@ tablets) through a folder of your own cloud drive. It is **off** until you turn 
    their summaries, links, pasted text and pins, and the entries you deleted. API keys, settings and thumbnails are
    never written. The files are readable text files (one JSON object per line; the last line shows that the file is complete, so a file that was cut off is skipped and rewritten by its device), and anyone who can open that cloud account can read them. Older versions of the app (before 0.4.0) cannot read them: update every device.
 2. Tap **Turn on**, give the device a name (for example **Phone**; empty uses the phone model) and tap **Choose
-   folder**. In the picker open **Google Drive** (or **OneDrive**, **Dropbox**), create or open a folder such as
+   folder**. In the picker open **Google Drive** (OneDrive and Dropbox should work through the same picker but are untested), create or open a folder such as
    *UTubeSummary sync*, and choose **Use this folder** and **Allow**. The cloud app must be installed and signed in.
 3. The app checks the folder (it writes, lists, reads back and removes a small test file) and then runs the first
    sync. **Checking the folder and syncing…** goes away and the screen shows the result.
@@ -617,7 +617,7 @@ tablets) through a folder of your own cloud drive. It is **off** until you turn 
 
 How devices are merged: entries of the same video, article or text become one entry; the **newest summary** wins
 (whatever its profile, language or length) and the other one is dropped; the latest pin or unpin wins; a
-deletion removes what was made before it (and is remembered for about 90 days), but a summary made afterwards
+deletion removes what was made before it (and is remembered for a year), but a summary made afterwards
 brings the entry back.
 
 **Snapshots and Restore.** After a successful sync, once a day, the app also saves a dated copy of your whole History
@@ -626,8 +626,9 @@ app, so a mistake that you notice after more than 3 days can only be undone from
 to **Restore** it: the dialog names the day, the number of entries and the device that wrote it, and says what
 happens. **Restore replaces the History of this device with the snapshot, and at the next sync (it runs at once) your
 other devices follow:** entries that are not in the snapshot disappear everywhere. Before it replaces anything the
-app keeps the History you had as **Before the last restore** (the list shows it first), so a wrong restore can be
-undone by restoring that copy; only the copy of the last restore is kept. Entries that were only on a device that had
+app keeps the History you had as **Before a restore** with the date and time of the restore (the list shows these
+first, newest first), so a wrong restore can be undone by restoring that copy; the copies of the last 3 restores are
+kept. Entries that were only on a device that had
 not synced yet are not lost, and anything made after the restore is kept. Snapshots are plain, readable files like the
 device files: delete any of them in the cloud drive whenever you want.
 
@@ -643,7 +644,7 @@ is lost, and what that device had deleted keeps travelling. If that device is st
 its next sync and comes back.
 
 **Backup folder (a second cloud).** *Sync between devices → Backup folder* lets you choose another folder, for
-example in OneDrive or Dropbox or a second Google account, that receives the same daily snapshots (the 3 newest,
+example in OneDrive or Dropbox (untested) or a second Google account, that receives the same daily snapshots (the 3 newest,
 once a day, after a successful sync). The folder is checked first and cannot be the sync folder. If the
 sync folder is ever lost, open **Snapshots**: the backup folder's snapshots are listed in their own section and can
 be restored in the same way. **Stop backing up** keeps the files that are already there.
@@ -796,6 +797,9 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **The summary is outdated** | Open the entry in History and tap **Update**. |
 | **The app cannot write in this folder** / **This folder does not show the files…** / **The folder cannot be reached** (Sync) | Open the cloud app (Google Drive…) and check it is signed in and the folder still exists; choose the folder again (**Choose folder again**) or another folder. |
 | **Access lost: tap to choose the folder again** (Sync screen, Folder or Backup folder) | Android no longer lets the app use the folder (after a restore, a revoked permission or a removed cloud app). Tap the row and choose the folder again; sync stays on and keeps its device name. |
+| **The file … is a copy and was skipped** (Sync result) | A cloud drive made a copy of a sync file (`history-….json` with "(1)" or "copy" in the name) or the file belongs to another device than its name says. The app does not merge it. Delete the copy in the cloud app. |
+| **The clock of … is about N minutes ahead** (Sync result) | That device's date or time is wrong, and with a clock that is ahead its changes win conflicts it should lose. Set the date and time to **automatic** on every device (the time zone does not matter: the app compares absolute times). |
+| **The cloud folder did not answer in time.** (Sync screen) | The cloud app did not answer for 4 minutes (offline, signed out, stuck). Nothing was changed on this device; the next sync tries again. |
 | **Sync failed: …** | The folder was not reachable (offline, signed out, folder removed). Nothing was changed on this device; the next automatic sync tries again, or tap **Sync now**. |
 | **Restore failed: …** / **A sync is running…** / **Turn sync on first.** | Restore needs sync to be on and no sync running; the copy of the current History has to be written first, so the folder must be reachable and writable. Nothing was changed on this device; try again in a moment. |
 | **Backup failed: …** (Sync screen, Backup folder) | The backup folder was not reachable (offline, signed out, folder removed). The sync itself is not affected; the next sync tries again, or choose the folder again. |

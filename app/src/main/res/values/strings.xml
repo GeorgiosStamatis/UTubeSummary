@@ -271,6 +271,7 @@
 
     <!-- File access -->
     <string name="fileUnavailable">The file could not be opened. Pick it again, or check that it is a valid file.</string>
+    <string name="fileUnavailableDocument">This file is on another device or is no longer available. You can answer from the summary instead.</string>
     <string name="history_select_hint">Select a summary to read it here</string>
     <string name="youtubeExtractionFailed">Could not read this YouTube video. YouTube may have changed something. Try again later or update the app; “Show details” has more information.</string>
     <string name="history_update">Update</string>
@@ -305,6 +306,8 @@
     <string name="sync_notice_newer">Update the app on %1$s: its file is from a newer version and was skipped.</string>
     <string name="sync_notice_newer_unknown">A file from a newer version of the app was skipped. Update the app on your other devices.</string>
     <string name="sync_notice_unreadable">The file %1$s cannot be read and was skipped.</string>
+    <string name="sync_notice_clock_ahead">The clock of %1$s is about %2$d minutes ahead. Set the date and time to automatic on your devices.</string>
+    <string name="sync_notice_duplicate">The file %1$s is a copy and was skipped. Delete it in the cloud app.</string>
     <string name="sync_turn_off">Turn off</string>
     <string name="sync_turn_off_title">Turn off sync?</string>
     <string name="sync_turn_off_text">Your History on this device and the files in the folder stay as they are. You can turn sync on again later.</string>
@@ -322,8 +325,8 @@
     <string name="snapshots_title">Snapshots</string>
     <string name="snapshots_explain">A copy of your History is saved in the sync folder once a day, after a successful sync. Only the 3 newest copies are kept.</string>
     <string name="snapshots_empty">There is no snapshot yet. The first one is written after the next successful sync.</string>
-    <string name="snapshots_before_restore">Before the last restore</string>
-    <string name="snapshots_before_restore_hint">The History this device had just before it was last replaced</string>
+    <string name="snapshots_before_restore">Before a restore</string>
+    <string name="snapshots_before_restore_hint">The History this device had just before a restore replaced it</string>
     <string name="snapshots_reload">Reload</string>
     <string name="snapshots_restore_title">Restore this snapshot?</string>
     <string name="snapshots_restore_text">The History on this device is replaced with the snapshot of %1$s (%2$d entries, written by %3$s). Entries that are not in it are removed here and, at the next sync, on your other devices too. A copy of the current History is kept as “Before the last restore”.</string>
@@ -340,7 +343,7 @@
     <string name="devices_title">Other devices</string>
     <string name="devices_explain">Each device writes its own file into the sync folder. Forget a device you no longer use: its file is deleted and everything it had stays on this device.</string>
     <string name="devices_empty">No other device uses this folder yet.</string>
-    <string name="devices_last">Last synced %1$s · %2$d entries</string>
+    <string name="devices_last">Last changed %1$s · %2$d entries</string>
     <string name="devices_problem_newer">Written by a newer version of the app</string>
     <string name="devices_problem_unreadable">The file cannot be read</string>
     <string name="devices_forget">Forget</string>

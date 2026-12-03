@@ -242,6 +242,8 @@
     <string name="sync_notice_newer">请更新 %1$s 上的应用：其文件来自更新的版本，已被跳过。</string>
     <string name="sync_notice_newer_unknown">已跳过来自更新版本应用的文件。请更新其他设备上的应用。</string>
     <string name="sync_notice_unreadable">无法读取文件 %1$s，已跳过。</string>
+    <string name="sync_notice_clock_ahead">%1$s 的时钟快了约 %2$d 分钟。请在你的设备上将日期和时间设为自动。</string>
+    <string name="sync_notice_duplicate">文件 %1$s 是副本，已被跳过。请在云应用中删除它。</string>
     <string name="sync_turn_off">关闭</string>
     <string name="sync_turn_off_title">关闭同步？</string>
     <string name="sync_turn_off_text">此设备上的历史记录和文件夹中的文件将保持不变。你以后可以再次开启同步。</string>
@@ -259,8 +261,8 @@
     <string name="snapshots_title">快照</string>
     <string name="snapshots_explain">每天在一次成功同步之后，会在同步文件夹中保存一份历史记录副本。仅保留最新的 3 份副本。</string>
     <string name="snapshots_empty">还没有快照。第一个快照会在下一次成功同步后写入。</string>
-    <string name="snapshots_before_restore">上次恢复之前</string>
-    <string name="snapshots_before_restore_hint">此设备在上次被替换之前的历史记录</string>
+    <string name="snapshots_before_restore">恢复之前</string>
+    <string name="snapshots_before_restore_hint">此设备在恢复替换之前的历史记录</string>
     <string name="snapshots_reload">重新加载</string>
     <string name="snapshots_restore_title">恢复此快照？</string>
     <string name="snapshots_restore_text">此设备上的历史记录将被 %1$s 的快照替换（%2$d 条记录，由 %3$s 写入）。不在其中的条目会在此处删除，并在下次同步时从你的其他设备上一并删除。当前历史记录的副本会保留为“上次恢复之前”。</string>
@@ -277,7 +279,7 @@
     <string name="devices_title">其他设备</string>
     <string name="devices_explain">每台设备都会向同步文件夹写入自己的文件。忘记不再使用的设备：它的文件会被删除，它拥有的所有内容仍保留在此设备上。</string>
     <string name="devices_empty">还没有其他设备使用此文件夹。</string>
-    <string name="devices_last">上次同步 %1$s · %2$d 条记录</string>
+    <string name="devices_last">最后更改 %1$s · %2$d 条记录</string>
     <string name="devices_problem_newer">由更新版本的应用写入</string>
     <string name="devices_problem_unreadable">无法读取该文件</string>
     <string name="devices_forget">忘记</string>
@@ -321,4 +323,5 @@
     <string name="requestTimedOut">请求耗时过长。请稍后再试。</string>
     <string name="askLoadingText">正在加载此条目的文本…</string>
     <string name="askWaitingAnswer">正在等待回答…</string>
+    <string name="fileUnavailableDocument">此文件在另一台设备上，或已不可用。你可以改为根据摘要回答。</string>
 </resources>

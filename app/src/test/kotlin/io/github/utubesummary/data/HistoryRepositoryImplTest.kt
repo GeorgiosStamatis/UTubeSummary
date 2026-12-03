@@ -57,11 +57,8 @@ class HistoryRepositoryImplTest {
             return rows.values.filter { it.sourceLink == link }.sortedByDescending { it.createdOn }
         }
 
-        override suspend fun getAllBySourceLinkContaining(fragment: String): List<HistoryEntity> {
-            // The fragment arrives escaped for LIKE; the ids used in tests have no wildcards.
-            val plain = fragment.replace("\\_", "_").replace("\\%", "%").replace("\\\\", "\\")
-            return rows.values.filter { it.sourceLink?.contains(plain) == true }.sortedByDescending { it.createdOn }
-        }
+        override suspend fun getAllLinks(): List<HistoryLinkRow> =
+            rows.values.mapNotNull { row -> row.sourceLink?.let { HistoryLinkRow(row.id, it) } }
 
         override suspend fun getAllBySourceText(text: String): List<HistoryEntity> =
             rows.values.filter { it.sourceText == text }
@@ -180,6 +177,29 @@ class HistoryRepositoryImplTest {
         assertEquals(1, dao.rows.size)
         val row = dao.rows.values.single()
         assertEquals(listOf("real"), row.lengthResults!!.values.map { it.summary })
+    }
+
+    @Test
+    fun `a new summary of a web page under another form of its link replaces the old entry`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+
+        repository.addSummary(summary(SummaryLength.MEDIUM, "first", link = "https://www.example.com/post/"))
+        repository.addSummary(summary(SummaryLength.MEDIUM, "second", link = "http://example.com/post?utm_source=x#top"))
+
+        assertEquals(1, dao.rows.size)
+        assertEquals("second", dao.rows.values.single().lengthResults!!.getValue(SummaryLength.MEDIUM).summary)
+    }
+
+    @Test
+    fun `two different pages stay two entries`() = runTest {
+        val dao = FakeHistoryDao()
+        val repository = HistoryRepositoryImpl(dao)
+
+        repository.addSummary(summary(SummaryLength.MEDIUM, "one", link = "https://example.com/one"))
+        repository.addSummary(summary(SummaryLength.MEDIUM, "two", link = "https://example.com/two?page=2"))
+
+        assertEquals(2, dao.rows.size)
     }
 
     @Test
