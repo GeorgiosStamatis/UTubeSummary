@@ -79,7 +79,7 @@ fun createSummarizationStrategy(
         val contentExtractorSubgraph by subgraph<SummarySource, ExtractedPayload>("content_extractor") {
             val nodeExtractArticle by node<SummarySource.Article, ExtractedPayload>("extract_article") { source ->
                 val content = try {
-                    articleExtractorTool.execute(Article(source.url))
+                    withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) { articleExtractorTool.execute(Article(source.url)) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -90,7 +90,9 @@ fun createSummarizationStrategy(
 
             val nodeExtractYoutube by node<SummarySource.Video, ExtractedPayload>("extract_youtube") { source ->
                 val content = try {
-                    youTubeTranscriptTool.execute(YouTubeTranscript(source.url, preferredTranscriptLanguage))
+                    withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) {
+                        youTubeTranscriptTool.execute(YouTubeTranscript(source.url, preferredTranscriptLanguage))
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -101,7 +103,7 @@ fun createSummarizationStrategy(
 
             val nodeExtractBiliBili by node<SummarySource.Video, ExtractedPayload>("extract_bilibili") { source ->
                 val content = try {
-                    bilibiliSubtitleTool.execute(BiliBiliVideo(source.url))
+                    withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) { bilibiliSubtitleTool.execute(BiliBiliVideo(source.url)) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -112,7 +114,7 @@ fun createSummarizationStrategy(
 
             val nodeExtractFile by node<SummarySource.Document, ExtractedPayload>("extract_file") { source ->
                 val content = try {
-                    fileExtractorTool.execute(File(source.uri))
+                    withRequestTimeout(FILE_EXTRACTION_TIMEOUT_MILLIS) { fileExtractorTool.execute(File(source.uri)) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -184,10 +186,12 @@ fun createSummarizationStrategy(
                     model.supports(LLMCapability.Schema.JSON.Basic)
 
             // Free-form mode lets the system prompt (profile) define the output format.
-            val result = if (structuredOutput && supportsStructured) {
-                requestStructuredSummary(llm, textToSummarize, model)
-            } else {
-                requestPlainTextSummary(llm, textToSummarize)
+            val result = withRequestTimeout(MODEL_TIMEOUT_MILLIS) {
+                if (structuredOutput && supportsStructured) {
+                    requestStructuredSummary(llm, textToSummarize, model)
+                } else {
+                    requestPlainTextSummary(llm, textToSummarize)
+                }
             }
 
             val summaryText = result.summaryText

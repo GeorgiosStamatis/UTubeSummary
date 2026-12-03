@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-03
+
+### Changed
+
+- A summary no longer waits forever: it stops with "The request took too long" after 1 minute of fetching a video or page, 3 minutes for a document or image, or 10 minutes for the model's answer
+
 ## [0.6.0] - 2026-12-03
 
 ### Changed
