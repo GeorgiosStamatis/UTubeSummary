@@ -928,6 +928,24 @@ is now 1 MB), and under the box "The whole text (about N tokens) is sent with ea
 long text. *Expected:* the answer comes with the "shortened" note (retry with half the text), or the clear error
 "too long for the selected model".
 
+## 26. Smoke test: screen tour and timeouts (0.6.1)
+
+**26.1 `P2` The CI tour.** The Release smoke test (every push to `main`, or *Run workflow*) starts the release APK of
+**both flavors** (gms and standalone) on an emulator, leaves the onboarding with **Skip**, opens **History**,
+**Settings**, **Sync between devices** and **Storage** by tapping and checks after every step that the app did not
+crash (`.github/scripts/tour-test.sh`); the gms job then runs the upgrade test. The log lines "History opened",
+"Settings opened", "Sync opened", "Storage opened" and "Screen tour OK" must be there. The tour finds buttons by their
+English text: when a text of one of these screens changes, change the same text in `tour-test.sh`. The script prints
+the texts that are on the screen when a step fails.
+
+**26.2 `P2` Run the tour by hand.** With an emulator or phone connected and the app installed:
+`bash .github/scripts/tour-test.sh io.github.utubesummary` (needs `adb` and `python3`).
+
+**26.3 `P2` A summary that takes too long.** Switch on airplane mode right after tapping Summarize for a link, or use
+a model server that does not answer. *Expected:* the summary stops with "The request took too long. Try again later."
+(about 1 minute for a video or page, 3 minutes for a document or image, 10 minutes for the model); tapping Summarize
+again works. A **Cancel** before that still just stops it, without the message.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -951,7 +969,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in

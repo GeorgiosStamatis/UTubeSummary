@@ -41,8 +41,9 @@ YouTube client versions live in `YouTubeClient.kt`; check them when YouTube extr
 
 # Without a JDK/Gradle at hand, the CI build runs compileGmsDebugKotlin, compileStandaloneDebugKotlin
 # and testGmsDebugUnitTest on every push. The "Release smoke test" (workflow_dispatch and every push to main)
-# starts the release APK on an emulator and then installs it over the previous release with data in its database
-# (`.github/scripts/smoke-test.sh`, `upgrade-test.sh`, `history_db.py`).
+# starts the release APK (gms and standalone) on an emulator, taps through History, Settings, Sync and Storage
+# (`tour-test.sh`) and then installs the gms APK over the previous release with data in its database
+# (`.github/scripts/smoke-test.sh`, `tour-test.sh`, `upgrade-test.sh`, `history_db.py`).
 
 # Run instrumented tests on connected device/emulator
 ./gradlew connectedAndroidTest

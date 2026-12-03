@@ -24,6 +24,11 @@ if [ -n "$crash" ] || [ -z "$(adb shell pidof "$package")" ]; then
 fi
 echo "The app started and is still running after 30 seconds."
 
+# The main screens, opened by tapping (see tour-test.sh); SKIP_TOUR=1 leaves that out.
+if [ "${SKIP_TOUR:-0}" != "1" ]; then
+  bash "$(dirname "$0")/tour-test.sh" "$package" || exit 1
+fi
+
 # The same APK as an update of the previous release, with data in its database (see upgrade-test.sh).
 if [ "${SKIP_UPGRADE_TEST:-0}" != "1" ]; then
   bash "$(dirname "$0")/upgrade-test.sh" "$apk" "$package"

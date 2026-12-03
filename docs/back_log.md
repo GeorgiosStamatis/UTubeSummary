@@ -16,9 +16,11 @@ size ever matters.
 
 **Done too:** 6 to 9 (0.4.1: backup off, the new-phone guide, the "access lost" state) and 10 to 16, 42 (0.5.0: sync correctness; 16 decided "not now").
 
-**Next:** 22 (smoke test of the standalone
-flavor), 21 (smoke test opens the main screens), 17 (question text too long for the model), 35 (Settings search),
-10 (clocks), 29 and 16 (encryption).
+**Also done:** 17, 19 (decided: by design), 20 (0.6.0: questions about entries) and 21, 22, 25 (0.6.1: the smoke test
+taps through the main screens and covers both flavors; time limits for summaries); 24 is partly covered by the tour.
+
+**Next:** 35 (Settings search), 43 (export and import of settings), 26 (a complete test run on devices), 27 (sync
+failure notice), 29 (encryption of the saved texts).
 
 ## Storage and size
 
@@ -66,11 +68,11 @@ flavor), 21 (smoke test opens the main screens), 17 (question text too long for 
 
 | No. | Issue | Likelihood / impact | Idea to fix | Effort |
 |-----|-------|---------------------|-------------|--------|
-| 21 | **The smoke test is shallow.** It installs the release APK and checks that it still runs after 30 seconds; it does not open History, Settings or Sync, and does not tap anything. A crash on the first screen change would pass. (Since 0.4.0 it also upgrades the previous release, see 23.) | medium / high | Add UI Automator or Compose tests that open the main screens on the emulator; run them in the same job. | medium |
-| 22 | The **`standalone`** flavor (bundled ML Kit model) is not smoke-tested; only `gms` is. | medium / medium | A second emulator step with `assembleStandaloneRelease` and the package `io.github.utubesummary.standalone`. | small |
+| 21 | **The smoke test was shallow** (it only checked that the app runs after 30 seconds). **Done in 0.6.1:** `tour-test.sh` leaves the onboarding and opens History, Settings, Sync and Storage by tapping, and fails with the screen texts and the crash log. It finds buttons by their English text, so a changed text breaks it (a one-line fix). It does not open the History detail, Saved texts, Snapshots or Devices (they need data or a sync folder). | medium / high | Add steps for the other screens (needs a seeded database, see the upgrade test). | medium |
+| 22 | The **`standalone`** flavor was not smoke-tested. **Done in 0.6.1:** the Release smoke test is a matrix of two jobs (gms, standalone); standalone runs the start check and the tour but not the upgrade test (that compares with the released gms APKs). | medium / medium | Nothing now. | small |
 | 23 | There is no Room migration test (the schema export is switched off). **Done in CI:** the Release smoke test now installs the previous release, puts three entries into its database, installs the new APK over it and checks that the app starts, the database is at the new version, `searchText` exists and the entries are kept (`.github/scripts/upgrade-test.sh`, `history_db.py`; `FROM_TAG=v0.2.1` tests a longer upgrade). It does not open the History screen, so the `searchText` backfill and the search itself are not exercised. | low / medium | A Room schema export with migration tests, if migrations become frequent; add a line to `history_db.py check` for each new column. | small |
-| 24 | **R8 can hide other classes that are only used by reflection.** The 0.2.0 crash was one case (`WorkDatabase_Impl`); others only show when the code runs (see 21). | medium / high | Smoke tests over all screens; review the keep rules after each library update. | medium |
-| 25 | Summarizing and extracting have **no timeout** (only the questions about History entries have). A stalled network can leave the app waiting. | low / medium | One timeout for the extraction and one for the provider call, with a clear message. | small |
+| 24 | **R8 can hide other classes that are only used by reflection.** The 0.2.0 crash was one case (`WorkDatabase_Impl`); others only show when the code runs. **Partly covered in 0.6.1:** the tour opens the main screens of the release build; screens it does not open (History detail, Snapshots, Devices, the question box) are not covered. | medium / high | Review the keep rules after each library update; more tour steps (see 21). | medium |
+| 25 | Summarizing and extracting had **no timeout**. **Done in 0.6.1:** 60 seconds for fetching a video or a web page, 3 minutes for a document or image, 10 minutes for the answer of the model; then "The request took too long. Try again later." (constants in `llm/RequestTimeout.kt`, no setting). A very slow local model can now be cut at 10 minutes. | low / medium | A setting for the limit, if a slow local model needs it. | small |
 | 26 | The sync batches 3 to 5 and section 20 of the manual tests (questions on History entries) have **not had a complete run on devices**. | medium / medium | Run the phone test sheet and report; fix what shows up. | small |
 | 27 | WorkManager can delay the automatic sync by minutes in battery saver; a failed sync is only visible on the Sync screen. | medium / low | A small notice on the Home screen after repeated failures. | small |
 | 28 | YouTube extraction can break at any time (client versions are in `YouTubeClient.kt`). | high over time / medium | Keep the manual check in every release; consider a fallback source. | medium |
