@@ -16,7 +16,7 @@ one for GitHub Actions; at most 5 open at a time, see `.github/dependabot.yml`).
 ## 2. Before the tag
 1. `CHANGELOG.md` has a section for the new version, at most 500 characters (`ChangelogRulesTest` checks it in the
    Build). The release workflow publishes it as the release description.
-2. `app/build.gradle.kts`: `versionName` and `versionCode` are raised.
+2. `app/build.gradle.kts`: `versionName` and `versionCode` are raised. Every new string exists in all 12 `strings.xml` files (`StringResourcesTest` fails the Build otherwise).
 3. **Build** and **Release smoke test** are green on the commit that will be tagged (gms and standalone, with the
    screen tour and the upgrade check).
 4. The manual cases of the areas that changed (P0 and P1 first), on a phone. Always one live check of YouTube

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-03
+
+### Fixed
+
+- Arabic, Czech, Japanese, Ukrainian, Turkish and Chinese: about 560 texts that were still in English are translated (machine translation); a test now keeps all languages complete
+
 ## [0.8.0] - 2026-12-03
 
 ### Added

@@ -23,6 +23,8 @@ taps through the main screens and covers both flavors; time limits for summaries
 
 **Also done:** 27, 39 and 41 (0.8.0: the sync notice on Home, the dependency routine, the smoke test key); 29 and 30 are **dropped** by decision.
 
+**Also done:** 33 in part (0.8.1: every language complete and checked by a test; the review by native speakers stays open).
+
 **Next:** 26 (a complete test run on devices, yours), 28 (YouTube extraction: keep the live check in every release),
 33, 34 and 36 (translations, accessibility and screenshots: need people and devices), 45 (very long videos).
 
@@ -94,7 +96,7 @@ taps through the main screens and covers both flavors; time limits for summaries
 
 | No. | Issue | Likelihood / impact | Idea to fix | Effort |
 |-----|-------|---------------------|-------------|--------|
-| 33 | The 11 other languages are **machine translations**; the long privacy and sync texts are not reviewed by a person. | high / low | Review the most visible screens with native speakers. | medium |
+| 33 | The 11 other languages are **machine translations**; the long privacy and sync texts are not reviewed by a person. **Since 0.8.1 all 12 languages are complete:** Arabic, Czech, Japanese, Ukrainian, Turkish and Chinese had 69 to 105 untranslated strings (560 in total, older ones such as "AI Provider", "Select Model", the question box, import and error texts) that showed in English; `StringResourcesTest` now fails the Build when a language lacks a string or uses other placeholders than English. The review by native speakers is still open. | high / low | Review the most visible screens with native speakers (Home, Settings, errors, sync). | medium |
 | 34 | **No accessibility check** of the new screens (TalkBack labels, contrast, large fonts). | medium / medium | Run the accessibility scanner and fix the findings. | medium |
 | 35 | Settings search did not list Snapshots, Other devices and Backup folder. **Done in 0.7.0:** they are in the search, with Export history and the two new settings-file rows. | high / low | Nothing now. | small |
 | 36 | The user guide has **no screenshots** of the new screens (Sync, Snapshots, Other devices, Saved texts). | high / low | Take the screenshots on a phone and a tablet. | small |

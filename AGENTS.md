@@ -343,5 +343,5 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 ### Build & Packaging Notes
 - **ProGuard / R8**: Release builds enable minification and resource shrinking with rules in `app/proguard-rules.pro`.
 - **Packaging Exclusions**: Certain license and netty property files are excluded from the APK in `packaging.resources`.
-- **Lint**: `MissingTranslation` rule is disabled in `app/build.gradle.kts` for localization flexibility.
+- **Lint**: `MissingTranslation` rule is disabled in `app/build.gradle.kts`; instead `StringResourcesTest` fails the Build when a language (ar cs de es fr it ja pt tr uk zh) lacks a string of `values/strings.xml`, has an extra one, or differs in placeholders: every new string goes into all 12 files in the same commit (machine translation; `translatable="false"` for names).
 - **Release**: `docs/RELEASE_CHECKLIST.md` lists what to check. `CHANGELOG.md` will cover the whatsnew for each release, it MUST be within 500 characters for each version (`ChangelogRulesTest` fails the Build when the section of the current version is missing, empty or longer, or a version heading appears twice). Write the section for the new version before tagging: the release workflow (`.github/scripts/release-notes.sh`) publishes it as the release description; without one it falls back to the commit subjects since the previous tag.

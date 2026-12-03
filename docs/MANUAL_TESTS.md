@@ -1005,6 +1005,23 @@ the last hours shows no card; the same failure after a day without a success doe
 
 **29.6 `P2` Sync off.** Turn sync off. *Expected:* no card, even after earlier failures.
 
+## 30. Languages (0.8.1)
+
+**30.1 `P1` No English left.** For each of Arabic, Czech, Japanese, Ukrainian, Turkish and Chinese set the language of
+the app (Android *Settings → Apps → UTubeSummary → Language*), then open Home, the AI provider and model dialogs,
+Settings (every section), History (with an entry, the question box), the Sync screen and an error (a wrong API key).
+*Expected:* no English text except names (OpenAI, YouTube, BiliBili, "Koog" …); before 0.8.1 many texts were English.
+
+**30.2 `P2` Nothing cut off.** In the same languages look for texts that are cut off or overlap: the buttons
+(Summarize, Try again, Dismiss), the chips with the lengths, the model switcher, dialog buttons. Try a small phone
+and the largest font size.
+
+**30.3 `P2` Arabic.** The layout is mirrored (back arrow on the right, text right-aligned); the arrows ↔ ↕ in the
+quick switcher still make sense; numbers and the "%1$d" values are readable.
+
+**30.4 `P2` The test.** `StringResourcesTest` (in the Build) fails when a string is missing in a language, a language
+has an extra string, placeholders differ from English, a string is empty or has an unescaped apostrophe.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -1028,7 +1045,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Text to speech text, text files, picker types | `SpeechChunksTest`, `MarkdownTextTest`, `TextDecodingTest`, `SupportedFileTypesTest`, `FileKindTest` |
 | Share intents (what is summarized, auto start) and the back stack after a share | `IncomingShareTest`, `NavBackStackTest` |
 | Search state | `SettingsSearchStateTest`, `HistorySearchStateTest` |
-| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `RedactForLogTest`, `ChangelogRulesTest`, `SyncProblemTest`, `SyncStatusTest`, `SyncProblemUseCasesTest`, `SyncProblemViewModelTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
+| History sync: keys, merge, file format, folder check, turn on/off, Sync now, automatic triggers (what is scheduled when), Wi-Fi switch, repository change notices | `HistoryKeysTest`, `HistoryMergeTest`, `SyncFileCodecTest`, `SyncHistoryUseCaseTest`, `SyncSetupUseCasesTest`, `SyncTriggerTest`, `SyncViewModelTest`, `HistoryRepositoryImplTest`, `SnapshotRetentionTest`, `RestorePlanTest`, `SnapshotUseCasesTest`, `RestoreSnapshotUseCaseTest` (two devices), `SnapshotsViewModelTest`, `ProfileMergeTest`, `UpdateSummaryProfilesUseCaseTest`, `SyncDeviceUseCasesTest`, `DevicesViewModelTest`, `BackupUseCasesTest`, `FileSourceTextArchiveTest`, `AskAboutHistoryEntryUseCaseTest`, `TokenEstimateTest`, `RequestTimeoutTest`, `SettingsTransferTest`, `RedactForLogTest`, `ChangelogRulesTest`, `StringResourcesTest`, `SyncProblemTest`, `SyncStatusTest`, `SyncProblemUseCasesTest`, `SyncProblemViewModelTest`, `SettingsFileUseCasesTest`, `SettingsFileViewModelTest`, `HistoryChatViewModelTest`, `SavedTextsViewModelTest` |
 | Layering of the code (ui/vm/domain/model imports) | `ArchitectureRulesTest` |
 
 **Not unit-testable today (so only the manual cases above cover them):** the Koog agent graph itself in
