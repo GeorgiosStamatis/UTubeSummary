@@ -94,6 +94,7 @@ class ArchitectureRulesTest {
     fun `the ui uses the llm package only for the few shared helpers`() {
         val allowed = setOf(
             "AIProvider",
+            "knownContextTokens",
             "defaultSystemPromptPlaceholder",
             "generateFinalPromptString",
             "tools.getFileName",

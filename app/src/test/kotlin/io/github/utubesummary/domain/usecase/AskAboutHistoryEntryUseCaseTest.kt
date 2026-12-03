@@ -153,7 +153,11 @@ class AskAboutHistoryEntryUseCaseTest {
 
         val answer = useCase(this)(entry(), emptyList(), "Q?")
 
-        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false, textCut = true), answer)
+        // 1,000,000 characters of ASCII are about 250,000 tokens: above the "large text" line, so the hint number is set.
+        assertEquals(
+            HistoryAnswer.Answer("answer to Q?", summaryOnly = false, textCut = true, largeTextTokens = 250_000),
+            answer,
+        )
     }
 
     @Test
