@@ -1,5 +1,6 @@
 # Release smoke test: builds the signed release APK, starts it on an Android emulator and fails with the
-# crash log when it closes. To use it, copy this file to .github/workflows/release-smoke-test.yml
+# crash log when it closes. Then (smoke-test.sh calls upgrade-test.sh) it installs the previous release, puts
+# entries into its database and installs the new APK over it: the database upgrade must keep the entries. To use it, copy this file to .github/workflows/release-smoke-test.yml
 # (GitHub: Add file, Create new file, paste), then run it from the Actions tab (Run workflow).
 name: Release smoke test
 
@@ -50,6 +51,9 @@ jobs:
 
       - name: Start the app on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Lets the upgrade test list the releases without the anonymous rate limit (optional).
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           api-level: 34
           target: google_apis
