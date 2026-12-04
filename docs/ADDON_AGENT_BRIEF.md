@@ -19,6 +19,7 @@ two-way sync · all entry types and the summary profiles · sync format **2** ex
 Google Drive for desktop** opened with Chrome's **File System Access API** (no Google sign-in, no Drive API, no OAuth) ·
 one device per browser profile (own random 12-hex id, made once) · entries the add-on cannot edit are kept, shown read-only and
 written back unchanged · one result per entry in the file · tombstones kept 365 days.
+Decisions made later with the owner are in **section 9** of this brief; they are binding as well.
 
 ## 2. Rules of engagement (hard rules)
 
@@ -75,9 +76,9 @@ Read the add-on's code and write **`SYNC_DISCOVERY.md`** (in the repository root
 ### Milestone 1: Local data model, backup export and migration
 
 Deliverables:
-- IndexedDB stores as in protocol 11.1 (`entries`, `tombstones`, `profiles`, `profileTombstones`, `meta`), with the `unlimitedStorage` permission, and a small data-access layer (no sync code yet).
+- The stores of protocol 11.1: **tombstones, profiles, profile tombstones and `meta` as new stores; the entries by extending the existing History additively** (decision D1, section 9 of this brief), with a non-unique index on the key, the `unlimitedStorage` permission, and a small data-access layer (no sync code yet).
 - **"Export backup" button** (options page): writes all existing add-on data as a plain JSON file the owner saves; verify by reading it back in a test.
-- **Migration** exactly as protocol 11.3, behind a **dry run** first: report counts (migrated entries, entries that need a link, entries that cannot be synced, duplicates merged by key) and a list of problem records by internal id only. The real migration runs only after the owner pressed a confirm button in the UI **and** the backup export exists.
+- **Migration** exactly as protocol 11.3, behind a **dry run** first: report counts (migrated entries, entries that need a link, entries that cannot be synced, **keys that have several local records and how many records would be folded into older versions (protocol 11.5)**) and a list of problem records by internal id only. The owner approves the fold counts before the real run. The real migration runs only after the owner pressed a confirm button in the UI **and** the backup export exists.
 - The old data stays untouched until the owner confirms (a separate "Remove old data" action, off by default).
 - Fixtures with **invented** data, including broken records.
 
@@ -87,7 +88,8 @@ Acceptance: tests for the mapping (each type and subtype), key computation, idem
 
 Deliverables:
 - Put the **reference module** in the project (`sync/utubesummary-sync.mjs`, extracted with the script in Appendix A; or ported to the project's language with identical behaviour and the same function names).
-- A **test file with every vector of protocol 13**: all key vectors (13.1), the fingerprint, `canonicalEntryKey`, `variantKey`, the **example file** (13.2) decoding with its digest and **re-encoding byte for byte and digest for digest** (`encodeSyncFile(decoded.file)` gives exactly the same text), every merge and profile scenario (13.3), and the strictness cases (4.7, 13.3 item 12).
+- A **test file with every vector of protocol 13**: all key vectors (13.1), the fingerprint, `canonicalEntryKey`, `variantKey`, the **example file** (13.2) decoding with its digest and **re-encoding byte for byte and digest for digest** (`encodeSyncFile(decoded.file)` gives exactly the same text), every merge and profile scenario (13.3), and the strictness cases (4.7, 13.3 item 13).
+- **Consolidation tests** for `consolidateLocalDuplicates` (protocol 11.5, 13.3 item 12): survivor choice and tie rule, nothing lost (every result and local-only field still present), pin rule, three duplicates, keyless records untouched, idempotent.
 - Extra tests: random bytes, truncated files, wrong JSON types, huge strings → the decoder returns `invalid` and never throws; an unchanged History gives an unchanged footer (protocol 7, 9 step 8); entries are written in the deterministic order of protocol 7.
 
 Acceptance: all tests pass offline (report the command, for example `node --test` or the project's runner and the number of tests); the module has no dependency and does not call Chrome APIs. **Stop.**
@@ -104,7 +106,7 @@ Acceptance: tried by hand in the owner's Chrome with Google Drive for desktop on
 ### Milestone 4: The sync cycle and its triggers
 
 Deliverables (protocol 8, 9):
-- The complete cycle of protocol 9, step by step: single flight, 4-minute limit, read everything before changing anything (an I/O error = stop and change nothing), tombstone union and pruning, merge, **one transaction** to apply, deterministic file build, **rewrite only if the footer differs**, notices (copy, unreadable, newer format, clock ahead).
+- The complete cycle of protocol 9, step by step (**including the consolidation of local duplicates before every merge, step 5**): single flight, 4-minute limit, read everything before changing anything (an I/O error = stop and change nothing), tombstone union and pruning, merge, **one transaction** to apply, deterministic file build, **rewrite only if the footer differs**, notices (copy, unreadable, newer format, clock ahead).
 - Triggers: browser start, 60 seconds after a local change (debounce), every 15 minutes (`chrome.alarms`), the "Sync now" button. Failure handling: keep trying at the next trigger; after 3 failures in a row or a day without success show a notice (protocol 9 step 9).
 - Decide **by testing** where the code runs (service worker, extension page or offscreen document, protocol 10.3) and write the decision and the evidence into `SYNC_STATUS.md`.
 - Tests with an **in-memory fake folder** (a small class with the same methods the sync uses: list, read, write) covering: first sync into an empty folder, two devices exchanging files in both directions, deletion in both directions, copy files ignored, a half-written file of another device, a failing read (nothing changed), two syncs without changes (no write), a permission loss in the middle.
@@ -124,7 +126,7 @@ Acceptance: screenshots or a clear description of each state; tests for the logi
 
 ### Milestone 6: Interoperability with the phone (with the owner)
 
-Run the **12-step checklist of protocol 14.2** with the owner and a real phone with UTubeSummary 0.4.0 or newer. Record each step as pass / fail / not done with a sentence. Fix defects (never by changing the contract). Final report: what is **verified**, what is **not**, known limits (protocol 14.3), and the owner's open decisions. **Stop; the feature is done only when the owner says so.**
+Run the **13-step checklist of protocol 14.2** with the owner and a real phone with UTubeSummary 0.4.0 or newer. Record each step as pass / fail / not done with a sentence. Fix defects (never by changing the contract). Final report: what is **verified**, what is **not**, known limits (protocol 14.3), and the owner's open decisions. **Stop; the feature is done only when the owner says so.**
 
 ## 5. Report after every milestone (use this exact structure)
 
@@ -144,7 +146,7 @@ Ready for the next milestone? yes / no (reason)
 
 1. Milestones 0 to 6 reported, all acceptance criteria met, the owner confirmed M6.
 2. All vectors of protocol 13 pass in the add-on's test run; the full test run passes offline.
-3. The 12-step checklist (protocol 14.2) is recorded, with no open failure.
+3. The 13-step checklist (protocol 14.2) is recorded, with no open failure.
 4. The owner's existing data was backed up, migrated idempotently, and the owner confirmed it; the old data is kept or removed only as the owner decided.
 5. The manifest has no permission beyond section 2 rule 5 (or the owner approved each extra).
 6. `SYNC_STATUS.md` is up to date; the code has a short `README` section "Sync" that points to `SYNC_PROTOCOL.md`; a change of the protocol is documented there as "the add-on follows the protocol version in this file".
@@ -172,6 +174,20 @@ except this device's own history-<id>.json, back up and dry-run before any migra
 permissions without asking, stop after every milestone and report in the format of section 5 of the brief.
 I own the add-on and the phone app; my data is real, so when in doubt, ask.
 ```
+
+## 9. Decisions already made with the owner (during the work; follow them)
+
+- **D1: extend the existing History records, do not build a parallel store for entries.** Additive changes only (no field renamed, retyped or dropped, so a rollback
+  works); the storage version is raised only after the backup export and the approved dry run; tombstones, profiles, profile tombstones and `meta` get their own stores.
+  The writer builds each file line from the protocol fields only. (Protocol 11.1.)
+- **D2: the protocol key is an extra, derived field next to the existing local id.** The local id stays the identity of a record (UI, selection, existing code). The key is
+  computed with `historyEntryKey` from `sourceLink`/`sourceText`, stored with a **non-unique index**, recomputed whenever either field changes and re-verified for all records at
+  start (a stored key that differs from the recomputed one is overwritten).
+- **D3: several local records with one key are folded into one record before every merge, losing nothing** (protocol 11.5): the record with the newest result survives,
+  every other summary becomes an older version in `localResults` (local only, not synced), pins follow the protocol rule, old ids are kept as aliases (`mergedFrom`), no tombstone
+  is written for a folded record, deleting the folded entry by the user also deletes its older versions (say so in the interface). Show the fold counts in the migration dry run and
+  wait for the owner's confirmation. New summaries of a link whose key exists update that entry instead of creating a second record.
+- Record the date and wording of any further decision here and in `SYNC_STATUS.md`.
 
 ## Appendix A: extract the reference module, the example file and the key vectors from the protocol (no retyping)
 

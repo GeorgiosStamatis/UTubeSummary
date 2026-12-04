@@ -358,7 +358,7 @@ then, for every body line in file order (every line between the header and the f
 
 Let **local** be the entries of this device, **remotes** the entries read from the other devices' files (entries the
 reader could not understand are dropped first), and **tombstones** the deletions of this device plus all deletions read from
-the other files. Every entry has a **key** (section 6); entries without a key are ignored by the merge (they stay on the
+the other files. **Local must hold at most one record per key** (fold duplicates first, 11.5). Every entry has a **key** (section 6); entries without a key are ignored by the merge (they stay on the
 device that has them and are not written to any file).
 
 1. **Tombstone cut-offs.** Re-compute every tombstone's `entryKey` with `canonicalEntryKey` (6.6). For `variantKey == ""`
@@ -426,7 +426,7 @@ after 4 minutes (the phone does the same) and show the error.
    - If **reading fails** (an I/O error, permission lost): **stop, change nothing**, report the error.
    - Reading a file that Google Drive for desktop has not downloaded yet may take a while; show progress, honor the 4-minute limit.
 4. **Tombstones:** union of the stored tombstones and the ones just read; drop stored ones older than 365 days.
-5. **Merge** (section 8): `mergeHistory(localEntries, remoteEntryLists, tombstones)`.
+5. **Consolidate, then merge.** First fold local records that share one key (11.5, `consolidateLocalDuplicates`; `mergeHistory` would silently drop the local-only data of all but the first), then `mergeHistory(oneRecordPerKey, remoteEntryLists, tombstones)` (section 8).
 6. **Apply** the merged entries to the local store in **one transaction** (replace the entries of the affected keys, delete removed ones),
    and the merged profiles. The add-on's own older local summaries (5.1) are not touched.
 7. **Build own file:** all entries that have a key (merged, including the read-only types, 5.3), all tombstones, all profiles.
@@ -516,6 +516,8 @@ recommendation that fits the rules above.
 
 The add-on MAY keep its own extra fields (they stay out of the file; the writer builds each line from the known fields only).
 
+**Separate stores are a recommendation, not a rule.** The add-on MAY instead **extend its existing History records** with the sync fields, provided that: the change is **additive** (no existing field is renamed, retyped or dropped, so a rollback still works); the storage version is raised only after the backup export and the dry run (brief, milestone 1); there is a **non-unique index on the key** (the key is derived data: computed from `sourceLink`/`sourceText`, recomputed whenever either changes and re-verified for all records at start; the existing local id stays the identity of a record); and tombstones, profiles, profile tombstones and the device `meta` get **their own stores** (they do not belong to an entry).
+
 ### 11.2 Rules for records
 - A record **must have a key** to be synced: the add-on needs a source link (page or video link) or the text itself. Records without
   either stay local and are not shown as "synced".
@@ -541,12 +543,31 @@ Do this **once**, in a transaction, before the first sync, and keep the old data
 - A "Sync now" button and a way to choose the folder again. No setting that writes into the folder other than its own file.
 
 
+### 11.5 Several local records with one key (fold them, lose nothing)
+
+The protocol knows **one entry per key** (5.1, 8). An add-on that kept several records for one video or page (two summaries, two
+link forms of one video) MUST fold them into one record **before every merge**; `mergeHistory` expects at most one local record per key and
+silently loses the local-only data of all but the first (checked). `consolidateLocalDuplicates` in the reference code does it:
+
+1. Group the local records by key. Records without a key are never grouped.
+2. The **survivor** is the record that holds the **newest result** (`compareResults`); on a tie the one created first, then the smaller local id.
+3. The survivor keeps that result as its shown (and synced) result. **Every other result of every record** (also the ones in `localResults`) becomes an **older
+   version** in the survivor's `localResults`: kept on this device only, never written to the file, newest first, no duplicates.
+4. The pin follows the protocol rule (latest `pinnedAt`, a pin wins a tie); a blank title or author is filled from another record; fields only the add-on
+   knows are copied where the survivor has none; `createdOn` is the largest.
+5. The absorbed records are deleted **in the same transaction**; the survivor keeps their ids in `mergedFrom` and the function returns `{from, into}` aliases,
+   so anything that still holds an old local id can be resolved.
+6. **No tombstone** for an absorbed record: folding is not deleting. A tombstone is written only when the **user** deletes; deleting the folded entry deletes all
+   its older versions too (the interface must say so).
+7. Fold at three places: in the **migration** (show the counts in the dry run and let the owner confirm), when the user makes a **new summary** (a link whose key
+   already exists updates that entry instead of creating a second record), and defensively before **every sync**. The function is idempotent.
+
 ## 12. Reference code (JavaScript)
 
 Plain ES module, no dependencies, works in a browser, a service worker and Node 20+ (Web Crypto). It implements:
 `sha256Hex`, `contentFingerprint`, `parseUri`, `youtubeVideoId`, `canonicalLinkKey`, `historyEntryKey`, `canonicalEntryKey`, `variantKey`,
 `toSyncEntry`/`toSyncResult` (strict writer-side validation), `encodeSyncFile` (deterministic order, footer, checksum), `readFooter`,
-`decodeSyncFile` (every rule of 4.7, also the legacy format 1), `compareResults`, `mergeHistory` and `mergeProfiles`.
+`decodeSyncFile` (every rule of 4.7, also the legacy format 1), `compareResults`, `consolidateLocalDuplicates` (11.5), `mergeHistory` and `mergeProfiles`.
 It is the file that was run against all vectors of section 13. Copy it as it is into the add-on (for example `sync/utubesummary-sync.mjs`).
 
 How the pieces fit (the entries passed to `mergeHistory` need a `key`):
@@ -565,8 +586,9 @@ if (r.status === "ok") {
   // r.file.deletions, r.file.profiles, r.file.profileDeletions, r.file.deviceId, r.file.writtenAt ...
 }
 
-// merging
-const { entries: merged, added, removed } = S.mergeHistory(localEntries, remoteEntryLists, allTombstones);
+// merging: first make sure there is at most one local record per key (11.5), then merge
+const { entries: oneEach, aliases } = S.consolidateLocalDuplicates(localEntries);
+const { entries: merged, added, removed } = S.mergeHistory(oneEach, remoteEntryLists, allTombstones);
 
 // writing the own file (entries sorted by key, only those with a key)
 const { text: fileText, footer } = await S.encodeSyncFile({
@@ -992,6 +1014,7 @@ function resultsOldestFirst(entry) {
  *   remotes:   arrays of entries read from other devices' files (entries with `unreadable` true are dropped), each with `key`
  *   deletions: tombstones of this device plus those read from the other files: { entryKey, variantKey, deletedAt }
  * Returns { entries: the new list of this device (merged entries, plus untouched keyless ones), added, removed }.
+ * Expects AT MOST ONE local record per key: call consolidateLocalDuplicates first (it is lossless; mergeHistory is not).
  * The outcome does not depend on the order of `remotes`; merging the result again changes nothing.
  */
 export function mergeHistory(local, remotes, deletions) {
@@ -1041,6 +1064,63 @@ export function mergeHistory(local, remotes, deletions) {
     if (!base) added++;
   }
   return { entries: out, added, removed };
+}
+
+const resultSignature = (r) =>
+  JSON.stringify([r.length, r.summary, r.provider ?? null, r.model ?? null, r.overview ?? null, r.keyPoints ?? [], r.tags ?? [], r.profileId ?? null, r.profileName ?? null, r.language ?? null, r.createdOn ?? 0, r.sourceFingerprint ?? null]);
+const newestResult = (entry) => entry.results.reduce((best, r) => (compareResults(best, r) < 0 ? r : best));
+const BOOKKEEPING = new Set(["id", "results", "localResults", "mergedFrom"]);
+
+/**
+ * Folds local records that share one key into ONE record, without losing anything (protocol 11.5). Call it before
+ * `mergeHistory`, which expects at most one local record per key and would drop the local-only data of the others.
+ *   entries: local records, each with `key` (records without a key are left alone), `results` (the shown result) and
+ *            optionally `localResults` (older results kept only on this device, same shape as results) and `id`.
+ * The survivor is the record that holds the newest result (ties: created first, then the smaller id). Every other result of
+ * every record becomes an older version in the survivor's `localResults` (newest first, no duplicates); the pin follows the
+ * protocol rule; blank title/author are filled; fields only the add-on knows are copied where the survivor has none.
+ * Returns { entries, aliases: [{ from, into }] }: the entries with one record per key, and which old ids now mean which record.
+ */
+export function consolidateLocalDuplicates(entries) {
+  const groups = new Map();
+  for (const e of entries) if (e.key) groups.set(e.key, [...(groups.get(e.key) ?? []), e]);
+  const replacement = new Map();
+  const absorbed = new Set();
+  const aliases = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const ordered = [...group].sort(
+      (a, b) => compareResults(newestResult(b), newestResult(a)) || a.createdOn - b.createdOn || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0),
+    );
+    const [survivor, ...others] = ordered;
+    const shown = newestResult(survivor);
+    const seen = new Set([resultSignature(shown)]);
+    const older = [];
+    for (const e of ordered) {
+      for (const r of [...e.results, ...(e.localResults ?? [])]) {
+        const signature = resultSignature(r);
+        if (!seen.has(signature)) {
+          seen.add(signature);
+          older.push(r);
+        }
+      }
+    }
+    older.sort((a, b) => compareResults(b, a));
+    const pin = group.reduce((best, e) => (e.pinnedAt > best.pinnedAt || (e.pinnedAt === best.pinnedAt && e.pinned && !best.pinned) ? e : best));
+    const merged = { ...survivor, results: [shown], localResults: older, length: shown.length, pinned: pin.pinned, pinnedAt: pin.pinnedAt, createdOn: Math.max(...group.map((e) => e.createdOn)) };
+    if (merged.title.trim() === "") merged.title = group.find((e) => e.title.trim() !== "")?.title ?? "";
+    if (merged.author.trim() === "") merged.author = group.find((e) => e.author.trim() !== "")?.author ?? "";
+    for (const e of others) {
+      for (const [field, value] of Object.entries(e)) if (!BOOKKEEPING.has(field) && merged[field] === undefined) merged[field] = value;
+    }
+    merged.mergedFrom = [...new Set([...(survivor.mergedFrom ?? []), ...others.flatMap((e) => [e.id, ...(e.mergedFrom ?? [])])])];
+    replacement.set(survivor, merged);
+    for (const e of others) {
+      absorbed.add(e);
+      aliases.push({ from: e.id, into: survivor.id });
+    }
+  }
+  return { entries: entries.filter((e) => !absorbed.has(e)).map((e) => replacement.get(e) ?? e), aliases };
 }
 
 const profileOrder = (a, b) =>
@@ -1154,7 +1234,10 @@ The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the fou
 10. A tombstone with the old key `link:https://youtu.be/ID` still deletes the entry.
 11. Profiles: a profile of another device arrives; the newer edit wins; a deletion at the same time as the edit leaves the profile deleted;
     a later edit revives it and drops the deletion; `default` is never synced; deletions older than 365 days are forgotten.
-12. File: a cut-off file, a changed line, a lost line, a wrong footer count are invalid; format 3 is "too new"; a CRLF copy still reads;
+12. Folding local duplicates (11.5): two records of one video with link forms `https://youtu.be/ID` and `https://www.youtube.com/watch?v=ID` become **one** record
+    (the one with the newest result survives; ties: created first, then smaller id); every other result becomes an older version, nothing is lost, local-only fields are kept,
+    the pin rule holds, a second run changes nothing, records without a key are left alone, and the merge afterwards keeps the older versions.
+13. File: a cut-off file, a changed line, a lost line, a wrong footer count are invalid; format 3 is "too new"; a CRLF copy still reads;
     a line of an unknown kind makes an old digest wrong (it is part of the checksum); an entry with an unknown `type` is skipped, not the file;
     the writer refuses a non-integer time, an unknown `type`, an entry without results, a `null` title and a non-array `keyPoints`;
     the same content with a different `writtenAt` gives the same footer.
@@ -1169,7 +1252,7 @@ The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the fou
 - **Not tested here:** the behaviour of Chrome's File System Access API and of Google Drive for desktop (section 10). Test them on the
   target browser and PC before relying on them. The Kotlin app was not run; only its source and its unit-test expectations were used.
 
-### 14.2 Interoperability test (do this with a real phone)
+### 14.2 Interoperability test (do this with a real phone, 13 steps)
 1. Fresh add-on, empty folder: sync → `history-<id>.json` appears; the phone's *Other devices* lists "<device name>" after the phone syncs.
 2. Summarize a YouTube video in the add-on → sync → sync on the phone: the entry appears with title, summary, tags, language.
 3. Summarize a video on the phone → sync on both: it appears in the add-on; summarize the **same** video (other link form) in the add-on later: **one** entry, newer summary wins on both.
@@ -1181,7 +1264,8 @@ The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the fou
 9. Damage the add-on's file (remove the last line) and sync the phone: the phone says "unreadable file" and ignores it; sync the add-on: it rewrites a valid file; the phone reads it at its next sync.
 10. Remove folder permission (restart Chrome): the add-on shows "Allow folder access" and does not lose data; allow → it syncs.
 11. Make a copy of the add-on's file as `history-<id> (1).json`: the phone says "copy skipped"; the add-on ignores it as well.
-12. Forget the add-on on the phone ("Other devices" → Forget): the file is deleted; the next add-on sync writes it again. (If this is not wanted the user must remove the add-on's folder access.)
+12. Two local records of one video (two link forms) become **one** entry with an older version; both summaries are still there afterwards and only the newest is in the file.
+13. Forget the add-on on the phone ("Other devices" → Forget): the file is deleted; the next add-on sync writes it again. (If this is not wanted the user must remove the add-on's folder access.)
 
 ### 14.3 Known limits
 - Newest-wins uses each device's clock; a device whose clock is far off can win or lose unfairly. The phones warn when a file is written more than 10 minutes ahead; the add-on SHOULD show the same notice.
