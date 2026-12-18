@@ -22,6 +22,7 @@ import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.SummarizationPhase
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
+import io.github.utubesummary.ui.component.LoadedVideoPreviewCard
 import io.github.utubesummary.ui.component.SummaryCard
 import io.github.utubesummary.ui.theme.UTubeSummaryTheme
 import io.github.utubesummary.vm.ChatState
@@ -72,6 +73,13 @@ fun SummaryResultSection(
         }
 
         summarizationState.summaryResult?.takeIf { it.summary.isNotEmpty() }?.let { summaryOutput ->
+            // The video's title and thumbnail above the summary; its own title stays in the card below.
+            if (summaryOutput.isYoutubeLink) {
+                LoadedVideoPreviewCard(
+                    link = summaryOutput.sourceLink,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             key(summaryOutput.length) {
                 SummaryCard(
                     modifier = Modifier.padding(vertical = 8.dp),

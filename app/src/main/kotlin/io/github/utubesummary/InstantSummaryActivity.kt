@@ -151,6 +151,8 @@ class InstantSummaryActivity : ComponentActivity() {
                 putExtra(EXTRA_AUTO_TRIGGER, true)
             }
         }
+        // The app summarizes it again from the start; the request that is still running here would only double it.
+        if (summaryResult == null) summaryViewModel.cancelSummarize()
         startActivity(targetIntent)
         finish()
     }

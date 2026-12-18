@@ -420,4 +420,18 @@
     <string name="sync_problem_last_success">Last successful sync: %1$s</string>
     <string name="sync_problem_open">Open Sync</string>
     <string name="sync_problem_dismiss">Dismiss</string>
+    <string name="connectionLost">Connection lost during the request. Please try again.</string>
+    <string name="requestCancelled">The request was cancelled.</string>
+    <string name="notifyWorkSummary">Summarizing…</string>
+    <string name="notifyWorkQuestion">Answering your question…</string>
+    <string name="notifyCancel">Cancel</string>
+    <string name="notifySummaryReady">Summary ready</string>
+    <string name="notifyAnswerReady">Answer ready</string>
+    <string name="notifyFailed">Request failed</string>
+    <string name="notifyChannelWork">Working in the background</string>
+    <string name="notifyChannelResult">Finished requests</string>
+    <string name="backgroundNotifications">Background notifications</string>
+    <string name="backgroundNotificationsDescription">Show a notification while a summary or question is running, and when it finishes while the app is closed.</string>
+    <string name="openVideo">Open the video</string>
+    <string name="videoPreviewUntitled">YouTube video</string>
 </resources>

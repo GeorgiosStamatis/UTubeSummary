@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Description
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.utubesummary.R
 import io.github.utubesummary.ui.Nav
+import io.github.utubesummary.ui.component.rememberNotificationPermissionRequest
 import io.github.utubesummary.ui.page.settings.SettingsActions
 import io.github.utubesummary.vm.SettingsUiState
 import java.text.SimpleDateFormat
@@ -49,6 +51,7 @@ fun DisplaySettingsGroup(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
     val themeSubtitle = when (state.theme) {
         1 -> stringResource(id = R.string.darkTheme)
         2 -> stringResource(id = R.string.lightTheme)
@@ -125,7 +128,7 @@ fun DisplaySettingsGroup(
         SettingItem(
             title = stringResource(id = R.string.showThumbnails),
             subtitle = stringResource(id = R.string.showThumbnailsDescription),
-            position = GroupPosition.BOTTOM,
+            position = GroupPosition.MIDDLE,
             iconBadge = {
                 val (bg, fg) = SettingBadges.dynamicColorColors()
                 SettingIconBadge(bg, fg) {
@@ -143,6 +146,37 @@ fun DisplaySettingsGroup(
                 )
             },
             onClick = { actions.onShowThumbnailsChange(!state.showThumbnails) }
+        )
+
+        // Notifications while a request runs in the background
+        SettingItem(
+            title = stringResource(id = R.string.backgroundNotifications),
+            subtitle = stringResource(id = R.string.backgroundNotificationsDescription),
+            position = GroupPosition.BOTTOM,
+            iconBadge = {
+                val (bg, fg) = SettingBadges.dynamicColorColors()
+                SettingIconBadge(bg, fg) {
+                    Icon(
+                        Icons.Rounded.Notifications,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            },
+            trailingContent = {
+                Switch(
+                    checked = state.backgroundNotifications,
+                    onCheckedChange = {
+                        actions.onBackgroundNotificationsChange(it)
+                        if (it) requestNotificationPermission()
+                    }
+                )
+            },
+            onClick = {
+                val turnOn = !state.backgroundNotifications
+                actions.onBackgroundNotificationsChange(turnOn)
+                if (turnOn) requestNotificationPermission()
+            }
         )
     }
 }

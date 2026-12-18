@@ -3,7 +3,14 @@ package io.github.utubesummary.vm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.utubesummary.domain.provider.RequestKind
+import io.github.utubesummary.domain.provider.RequestRunner
+import io.github.utubesummary.domain.provider.ScopedRequestRunner
 import io.github.utubesummary.domain.usecase.AskAboutHistoryEntryUseCase
+import io.github.utubesummary.exception.SummaryException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import io.github.utubesummary.domain.usecase.HistoryAnswer
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.HistoryAskPhase
@@ -22,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HistoryChatViewModel @Inject constructor(
     private val askAboutHistoryEntry: AskAboutHistoryEntryUseCase,
+    private val requestRunner: RequestRunner = ScopedRequestRunner(),
 ) : ViewModel() {
 
     private val _chats = MutableStateFlow<Map<String, ChatState>>(emptyMap())
@@ -34,7 +42,9 @@ class HistoryChatViewModel @Inject constructor(
         val earlier = exchangesOf(chat.turns)
         update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true, phase = HistoryAskPhase.LoadingText) }
         viewModelScope.launch {
-            val answer = askAboutHistoryEntry(entry, earlier, trimmed, onPhase = { phase -> setPhase(entry.id, phase) })
+            val answer = runRequest(entry) {
+                askAboutHistoryEntry(entry, earlier, trimmed, onPhase = { phase -> setPhase(entry.id, phase) })
+            }
             finish(entry.id, chat.turns.size, answer)
         }
     }
@@ -55,7 +65,9 @@ class HistoryChatViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            val answer = askAboutHistoryEntry(entry, earlier, turn.question, summaryOnly = true, onPhase = { phase -> setPhase(entry.id, phase) })
+            val answer = runRequest(entry) {
+                askAboutHistoryEntry(entry, earlier, turn.question, summaryOnly = true, onPhase = { phase -> setPhase(entry.id, phase) })
+            }
             finish(entry.id, turnIndex, answer)
         }
     }
@@ -76,8 +88,29 @@ class HistoryChatViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            val answer = askAboutHistoryEntry(entry, earlier, turn.question, onPhase = { phase -> setPhase(entry.id, phase) })
+            val answer = runRequest(entry) {
+                askAboutHistoryEntry(entry, earlier, turn.question, onPhase = { phase -> setPhase(entry.id, phase) })
+            }
             finish(entry.id, turnIndex, answer)
+        }
+    }
+
+    /**
+     * Runs the question in the scope of the app, so it still ends when the History screen is left. Waiting here is
+     * cancelled with the screen, the request is not; only the notification's Cancel stops it.
+     */
+    private suspend fun runRequest(entry: HistorySummary, block: suspend () -> HistoryAnswer): HistoryAnswer {
+        val run = requestRunner.start(RequestKind.QUESTION, entry.title.takeIf { it.isNotBlank() }) {
+            Result.success(block())
+        }
+        return try {
+            run.await().getOrThrow()
+        } catch (error: CancellationException) {
+            if (run.isCancelled && currentCoroutineContext().isActive) {
+                HistoryAnswer.Failed(SummaryException.CancelledException())
+            } else {
+                throw error
+            }
         }
     }
 

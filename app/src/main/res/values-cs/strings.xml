@@ -394,5 +394,19 @@
     <string name="rateLimit">Server je přetížený, zkuste to později.</string>
     <string name="skip">Přeskočit</string>
     <string name="noHistory">Zatím jste nic neshrnuli.</string>
+    <string name="connectionLost">Během požadavku se přerušilo připojení. Zkuste to prosím znovu.</string>
+    <string name="requestCancelled">Požadavek byl zrušen.</string>
+    <string name="notifyWorkSummary">Shrnuji…</string>
+    <string name="notifyWorkQuestion">Odpovídám na vaši otázku…</string>
+    <string name="notifyCancel">Zrušit</string>
+    <string name="notifySummaryReady">Shrnutí je hotové</string>
+    <string name="notifyAnswerReady">Odpověď je hotová</string>
+    <string name="notifyFailed">Požadavek selhal</string>
+    <string name="notifyChannelWork">Pracuje na pozadí</string>
+    <string name="notifyChannelResult">Dokončené požadavky</string>
+    <string name="backgroundNotifications">Oznámení na pozadí</string>
+    <string name="backgroundNotificationsDescription">Zobrazí oznámení, dokud běží shrnutí nebo otázka, a také když skončí při zavřené aplikaci.</string>
+    <string name="openVideo">Otevřít video</string>
+    <string name="videoPreviewUntitled">Video z YouTube</string>
 </resources>
 

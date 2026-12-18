@@ -28,6 +28,8 @@ data class SettingsUiState(
     val summaryLanguage: String = SUMMARY_LANGUAGE_CONTENT,
     val dynamicColor: Boolean = true,
     val showThumbnails: Boolean = true,
+    val backgroundNotifications: Boolean = true,
+    val notificationPermissionAsked: Boolean = false,
     val theme: Int = 0,
     val apiKey: String? = null,
     val baseUrl: String? = null,

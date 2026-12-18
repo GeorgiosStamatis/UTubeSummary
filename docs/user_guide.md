@@ -245,6 +245,13 @@ specific summary language and the video offers subtitles in that language, those
 > Videos without subtitles, private, removed, region-locked and age-restricted videos cannot be summarized
 > (see [troubleshooting](#12-troubleshooting)).
 
+**Title and thumbnail.** As soon as the field holds a YouTube link, a small card appears under it with the video's
+thumbnail, title and channel, so you can check that it is the right video before you tap the check button. The same
+card is shown above the summary and at the top of an entry in History; a tap on it opens the video in YouTube. It
+follows the **Video thumbnails** switch (Settings → Display): off means no card and no request at all. The title comes
+from YouTube's public title service (one small request per link, sent while you type or paste, even if you do not
+summarize). If it cannot be loaded the card shows the thumbnail with "YouTube video".
+
 ### 4.3 A BiliBili video
 
 Paste the BiliBili link and tap summarize, as for YouTube. Some videos need you to be logged in; then the app
@@ -292,6 +299,19 @@ Type or paste the text into the input field and summarize. Very short text gives
 
 Long-press the app icon on your launcher and tap **Summarize from clipboard** (short name **Clipboard**). The app
 opens with the clipboard content in the input field. **Nothing is sent until you tap the check button.**
+
+### 4.8a Leaving the app while it works
+
+A summary or a question keeps running when you press Home, switch to another app or turn the screen off. While it
+works the app shows an **ongoing notification** ("Summarizing…", with the video title when it is known and a
+**Cancel** button); Android needs it to keep the connection alive. When the request ends while the app is not in
+front, a notification says **Summary ready** (tap it to open the result) or **Request failed** (tap it to see why).
+Nothing is shown when the app is in front. Closing the instant dialog does not stop the request either; the result is
+saved in History as always.
+
+The first time you tap Summarize after updating, Android asks for the **notification permission**. If you refuse, the
+request still runs in the background; you just get no notifications. Turn the notifications off or on in
+*Settings → Display → Background notifications* (turning it on asks for the permission again if needed).
 
 ### 4.9 When something goes wrong
 
@@ -722,7 +742,8 @@ name.
 | **Language** — *Choose a language* | Opens the **Android per-app language settings** where you choose the language of the app. This is the "App language". (The language of a *summary* is chosen on Home or in Advanced Summary Setup.) |
 | **Theme** | Opens a dialog with **System**, **Light** and **Dark**. Tap one, then **OK**. |
 | **Dynamic Color** | A switch: *Use colors from your wallpaper*. |
-| **Video thumbnails** | A switch: *Show thumbnails in History, loaded from YouTube (about 10 KB each).* Off means no request to YouTube's picture server. |
+| **Video thumbnails** | A switch: *Show thumbnails in History, loaded from YouTube (about 10 KB each).* Also controls the video card (thumbnail, title, channel) on Home, above a summary and in History. Off means no request to YouTube's picture server and none for the title. |
+| **Background notifications** | A switch: *Show a notification while a summary or question is running, and when it finishes while the app is closed.* Off still keeps the request running; only the notifications are missing. Android asks for the notification permission when you turn it on. |
 
 <img src="images/36-theme-dialog.png" width="260" alt="Theme dialog with System, Light and Dark options">
 
@@ -772,7 +793,8 @@ cross clears the search. **Nothing found** means no setting matches.
 - There is **no analytics or tracking**.
 - The text you summarize and the questions you ask go **only to the AI provider you configured**.
 - Two optional requests go elsewhere: the reader service `r.jina.ai` (only when a website blocks the app) and
-  YouTube's picture server for History thumbnails (switch them off with **Video thumbnails**).
+  YouTube's picture server for thumbnails and YouTube's public title service (`youtube.com/oembed`) for the title shown
+  with them (switch both off with **Video thumbnails**).
 - Your **History, profiles and settings stay on your device**. API keys and the BiliBili login are stored
   encrypted. The app is **not part of Android's backup** and phone-to-phone transfer (see 8.11 for a new phone).
 - With each summary of a video or web page the app stores a short **fingerprint** (a hash, not the text) so

@@ -26,4 +26,18 @@ class ManifestRulesTest {
             "AndroidManifest.xml must set android:allowBackup=\"false\" (see docs/back_log.md items 6 and 7)",
         )
     }
+
+    @Test
+    fun `the foreground service is private and declares its type`() {
+        assumeTrue(manifest != null, "manifest not found from ${File(".").absolutePath}")
+        val text = manifest!!.readText()
+
+        val service = Regex("""<service[^>]*RequestForegroundService[^>]*/>""", RegexOption.DOT_MATCHES_ALL)
+            .find(text)?.value
+        assertTrue(service != null, "the request service must be declared")
+        assertTrue(Regex("""android:exported\s*=\s*"false"""").containsMatchIn(service!!), "the service must not be exported")
+        assertTrue(Regex("""foregroundServiceType\s*=\s*"dataSync"""").containsMatchIn(service), "the service needs its type")
+        assertTrue("android.permission.FOREGROUND_SERVICE_DATA_SYNC" in text)
+        assertTrue("android.permission.POST_NOTIFICATIONS" in text)
+    }
 }

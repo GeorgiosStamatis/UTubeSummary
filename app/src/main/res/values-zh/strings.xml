@@ -425,4 +425,18 @@
     <string name="server_error">AI 服务当前不可用。请稍后再试。</string>
     <string name="unknown_error">发生未知错误。</string>
     <string name="fileUnavailable">无法打开该文件。请重新选择，或检查它是否为有效文件。</string>
+    <string name="connectionLost">请求期间连接中断，请重试。</string>
+    <string name="requestCancelled">请求已取消。</string>
+    <string name="notifyWorkSummary">正在总结…</string>
+    <string name="notifyWorkQuestion">正在回答您的问题…</string>
+    <string name="notifyCancel">取消</string>
+    <string name="notifySummaryReady">总结已就绪</string>
+    <string name="notifyAnswerReady">回答已就绪</string>
+    <string name="notifyFailed">请求失败</string>
+    <string name="notifyChannelWork">在后台运行</string>
+    <string name="notifyChannelResult">已完成的请求</string>
+    <string name="backgroundNotifications">后台通知</string>
+    <string name="backgroundNotificationsDescription">在总结或提问运行期间，以及应用关闭时完成后显示通知。</string>
+    <string name="openVideo">打开视频</string>
+    <string name="videoPreviewUntitled">YouTube 视频</string>
 </resources>

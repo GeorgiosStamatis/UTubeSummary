@@ -45,6 +45,7 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.ui.Nav
 import io.github.utubesummary.ui.component.SyncProblemCard
 import io.github.utubesummary.ui.component.rememberIsWideLayout
+import io.github.utubesummary.ui.component.rememberNotificationPermissionRequest
 import io.github.utubesummary.ui.page.home.action.HomeFloatingActionButtons
 import io.github.utubesummary.ui.page.home.appbar.HomeTopAppBar
 import io.github.utubesummary.ui.page.home.sheet.ProviderModelBottomSheet
@@ -87,6 +88,8 @@ fun HomeScreen(
     val chatState by summaryViewModel.chatState.collectAsState()
     val appStartAction by appViewModel.appStartAction.collectAsState()
 
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
+
     fun summarize() {
         focusManager.clearFocus()
         isScrollingDown = false
@@ -95,7 +98,16 @@ fun HomeScreen(
             profileId = settings.selectedProfileId,
             language = settings.summaryLanguage,
         )
+        // Asked once; the summary runs in the background either way, a refusal only means no notifications.
+        if (!settings.notificationPermissionAsked) {
+            settingsViewModel.setNotificationPermissionAskedValue(true)
+            if (settings.backgroundNotifications) requestNotificationPermission()
+        }
     }
+
+    // The title and thumbnail of a recognized YouTube link are fetched while the user is still typing.
+    val preview by summaryViewModel.previewState.collectAsState()
+    LaunchedEffect(urlOrText) { summaryViewModel.onInputChanged(urlOrText) }
 
     fun clearInput() {
         urlOrText = ""
@@ -358,6 +370,7 @@ fun HomeScreen(
             isPlaying = isPlaying,
             actions = actions,
             chatState = chatState,
+            preview = preview,
             notice = {
                 syncProblem?.let { problem ->
                     SyncProblemCard(

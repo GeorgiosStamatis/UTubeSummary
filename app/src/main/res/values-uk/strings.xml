@@ -394,4 +394,18 @@
     <string name="tooLong">Наданий вміст занадто довгий.</string>
     <string name="tutorial">Навчання</string>
     <string name="tutorialDescription">Переглянути навчання ще раз</string>
+    <string name="connectionLost">Під час запиту зникло з\'єднання. Спробуйте ще раз.</string>
+    <string name="requestCancelled">Запит скасовано.</string>
+    <string name="notifyWorkSummary">Створюється підсумок…</string>
+    <string name="notifyWorkQuestion">Відповідаю на ваше запитання…</string>
+    <string name="notifyCancel">Скасувати</string>
+    <string name="notifySummaryReady">Підсумок готовий</string>
+    <string name="notifyAnswerReady">Відповідь готова</string>
+    <string name="notifyFailed">Запит не вдався</string>
+    <string name="notifyChannelWork">Працює у фоновому режимі</string>
+    <string name="notifyChannelResult">Завершені запити</string>
+    <string name="backgroundNotifications">Сповіщення у фоновому режимі</string>
+    <string name="backgroundNotificationsDescription">Показує сповіщення, поки виконується підсумок або запитання, і коли він завершується при закритому застосунку.</string>
+    <string name="openVideo">Відкрити відео</string>
+    <string name="videoPreviewUntitled">Відео YouTube</string>
 </resources>

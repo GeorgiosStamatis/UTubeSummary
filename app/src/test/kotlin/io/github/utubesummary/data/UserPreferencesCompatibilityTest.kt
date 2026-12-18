@@ -122,4 +122,19 @@ class UserPreferencesCompatibilityTest {
 
         assertEquals(prefs, decoded)
     }
+
+    @Test
+    fun `notification settings survive a round trip and default to on and not asked`() {
+        val defaults = UserPreferences()
+        assertEquals(true, defaults.backgroundNotifications)
+        assertEquals(false, defaults.notificationPermissionAsked)
+
+        val prefs = UserPreferences(backgroundNotifications = false, notificationPermissionAsked = true)
+        val decoded = ProtoBuf.decodeFromByteArray(
+            UserPreferences.serializer(),
+            ProtoBuf.encodeToByteArray(UserPreferences.serializer(), prefs)
+        )
+
+        assertEquals(prefs, decoded)
+    }
 }

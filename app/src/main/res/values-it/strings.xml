@@ -422,4 +422,18 @@
     <string name="sync_problem_last_success">Ultima sincronizzazione riuscita: %1$s</string>
     <string name="sync_problem_open">Apri sincronizzazione</string>
     <string name="sync_problem_dismiss">Nascondi</string>
+    <string name="connectionLost">La connessione è stata persa durante la richiesta. Riprova.</string>
+    <string name="requestCancelled">La richiesta è stata annullata.</string>
+    <string name="notifyWorkSummary">Riassunto in corso…</string>
+    <string name="notifyWorkQuestion">Risposta in corso…</string>
+    <string name="notifyCancel">Annulla</string>
+    <string name="notifySummaryReady">Riassunto pronto</string>
+    <string name="notifyAnswerReady">Risposta pronta</string>
+    <string name="notifyFailed">Richiesta non riuscita</string>
+    <string name="notifyChannelWork">Lavoro in background</string>
+    <string name="notifyChannelResult">Richieste completate</string>
+    <string name="backgroundNotifications">Notifiche in background</string>
+    <string name="backgroundNotificationsDescription">Mostra una notifica mentre un riassunto o una domanda è in corso e quando termina con l\'app chiusa.</string>
+    <string name="openVideo">Apri il video</string>
+    <string name="videoPreviewUntitled">Video di YouTube</string>
 </resources>

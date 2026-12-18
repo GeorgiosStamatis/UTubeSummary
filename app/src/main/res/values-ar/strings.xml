@@ -394,4 +394,18 @@
     <string name="release_to_switch">اترك للتبديل</string>
     <string name="open_in_app">فتح في التطبيق</string>
     <string name="fileUnavailable">تعذّر فتح الملف. اختره مجدداً أو تأكد من أنه ملف صالح.</string>
+    <string name="connectionLost">انقطع الاتصال أثناء الطلب. يُرجى المحاولة مرة أخرى.</string>
+    <string name="requestCancelled">تم إلغاء الطلب.</string>
+    <string name="notifyWorkSummary">جارٍ التلخيص…</string>
+    <string name="notifyWorkQuestion">جارٍ الإجابة عن سؤالك…</string>
+    <string name="notifyCancel">إلغاء</string>
+    <string name="notifySummaryReady">الملخص جاهز</string>
+    <string name="notifyAnswerReady">الإجابة جاهزة</string>
+    <string name="notifyFailed">فشل الطلب</string>
+    <string name="notifyChannelWork">يعمل في الخلفية</string>
+    <string name="notifyChannelResult">الطلبات المكتملة</string>
+    <string name="backgroundNotifications">إشعارات الخلفية</string>
+    <string name="backgroundNotificationsDescription">يعرض إشعارًا أثناء تشغيل ملخص أو سؤال، وعند انتهائه والتطبيق مغلق.</string>
+    <string name="openVideo">فتح الفيديو</string>
+    <string name="videoPreviewUntitled">فيديو يوتيوب</string>
 </resources>

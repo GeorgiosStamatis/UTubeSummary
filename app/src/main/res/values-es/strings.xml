@@ -427,4 +427,18 @@
     <string name="sync_problem_last_success">Última sincronización correcta: %1$s</string>
     <string name="sync_problem_open">Abrir sincronización</string>
     <string name="sync_problem_dismiss">Ocultar</string>
+    <string name="connectionLost">Se perdió la conexión durante la solicitud. Inténtalo de nuevo.</string>
+    <string name="requestCancelled">La solicitud fue cancelada.</string>
+    <string name="notifyWorkSummary">Resumiendo…</string>
+    <string name="notifyWorkQuestion">Respondiendo a tu pregunta…</string>
+    <string name="notifyCancel">Cancelar</string>
+    <string name="notifySummaryReady">Resumen listo</string>
+    <string name="notifyAnswerReady">Respuesta lista</string>
+    <string name="notifyFailed">La solicitud falló</string>
+    <string name="notifyChannelWork">Trabajando en segundo plano</string>
+    <string name="notifyChannelResult">Solicitudes terminadas</string>
+    <string name="backgroundNotifications">Notificaciones en segundo plano</string>
+    <string name="backgroundNotificationsDescription">Muestra una notificación mientras se ejecuta un resumen o una pregunta, y cuando termina con la app cerrada.</string>
+    <string name="openVideo">Abrir el vídeo</string>
+    <string name="videoPreviewUntitled">Vídeo de YouTube</string>
 </resources>

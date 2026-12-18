@@ -425,4 +425,18 @@
     <string name="tooLong">指定された内容が長すぎます。</string>
     <string name="tutorial">チュートリアル</string>
     <string name="tutorialDescription">チュートリアルをもう一度見る</string>
+    <string name="connectionLost">リクエスト中に接続が切れました。もう一度お試しください。</string>
+    <string name="requestCancelled">リクエストはキャンセルされました。</string>
+    <string name="notifyWorkSummary">要約しています…</string>
+    <string name="notifyWorkQuestion">質問に回答しています…</string>
+    <string name="notifyCancel">キャンセル</string>
+    <string name="notifySummaryReady">要約の準備ができました</string>
+    <string name="notifyAnswerReady">回答の準備ができました</string>
+    <string name="notifyFailed">リクエストに失敗しました</string>
+    <string name="notifyChannelWork">バックグラウンドで実行中</string>
+    <string name="notifyChannelResult">完了したリクエスト</string>
+    <string name="backgroundNotifications">バックグラウンド通知</string>
+    <string name="backgroundNotificationsDescription">要約や質問の実行中と、アプリを閉じている間に完了したときに通知を表示します。</string>
+    <string name="openVideo">動画を開く</string>
+    <string name="videoPreviewUntitled">YouTube動画</string>
 </resources>

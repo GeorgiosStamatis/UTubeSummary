@@ -10,6 +10,10 @@ import io.github.utubesummary.data.provider.AndroidDocumentMetadataProvider
 import io.github.utubesummary.data.provider.SafBackupFolder
 import io.github.utubesummary.data.provider.SafSyncFolder
 import io.github.utubesummary.data.provider.WorkManagerSyncScheduler
+import io.github.utubesummary.data.provider.YouTubeOEmbedVideoInfoProvider
+import io.github.utubesummary.domain.provider.VideoInfoProvider
+import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
+import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCaseImpl
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
@@ -56,6 +60,13 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindVideoInfoProvider(impl: YouTubeOEmbedVideoInfoProvider): VideoInfoProvider
+
+    @Binds
+    abstract fun bindGetLinkPreviewUseCase(impl: GetLinkPreviewUseCaseImpl): GetLinkPreviewUseCase
 
     @Binds
     @Singleton

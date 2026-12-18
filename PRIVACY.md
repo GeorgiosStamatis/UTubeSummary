@@ -70,12 +70,22 @@ access (e.g. HTTP 401/403 or anti-bot protection), the App may instead send the 
 Jina Reader service (`r.jina.ai`) to retrieve the page text. See
 [Jina AI's Privacy Policy](https://jina.ai/legal/).
 
-#### C. Video Thumbnails
+#### C. Video Thumbnails and titles
 
 If you keep the "Video thumbnails" option in Settings switched on, the History shows small
 thumbnails of YouTube videos. They are downloaded from YouTube's image servers using the video
 address, which tells that service which thumbnails your device requests. Switch the option off and
 no such requests are made.
+
+The same option controls a card with the thumbnail, title and channel of a YouTube link on the
+Home screen, above a summary and in the History. The title and channel are fetched from YouTube's
+public oEmbed address (`youtube.com/oembed`) as soon as a YouTube link is in the input box, before
+you tap Summarize, so YouTube learns that link even if you never summarize it. Nothing is stored
+beyond a short in-memory list. Switch the option off and neither request is made.
+
+While a summary or question runs, the App shows an ongoing notification (and "ready" or "failed"
+notifications) on your device. These notifications are local: nothing is sent anywhere. The notification
+text can contain the video title or the error message.
 
 #### D. Syncing History Between Your Devices (optional, off by default)
 

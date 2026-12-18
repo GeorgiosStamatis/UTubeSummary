@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.plugins.cookies.HttpCookies
@@ -23,6 +24,12 @@ import io.github.utubesummary.data.HistoryDao
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.llm.LLMHandler
 import io.github.utubesummary.llm.LlmGateway
+import io.github.utubesummary.llm.MODEL_TIMEOUT_MILLIS
+import io.github.utubesummary.data.provider.AndroidRequestObserver
+import io.github.utubesummary.domain.provider.RequestRunner
+import io.github.utubesummary.domain.provider.ScopedRequestRunner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import io.github.utubesummary.llm.SummarizationProgress
 import javax.inject.Singleton
 import io.github.utubesummary.domain.provider.Clock
@@ -41,6 +48,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
 private const val DATABASE_NAME = "utubesummary_db"
+private const val CONNECT_TIMEOUT_MILLIS = 30_000L
+private const val REQUEST_TIMEOUT_MARGIN_MILLIS = 60_000L
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -162,6 +171,19 @@ object AppModule {
                 storage = AcceptAllCookiesStorage()
             }
             install(ContentNegotiation) { json() }
+            // The engine's own limit (about 100 s of silence) is shorter than a slow model needs; the limits of
+            // the requests themselves (RequestTimeout.kt) stay the ones that decide.
+            install(HttpTimeout) {
+                connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
+                socketTimeoutMillis = MODEL_TIMEOUT_MILLIS
+                requestTimeoutMillis = MODEL_TIMEOUT_MILLIS + REQUEST_TIMEOUT_MARGIN_MILLIS
+            }
         }
     }
+
+    /** Model requests run in the scope of the app, with a foreground service and notifications around them. */
+    @Provides
+    @Singleton
+    fun provideRequestRunner(observer: AndroidRequestObserver): RequestRunner =
+        ScopedRequestRunner(CoroutineScope(SupervisorJob() + Dispatchers.Default), observer)
 }

@@ -77,6 +77,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setShowThumbnails(value: Boolean) =
         updatePreferences { it.copy(showThumbnails = value) }
 
+    override suspend fun setBackgroundNotifications(value: Boolean) =
+        updatePreferences { it.copy(backgroundNotifications = value) }
+
+    override suspend fun setNotificationPermissionAsked(value: Boolean) =
+        updatePreferences { it.copy(notificationPermissionAsked = value) }
+
     override suspend fun setTheme(value: Int) = updatePreferences { it.copy(theme = value) }
 
     override suspend fun setActiveProvider(value: String?) =

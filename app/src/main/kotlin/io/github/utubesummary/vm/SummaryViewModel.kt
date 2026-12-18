@@ -4,11 +4,28 @@ import io.github.utubesummary.util.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import io.github.utubesummary.domain.provider.RequestKind
+import io.github.utubesummary.domain.provider.RequestRun
+import io.github.utubesummary.domain.provider.RequestRunner
+import io.github.utubesummary.domain.provider.ScopedRequestRunner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
+import io.github.utubesummary.domain.usecase.NoLinkPreview
+import io.github.utubesummary.model.LinkPreview
 import kotlinx.coroutines.launch
 import io.github.utubesummary.domain.usecase.AskAboutContentUseCase
 import io.github.utubesummary.domain.usecase.ObserveSummarizationPhaseUseCase
@@ -25,6 +42,8 @@ class SummaryViewModel @Inject constructor(
     private val summarizeContentUseCase: SummarizeContentUseCase,
     private val askAboutContentUseCase: AskAboutContentUseCase,
     observeSummarizationPhase: ObserveSummarizationPhaseUseCase,
+    private val requestRunner: RequestRunner = ScopedRequestRunner(),
+    private val getLinkPreview: GetLinkPreviewUseCase = NoLinkPreview,
 ) : ViewModel() {
 
     private val _summarizationState = MutableStateFlow(SummarizationState())
@@ -33,10 +52,24 @@ class SummaryViewModel @Inject constructor(
     private val _chatState = MutableStateFlow(ChatState())
     val chatState: StateFlow<ChatState> = _chatState.asStateFlow()
 
+    private val previewInput = MutableStateFlow("")
+
+    /** Title and thumbnail of the YouTube link in the input box (null for anything else, or with thumbnails off). */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val previewState: StateFlow<LinkPreview?> = previewInput
+        .debounce(PREVIEW_DEBOUNCE_MILLIS)
+        .distinctUntilChanged()
+        .mapLatest { input -> if (input.isBlank()) null else getLinkPreview(input) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(PREVIEW_STOP_TIMEOUT_MILLIS), null)
+
     private var currentInput: String? = null
     private var currentProfileId: String? = null
     private var currentLanguage: String? = null
     private var summarizeJob: Job? = null
+
+    /** The requests run in the scope of the app, so they go on when this screen is gone. */
+    private var summaryRun: RequestRun<*>? = null
+    private var questionRun: RequestRun<*>? = null
 
     init {
         viewModelScope.launch {
@@ -44,6 +77,11 @@ class SummaryViewModel @Inject constructor(
                 _summarizationState.update { it.copy(phase = phase) }
             }
         }
+    }
+
+    /** The text of the input box changed: looks for the title and thumbnail of a YouTube link in it. */
+    fun onInputChanged(text: String) {
+        previewInput.value = text
     }
 
     /** Questions about the current content; the text itself stays in memory in the use case. */
@@ -59,7 +97,19 @@ class SummaryViewModel @Inject constructor(
         _chatState.update { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true) }
 
         viewModelScope.launch {
-            askAboutContentUseCase(input, history, trimmed)
+            val run = requestRunner.start(RequestKind.QUESTION, null) { askAboutContentUseCase(input, history, trimmed) }
+            questionRun = run
+            val result = try {
+                run.await()
+            } catch (error: CancellationException) {
+                if (run.isCancelled && currentCoroutineContext().isActive) {
+                    // Stopped from the notification: the turn shows it, with "Try again".
+                    finishLastTurn(error = SummaryException.CancelledException())
+                    return@launch
+                }
+                throw error
+            }
+            result
                 .onSuccess { answer ->
                     finishLastTurn(answer = answer.text, textShortened = answer.textShortened)
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
@@ -89,7 +139,18 @@ class SummaryViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            askAboutContentUseCase(input, history, turn.question)
+            val run = requestRunner.start(RequestKind.QUESTION, null) { askAboutContentUseCase(input, history, turn.question) }
+            questionRun = run
+            val result = try {
+                run.await()
+            } catch (error: CancellationException) {
+                if (run.isCancelled && currentCoroutineContext().isActive) {
+                    finishTurn(turnIndex, error = SummaryException.CancelledException())
+                    return@launch
+                }
+                throw error
+            }
+            result
                 .onSuccess { answer ->
                     finishTurn(turnIndex, answer = answer.text, textShortened = answer.textShortened)
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
@@ -131,14 +192,12 @@ class SummaryViewModel @Inject constructor(
 
     /** Stops the running summarization, if any. Results already cached stay available. */
     fun cancelSummarize() {
-        summarizeJob?.cancel()
-        summarizeJob = null
+        stopSummary()
         _summarizationState.update { it.copy(isLoading = false) }
     }
 
     fun clearCurrentSummary() {
-        summarizeJob?.cancel()
-        summarizeJob = null
+        stopSummary()
         currentInput = null
         currentProfileId = null
         currentLanguage = null
@@ -158,8 +217,7 @@ class SummaryViewModel @Inject constructor(
         input: String? = null,
         lengthResults: Map<SummaryLength, SummaryOutput> = emptyMap(),
     ) {
-        summarizeJob?.cancel()
-        summarizeJob = null
+        stopSummary()
         currentInput = input ?: output.sourceLink
         currentProfileId = null
         currentLanguage = null
@@ -198,6 +256,14 @@ class SummaryViewModel @Inject constructor(
         }
     }
 
+    /** Stops the running summary, also the request that goes on in the app scope. */
+    private fun stopSummary() {
+        summarizeJob?.cancel()
+        summarizeJob = null
+        summaryRun?.cancel()
+        summaryRun = null
+    }
+
     fun summarize(
         text: String,
         overrideLength: SummaryLength? = null,
@@ -205,7 +271,7 @@ class SummaryViewModel @Inject constructor(
         language: String? = null,
     ) {
         // A newer request replaces the running one, so a late result can never overwrite it.
-        summarizeJob?.cancel()
+        stopSummary()
         summarizeJob = viewModelScope.launch {
             if (currentInput != text || currentProfileId != profileId || currentLanguage != language) {
                 // New content, profile or language: cached results no longer apply.
@@ -230,7 +296,21 @@ class SummaryViewModel @Inject constructor(
                 }
             }
 
-            summarizeContentUseCase(text, overrideLength, profileId, language)
+            val run = requestRunner.start(RequestKind.SUMMARY, previewState.value?.title) {
+                summarizeContentUseCase(text, overrideLength, profileId, language)
+            }
+            summaryRun = run
+            val result = try {
+                run.await()
+            } catch (error: CancellationException) {
+                if (run.isCancelled && currentCoroutineContext().isActive) {
+                    // Stopped from the notification.
+                    _summarizationState.update { it.copy(isLoading = false) }
+                    return@launch
+                }
+                throw error
+            }
+            result
                 .onSuccess { output ->
                     // The text of this input is now in memory: questions can be asked.
                     _chatState.update { it.copy(canAsk = askAboutContentUseCase.isAvailable(text)) }
@@ -261,5 +341,7 @@ class SummaryViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "SummaryViewModel"
+        private const val PREVIEW_DEBOUNCE_MILLIS = 400L
+        private const val PREVIEW_STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

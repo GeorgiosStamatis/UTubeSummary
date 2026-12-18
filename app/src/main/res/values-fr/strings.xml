@@ -425,4 +425,18 @@
     <string name="sync_problem_last_success">Dernière synchronisation réussie : %1$s</string>
     <string name="sync_problem_open">Ouvrir la synchronisation</string>
     <string name="sync_problem_dismiss">Masquer</string>
+    <string name="connectionLost">La connexion a été perdue pendant la requête. Veuillez réessayer.</string>
+    <string name="requestCancelled">La requête a été annulée.</string>
+    <string name="notifyWorkSummary">Résumé en cours…</string>
+    <string name="notifyWorkQuestion">Réponse en cours…</string>
+    <string name="notifyCancel">Annuler</string>
+    <string name="notifySummaryReady">Résumé prêt</string>
+    <string name="notifyAnswerReady">Réponse prête</string>
+    <string name="notifyFailed">Échec de la requête</string>
+    <string name="notifyChannelWork">Travail en arrière-plan</string>
+    <string name="notifyChannelResult">Requêtes terminées</string>
+    <string name="backgroundNotifications">Notifications en arrière-plan</string>
+    <string name="backgroundNotificationsDescription">Affiche une notification pendant qu\'un résumé ou une question est en cours, et à la fin lorsque l\'application est fermée.</string>
+    <string name="openVideo">Ouvrir la vidéo</string>
+    <string name="videoPreviewUntitled">Vidéo YouTube</string>
 </resources>

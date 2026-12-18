@@ -394,4 +394,18 @@
     <string name="release_to_switch">Geçmek için bırakın</string>
     <string name="open_in_app">Uygulamada aç</string>
     <string name="fileUnavailable">Dosya açılamadı. Yeniden seçin veya geçerli bir dosya olduğunu kontrol edin.</string>
+    <string name="connectionLost">İstek sırasında bağlantı koptu. Lütfen tekrar deneyin.</string>
+    <string name="requestCancelled">İstek iptal edildi.</string>
+    <string name="notifyWorkSummary">Özetleniyor…</string>
+    <string name="notifyWorkQuestion">Sorunuz yanıtlanıyor…</string>
+    <string name="notifyCancel">İptal</string>
+    <string name="notifySummaryReady">Özet hazır</string>
+    <string name="notifyAnswerReady">Yanıt hazır</string>
+    <string name="notifyFailed">İstek başarısız oldu</string>
+    <string name="notifyChannelWork">Arka planda çalışıyor</string>
+    <string name="notifyChannelResult">Tamamlanan istekler</string>
+    <string name="backgroundNotifications">Arka plan bildirimleri</string>
+    <string name="backgroundNotificationsDescription">Bir özet veya soru çalışırken ve uygulama kapalıyken bittiğinde bildirim gösterir.</string>
+    <string name="openVideo">Videoyu aç</string>
+    <string name="videoPreviewUntitled">YouTube videosu</string>
 </resources>

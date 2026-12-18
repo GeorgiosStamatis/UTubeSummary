@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Backup
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.utubesummary.R
 import io.github.utubesummary.ui.Nav
+import io.github.utubesummary.ui.component.rememberNotificationPermissionRequest
 import io.github.utubesummary.ui.page.settings.SettingsActions
 import io.github.utubesummary.ui.page.settings.section.SettingBadges
 import io.github.utubesummary.ui.page.settings.section.SettingIconBadge
@@ -106,6 +108,9 @@ fun rememberSettingsSearchState(
     val useDynamicColorSubtitle = stringResource(R.string.useDynamicColorDescription)
     val showThumbnailsTitle = stringResource(R.string.showThumbnails)
     val showThumbnailsSubtitle = stringResource(R.string.showThumbnailsDescription)
+    val backgroundNotificationsTitle = stringResource(R.string.backgroundNotifications)
+    val backgroundNotificationsSubtitle = stringResource(R.string.backgroundNotificationsDescription)
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
     val setAIProviderTitle = stringResource(R.string.setAIProvider)
     val setModelTitle = stringResource(R.string.setModel)
     val advancedSummaryTitle = stringResource(R.string.advancedSummarySetup)
@@ -358,6 +363,36 @@ fun rememberSettingsSearchState(
                     )
                 },
                 onClick = { actions.onShowThumbnailsChange(!state.showThumbnails) }
+            ),
+            SearchableSetting(
+                id = "background_notifications",
+                title = backgroundNotificationsTitle,
+                subtitle = backgroundNotificationsSubtitle,
+                group = "Display",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.dynamicColorColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Notifications,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                trailingContent = {
+                    Switch(
+                        checked = state.backgroundNotifications,
+                        onCheckedChange = {
+                            actions.onBackgroundNotificationsChange(it)
+                            if (it) requestNotificationPermission()
+                        }
+                    )
+                },
+                onClick = {
+                    val turnOn = !state.backgroundNotifications
+                    actions.onBackgroundNotificationsChange(turnOn)
+                    if (turnOn) requestNotificationPermission()
+                }
             ),
             SearchableSetting(
                 id = "import_summaries",

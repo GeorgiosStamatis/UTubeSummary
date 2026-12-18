@@ -1022,6 +1022,57 @@ quick switcher still make sense; numbers and the "%1$d" values are readable.
 **30.4 `P2` The test.** `StringResourcesTest` (in the Build) fails when a string is missing in a language, a language
 has an extra string, placeholders differ from English, a string is empty or has an unescaped apostrophe.
 
+## 31. Background work and video card (0.9.0)
+
+**31.1 `P1` Leave the app during a long summary.** Start a summary of a long video (or use a slow model), press Home
+at once and wait 2 to 3 minutes with the screen off. *Expected:* an ongoing notification "Summarizing…" is shown the
+whole time; when it ends a "Summary ready" notification appears; tapping it opens the app on that summary; the entry
+is in History. Before 0.9.0 the request failed after about a minute with "No internet" or a timeout.
+
+**31.2 `P1` Permission.** On a fresh install (or after clearing the app data) tap Summarize once. *Expected:* Android
+asks for the notification permission once; the summary runs either way. Refuse it: the summary still finishes in the
+background, no notifications appear, and the question is not asked again at the next Summarize. *Settings → Display →
+Background notifications* turned off then on asks again.
+
+**31.3 `P1` Cancel from the notification.** Start a summary, leave the app, press **Cancel** in the notification.
+*Expected:* the notification disappears, no "ready" or "failed" notification; back in the app the progress bar is gone
+and no error is shown.
+
+**31.4 `P2` App in front.** Start a summary and stay in the app. *Expected:* the ongoing notification shows while it
+works and goes away at the end; no "Summary ready" notification (the result is on the screen).
+
+**31.5 `P2` Failure in the background.** Use a wrong API key, start a summary and leave the app. *Expected:* a
+"Request failed" notification with the reason; a tap opens the app.
+
+**31.6 `P2` Questions.** Ask a question about a summary (Home) and another in History, leave the app each time.
+*Expected:* same ongoing notification ("Answering your question…"); the answer is there when you come back.
+
+**31.7 `P2` Instant dialog.** Share a link to the instant dialog and close it before the summary ends. *Expected:*
+the request goes on (ongoing notification), the result is in History and a "Summary ready" notification appears;
+**Open in app** while it works starts it again in the app and does not leave a second request running.
+
+**31.8 `P2` Rotation.** Rotate the phone during a summary. *Expected:* the summary finishes and is shown.
+
+**31.9 `P1` Video card on Home.** Paste a YouTube link. *Expected:* about half a second later a card with the
+thumbnail, title (two lines at most) and channel appears under the field; paste text or another kind of link and it
+goes away; a tap opens the video. Tablet or landscape: the card is in the left column.
+
+**31.10 `P1` Video card in the result and History.** Summarize a YouTube video. *Expected:* the card appears above the
+summary card (the summary keeps its own title); open the same entry in History: the card is at the top. A non-YouTube
+entry has no card.
+
+**31.11 `P1` Thumbnails off.** Switch **Video thumbnails** off. *Expected:* no card on Home, in the result or in
+History, and no request for the title (check with an offline test: no error appears either).
+
+**31.12 `P2` Offline.** Paste a YouTube link in flight mode. *Expected:* the card shows the thumbnail placeholder and
+"YouTube video"; no error banner. Back online, edit the link: the card fills in.
+
+**31.13 `P2` Dropped connection.** Start a summary on a slow provider and switch to flight mode half-way.
+*Expected:* a clear "Connection lost…" message (not a technical error); **Try again** works later.
+
+**31.14 `P2` Slow model.** A model that needs more than 100 seconds to answer (a large local model) finishes
+instead of failing after about 100 seconds; after 10 minutes it stops with "took too long".
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

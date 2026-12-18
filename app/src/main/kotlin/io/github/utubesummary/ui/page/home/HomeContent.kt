@@ -28,11 +28,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.utubesummary.R
 import io.github.utubesummary.llm.AIProvider
+import io.github.utubesummary.model.LinkPreview
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.ui.component.LanguageSelector
 import io.github.utubesummary.ui.component.LengthSelector
 import io.github.utubesummary.ui.component.ProfileSelector
+import io.github.utubesummary.ui.component.VideoPreviewCard
 import io.github.utubesummary.ui.component.rememberIsWideLayout
 import io.github.utubesummary.ui.page.home.input.InputSection
 import io.github.utubesummary.ui.page.home.result.SummaryResultSection
@@ -56,6 +58,8 @@ internal fun HomeContent(
     actions: HomeActions,
     modifier: Modifier = Modifier,
     chatState: ChatState = ChatState(),
+    /** Title and thumbnail of the YouTube link in the input box, if any. */
+    preview: LinkPreview? = null,
     /** Shown above the input, for example "Sync is not working". */
     notice: @Composable () -> Unit = {},
 ) {
@@ -91,6 +95,7 @@ internal fun HomeContent(
                         settings = settings,
                         summarizationState = summarizationState,
                         actions = actions,
+                        preview = preview,
                     )
                 }
                 Column(
@@ -133,6 +138,7 @@ internal fun HomeContent(
                             settings = settings,
                             summarizationState = summarizationState,
                             actions = actions,
+                            preview = preview,
                         )
                         HomeResult(
                             summarizationState = summarizationState,
@@ -157,6 +163,7 @@ private fun HomeInputControls(
     settings: SettingsUiState,
     summarizationState: SummarizationState,
     actions: HomeActions,
+    preview: LinkPreview?,
 ) {
     val lengthOptions = listOf(
         stringResource(id = R.string.short_length),
@@ -175,6 +182,11 @@ private fun HomeInputControls(
         focusRequester = focusRequester,
         isLoading = summarizationState.isLoading,
     )
+
+    // The video's title and thumbnail, known before the summary is made.
+    if (preview != null) {
+        VideoPreviewCard(preview = preview)
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),

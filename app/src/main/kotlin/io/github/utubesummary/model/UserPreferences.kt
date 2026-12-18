@@ -72,6 +72,10 @@ data class UserPreferences(
     @ProtoNumber(36) val syncLastSuccessTime: Long = 0L,
     /** The user dismissed the "sync is not working" card; the next failed sync shows it again. */
     @ProtoNumber(37) val syncNoticeDismissed: Boolean = false,
+    /** Notifications while a request runs in the background, and when it ends while the app is not in front. */
+    @ProtoNumber(38) val backgroundNotifications: Boolean = true,
+    /** The app already asked once for the notification permission (at the first Summarize press). */
+    @ProtoNumber(39) val notificationPermissionAsked: Boolean = false,
 )
 
 /** The key of a model in [UserPreferences.modelContextTokens]. */

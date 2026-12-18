@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+### Added
+
+- Summaries and questions keep running when you leave the app (ongoing notification with Cancel; "ready" or "failed" notification when the app is closed); Settings switch "Background notifications"
+- Video title and thumbnail of a YouTube link on the first screen, above the summary and in History
+
+### Fixed
+
+- Slow models no longer fail after about 100 s; a dropped connection says "Connection lost"
+
 ## [0.8.1] - 2026-12-03
 
 ### Fixed

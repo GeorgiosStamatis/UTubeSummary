@@ -141,6 +141,8 @@ class SettingsViewModel @Inject constructor(
             summaryLanguage = effectiveSummaryLanguage(prefs),
             dynamicColor = prefs.dynamicColor,
             showThumbnails = prefs.showThumbnails,
+            backgroundNotifications = prefs.backgroundNotifications,
+            notificationPermissionAsked = prefs.notificationPermissionAsked,
             theme = prefs.theme,
             apiKey = providerConfig?.apiKey?.takeIf { it.isNotBlank() },
             baseUrl = providerConfig?.baseUrl?.takeIf { it.isNotBlank() },
@@ -178,6 +180,14 @@ class SettingsViewModel @Inject constructor(
     // Video thumbnails in History
     fun setShowThumbnailsValue(newValue: Boolean) =
         savePreference(updateUserPreferencesUseCase::setShowThumbnails, newValue)
+
+    // Notifications for requests that run in the background
+    fun setBackgroundNotificationsValue(newValue: Boolean) =
+        savePreference(updateUserPreferencesUseCase::setBackgroundNotifications, newValue)
+
+    // The notification permission was asked once (at the first Summarize press)
+    fun setNotificationPermissionAskedValue(newValue: Boolean) =
+        savePreference(updateUserPreferencesUseCase::setNotificationPermissionAsked, newValue)
 
     // Dynamic color
     fun setDynamicColorValue(newValue: Boolean) =

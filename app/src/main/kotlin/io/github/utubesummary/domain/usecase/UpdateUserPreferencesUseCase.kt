@@ -24,6 +24,14 @@ class UpdateUserPreferencesUseCase @Inject constructor(
         userPreferencesRepository.setShowThumbnails(value)
     }
 
+    suspend fun setBackgroundNotifications(value: Boolean) {
+        userPreferencesRepository.setBackgroundNotifications(value)
+    }
+
+    suspend fun setNotificationPermissionAsked(value: Boolean) {
+        userPreferencesRepository.setNotificationPermissionAsked(value)
+    }
+
     suspend fun setDynamicColor(value: Boolean) {
         userPreferencesRepository.setDynamicColor(value)
     }

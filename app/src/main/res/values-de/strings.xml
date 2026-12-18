@@ -396,4 +396,18 @@
     <string name="sync_problem_last_success">Letzte erfolgreiche Synchronisierung: %1$s</string>
     <string name="sync_problem_open">Sync öffnen</string>
     <string name="sync_problem_dismiss">Ausblenden</string>
+    <string name="connectionLost">Die Verbindung ging während der Anfrage verloren. Bitte versuche es erneut.</string>
+    <string name="requestCancelled">Die Anfrage wurde abgebrochen.</string>
+    <string name="notifyWorkSummary">Zusammenfassung läuft…</string>
+    <string name="notifyWorkQuestion">Frage wird beantwortet…</string>
+    <string name="notifyCancel">Abbrechen</string>
+    <string name="notifySummaryReady">Zusammenfassung fertig</string>
+    <string name="notifyAnswerReady">Antwort fertig</string>
+    <string name="notifyFailed">Anfrage fehlgeschlagen</string>
+    <string name="notifyChannelWork">Arbeitet im Hintergrund</string>
+    <string name="notifyChannelResult">Abgeschlossene Anfragen</string>
+    <string name="backgroundNotifications">Benachrichtigungen im Hintergrund</string>
+    <string name="backgroundNotificationsDescription">Zeigt eine Benachrichtigung, solange eine Zusammenfassung oder Frage läuft, und wenn sie bei geschlossener App fertig wird.</string>
+    <string name="openVideo">Video öffnen</string>
+    <string name="videoPreviewUntitled">YouTube-Video</string>
 </resources>

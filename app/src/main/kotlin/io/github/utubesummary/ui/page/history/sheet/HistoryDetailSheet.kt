@@ -42,6 +42,7 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import androidx.compose.ui.res.stringResource
 import io.github.utubesummary.R
+import io.github.utubesummary.ui.component.LoadedVideoPreviewCard
 import io.github.utubesummary.ui.page.home.result.QuestionSection
 import java.util.Date
 import java.text.DateFormat
@@ -166,6 +167,14 @@ fun HistoryDetailContent(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(if (pinned) R.string.history_unpin else R.string.history_pin))
+            }
+
+            // The video's title and thumbnail (YouTube entries; nothing with thumbnails switched off).
+            if (summary.isYoutubeLink) {
+                LoadedVideoPreviewCard(
+                    link = summary.sourceLink,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
             }
 
             results.forEachIndexed { index, result ->

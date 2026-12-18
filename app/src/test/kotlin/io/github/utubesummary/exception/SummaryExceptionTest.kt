@@ -7,6 +7,9 @@ import io.github.utubesummary.R
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.IOException
+import java.net.SocketException
+import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 class SummaryExceptionTest {
@@ -21,6 +24,20 @@ class SummaryExceptionTest {
 
         val wrapped = RuntimeException("Wrapper", UnknownHostException("nested"))
         assertTrue(wrapped.toSummaryException() is SummaryException.NoInternetException)
+    }
+
+    @Test
+    fun `a dropped connection maps to ConnectionLostException`() {
+        val reset = SocketException("Connection reset")
+        assertTrue(reset.toSummaryException() is SummaryException.ConnectionLostException)
+
+        val wrapped = RuntimeException("Request failed", IOException("Software caused connection abort"))
+        assertTrue(wrapped.toSummaryException() is SummaryException.ConnectionLostException)
+
+        val silent = SocketTimeoutException("Socket timeout has expired")
+        assertTrue(silent.toSummaryException() is SummaryException.ConnectionLostException)
+
+        assertEquals(R.string.connectionLost, SummaryException.ConnectionLostException().getUserMessageResId())
     }
 
     @Test

@@ -7,6 +7,9 @@ import androidx.annotation.StringRes
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.github.utubesummary.R
+import java.io.IOException
+import java.net.SocketException
+import java.net.SocketTimeoutException as JavaSocketTimeoutException
 import java.net.UnknownHostException
 
 sealed class SummaryException(message: String) : Exception(message) {
@@ -21,6 +24,16 @@ sealed class SummaryException(message: String) : Exception(message) {
 
     class NoInternetException : SummaryException("No internet connection.") {
         override fun getUserMessageResId(apiKey: String?) = R.string.noInternet
+    }
+
+    /** The connection broke while the request was running (reset, aborted, or silent for too long). */
+    class ConnectionLostException : SummaryException("The connection was lost during the request.") {
+        override fun getUserMessageResId(apiKey: String?) = R.string.connectionLost
+    }
+
+    /** The request was stopped from the notification while its screen was waiting for the answer. */
+    class CancelledException : SummaryException("The request was cancelled.") {
+        override fun getUserMessageResId(apiKey: String?) = R.string.requestCancelled
     }
 
     /** The text of an entry, or the answer of the provider, did not arrive in time. */
@@ -228,11 +241,17 @@ private fun Throwable.convertToSummaryException(): SummaryException {
     // Handle Ktor or Java network exceptions
     if (this is UnknownHostException ||
         this is ConnectTimeoutException ||
-        this is SocketTimeoutException ||
         cause is UnknownHostException ||
         cause is ConnectTimeoutException
     ) {
         return SummaryException.NoInternetException()
+    }
+
+    // The connection was there but broke or went silent while the request ran (e.g. the phone slept).
+    if (this is SocketTimeoutException || cause is SocketTimeoutException ||
+        this is JavaSocketTimeoutException || cause is JavaSocketTimeoutException || isDroppedConnection()
+    ) {
+        return SummaryException.ConnectionLostException()
     }
 
     // The picked file is gone or no longer readable (e.g. its permission ended with the process)
@@ -360,3 +379,28 @@ private val contextLengthPhrases = listOf(
 
 internal fun isContextLengthError(lowerCaseMessage: String): Boolean =
     contextLengthPhrases.any { lowerCaseMessage.contains(it) }
+
+private val droppedConnectionHints = listOf(
+    "connection reset",
+    "connection abort",
+    "software caused connection abort",
+    "broken pipe",
+    "unexpected end of stream",
+    "connection closed",
+    "stream was reset",
+)
+
+/** True for a socket or I/O error whose message (or its cause's) says the connection was dropped. */
+private fun Throwable.isDroppedConnection(): Boolean {
+    var current: Throwable? = this
+    var depth = 0
+    while (current != null && depth < 5) {
+        if (current is SocketException || current is IOException) {
+            val text = current.message.orEmpty().lowercase()
+            if (droppedConnectionHints.any { it in text }) return true
+        }
+        current = current.cause
+        depth++
+    }
+    return false
+}
