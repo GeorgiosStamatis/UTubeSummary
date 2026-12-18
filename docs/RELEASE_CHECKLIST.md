@@ -4,7 +4,7 @@ What to do before and after tagging a release. The numbers refer to [back_log.md
 [MANUAL_TESTS.md](MANUAL_TESTS.md).
 
 ## 1. Dependencies (back log 39)
-Dependabot opens pull requests once a week, grouped (`androidx`, `kotlin`, `ktor`, `koog`, `google-and-hilt`, and
+Dependabot opens pull requests once a month, grouped (`androidx`, `kotlin`, `ktor`, `koog`, `google-and-hilt`, and
 one for GitHub Actions; at most 5 open at a time, see `.github/dependabot.yml`).
 - Read the open pull requests. Merge those whose **Build** is green; the **Release smoke test** runs after the merge.
 - Look twice at these, they have a history of breaking things: **Koog** (the LLM agents, a new version can change

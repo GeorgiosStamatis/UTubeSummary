@@ -1,11 +1,11 @@
-# Dependabot proposes updates once a week. Related libraries come in one pull request per group, so a release needs
+# Dependabot proposes updates once a month. Related libraries come in one pull request per group, so a release needs
 # a few pull requests, not dozens. Read them before each release (docs/RELEASE_CHECKLIST.md).
 version: 2
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     groups:
       androidx:
@@ -30,7 +30,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     groups:
       actions:
