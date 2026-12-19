@@ -227,4 +227,20 @@ Error body:
             assertEquals(R.string.fileUnavailable, result.getUserMessageResId(null))
         }
     }
+
+    @Test
+    fun `an upstream provider error shows its reason to the user`() {
+        val error = RuntimeException(
+            """
+            Error from client: OpenRouterLLMClient
+            Status code: 400
+            Error body:
+            {"error":{"message":"Provider returned error","code":400,"metadata":{"raw":"{\"detail\":\"DEGRADED function cannot be invoked\"}","provider_name":"Nvidia"}}}
+            """.trimIndent()
+        )
+
+        val summaryException = error.toSummaryException()
+
+        assertEquals("Nvidia: DEGRADED function cannot be invoked", summaryException.getUserFriendlyMessage())
+    }
 }

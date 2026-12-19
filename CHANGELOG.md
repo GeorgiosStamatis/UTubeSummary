@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-19
+
+### Fixed
+
+- A generic "Provider returned error" from a router such as OpenRouter now shows the hosting provider's reason (for example "Nvidia: DEGRADED function cannot be invoked") instead of the bare sentence
+
 ## [0.9.0] - 2026-12-18
 
 ### Added

@@ -103,4 +103,33 @@ class LlmErrorParserTest {
     fun `a bare number counts when the message is shaped like an HTTP error`() {
         assertEquals(503, LlmErrorParser.parse("HTTP error 503 from upstream").statusCode)
     }
+
+    @Test
+    fun `a generic router error shows the reason of the hosting provider`() {
+        val raw = """
+            Error from client: OpenRouterLLMClient
+            Status code: 400
+            Error body:
+            {"error":{"message":"Provider returned error","code":400,"metadata":{"raw":"{\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id 'abc': DEGRADED function cannot be invoked\"}","provider_name":"Nvidia","is_byok":false}},"user_id":"user_1"}
+        """.trimIndent()
+
+        val parsed = LlmErrorParser.parse(raw)
+
+        assertEquals(400, parsed.statusCode)
+        assertEquals("Nvidia: Function id 'abc': DEGRADED function cannot be invoked", parsed.cleanMessage)
+    }
+
+    @Test
+    fun `a generic router error with a plain text reason uses that text`() {
+        val raw = """{"error":{"message":"Provider returned error","code":502,"metadata":{"raw":"upstream connect error","provider_name":"Acme"}}}"""
+
+        assertEquals("Acme: upstream connect error", LlmErrorParser.parse(raw).cleanMessage)
+    }
+
+    @Test
+    fun `a specific message is kept even when metadata has a raw reason`() {
+        val raw = """{"error":{"message":"Rate limit reached","code":429,"metadata":{"raw":"{\"detail\":\"other\"}","provider_name":"Acme"}}}"""
+
+        assertEquals("Rate limit reached", LlmErrorParser.parse(raw).cleanMessage)
+    }
 }

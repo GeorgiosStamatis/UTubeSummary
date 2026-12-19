@@ -2,6 +2,7 @@ package io.github.utubesummary.exception
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -11,6 +12,9 @@ data class ParsedLlmError(
     val cleanMessage: String? = null,
     val rawMessage: String,
 )
+
+private const val GENERIC_PROVIDER_ERROR = "Provider returned error"
+private const val MAX_RAW_REASON_LENGTH = 300
 
 object LlmErrorParser {
     private val json = Json {
@@ -51,6 +55,10 @@ object LlmErrorParser {
                         parsedMessage = errorElement["message"]?.jsonPrimitive?.contentOrNull
                         parsedErrorCode = errorElement["code"]?.jsonPrimitive?.contentOrNull
                             ?: errorElement["type"]?.jsonPrimitive?.contentOrNull
+                        // A router such as OpenRouter only says "Provider returned error"; the reason is nested.
+                        if (parsedMessage.isNullOrBlank() || parsedMessage.equals(GENERIC_PROVIDER_ERROR, ignoreCase = true)) {
+                            upstreamReason(errorElement)?.let { parsedMessage = it }
+                        }
                     } else if (errorElement != null) {
                         parsedMessage =
                             runCatching { errorElement.jsonPrimitive.contentOrNull }.getOrNull()
@@ -87,6 +95,35 @@ object LlmErrorParser {
             cleanMessage = cleanMsg.takeIf { it.isNotBlank() },
             rawMessage = rawMessage,
         )
+    }
+
+    /**
+     * The real reason behind a generic router error: `error.metadata.raw` (a JSON text or an object from the hosting
+     * provider, usually with `detail` or `message`), prefixed with `metadata.provider_name`; null when there is none.
+     */
+    private fun upstreamReason(errorElement: JsonObject): String? {
+        val metadata = errorElement["metadata"] as? JsonObject ?: return null
+        val provider = (metadata["provider_name"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+        val raw = metadata["raw"] ?: return null
+
+        val rawObject = when (raw) {
+            is JsonObject -> raw
+            is JsonPrimitive -> raw.contentOrNull?.let { text ->
+                runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+            }
+            else -> null
+        }
+        val detail: String = (
+            if (rawObject != null) {
+                listOf("detail", "message", "error").firstNotNullOfOrNull { key ->
+                    (rawObject[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+                }
+            } else {
+                (raw as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() && it.length <= MAX_RAW_REASON_LENGTH }
+            }
+            ) ?: return null
+
+        return if (provider != null) "$provider: $detail" else detail
     }
 
     private fun extractJsonSubstring(text: String): String? {
