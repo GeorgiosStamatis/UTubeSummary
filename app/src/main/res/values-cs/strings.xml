@@ -408,5 +408,15 @@
     <string name="backgroundNotificationsDescription">Zobrazí oznámení, dokud běží shrnutí nebo otázka, a také když skončí při zavřené aplikaci.</string>
     <string name="openVideo">Otevřít video</string>
     <string name="videoPreviewUntitled">Video z YouTube</string>
+    <string name="debugLogTitle">Ladicí protokol požadavků na model</string>
+    <string name="debugLogDescription">Zaznamenává pokyny odeslané modelu a jeho odpověď, pouze v tomto telefonu (nejnovější 2 MB). Protokol obsahuje texty, které shrnujete. Ve výchozím stavu vypnuto.</string>
+    <string name="debugLogSave">Uložit ladicí protokol</string>
+    <string name="debugLogSaveDescription">Zapíše protokol do souboru podle vašeho výběru, ke čtení nebo sdílení.</string>
+    <string name="debugLogClear">Vymazat ladicí protokol</string>
+    <string name="debugLogClearDescription">Smaže vše dosud zaznamenané.</string>
+    <string name="debugLogSaved">Ladicí protokol uložen.</string>
+    <string name="debugLogEmpty">Ladicí protokol je prázdný. Zapněte jej, něco shrňte a pak jej uložte.</string>
+    <string name="debugLogSaveFailed">Protokol se nepodařilo uložit.</string>
+    <string name="debugLogCleared">Ladicí protokol vymazán.</string>
 </resources>
 

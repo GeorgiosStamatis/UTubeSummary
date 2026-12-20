@@ -14,6 +14,7 @@ interface UserPreferencesRepository {
     suspend fun setShowThumbnails(value: Boolean)
     suspend fun setBackgroundNotifications(value: Boolean)
     suspend fun setNotificationPermissionAsked(value: Boolean)
+    suspend fun setLlmDebugLog(value: Boolean)
     suspend fun setTheme(value: Int)
     suspend fun setActiveProvider(value: String?)
     suspend fun setProviderOrder(value: List<String>)

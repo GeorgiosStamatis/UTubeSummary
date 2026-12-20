@@ -439,4 +439,14 @@
     <string name="backgroundNotificationsDescription">Affiche une notification pendant qu\'un résumé ou une question est en cours, et à la fin lorsque l\'application est fermée.</string>
     <string name="openVideo">Ouvrir la vidéo</string>
     <string name="videoPreviewUntitled">Vidéo YouTube</string>
+    <string name="debugLogTitle">Journal de débogage des requêtes au modèle</string>
+    <string name="debugLogDescription">Enregistre les instructions envoyées au modèle et sa réponse, uniquement sur ce téléphone (les 2 Mo les plus récents). Le journal contient les textes que vous résumez. Désactivé par défaut.</string>
+    <string name="debugLogSave">Enregistrer le journal de débogage</string>
+    <string name="debugLogSaveDescription">Écrit le journal dans un fichier de votre choix, pour le lire ou le partager.</string>
+    <string name="debugLogClear">Effacer le journal de débogage</string>
+    <string name="debugLogClearDescription">Supprime tout ce qui a été enregistré jusqu\'ici.</string>
+    <string name="debugLogSaved">Journal de débogage enregistré.</string>
+    <string name="debugLogEmpty">Le journal de débogage est vide. Activez-le, résumez quelque chose, puis enregistrez-le.</string>
+    <string name="debugLogSaveFailed">Le journal n\'a pas pu être enregistré.</string>
+    <string name="debugLogCleared">Journal de débogage effacé.</string>
 </resources>

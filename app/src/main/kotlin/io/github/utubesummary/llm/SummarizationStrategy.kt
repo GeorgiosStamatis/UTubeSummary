@@ -9,6 +9,8 @@ import ai.koog.agents.core.dsl.builder.subgraph
 import ai.koog.prompt.executor.model.StructureFixingParser
 import ai.koog.prompt.llm.LLMCapability
 import ai.koog.prompt.llm.LLModel
+import io.github.utubesummary.domain.provider.LlmDebugLog
+import io.github.utubesummary.domain.provider.NoLlmDebugLog
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.exception.toSummaryException
 import io.github.utubesummary.llm.tools.Article
@@ -25,6 +27,7 @@ import io.github.utubesummary.model.SummarizationPhase
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.model.SummarySource
+import kotlinx.serialization.json.Json
 
 data class ExtractedPayload(
     val content: ExtractedContent,
@@ -74,6 +77,9 @@ fun createSummarizationStrategy(
     structuredOutput: Boolean = true,
     preferredTranscriptLanguage: String? = null,
     onPhase: (SummarizationPhase) -> Unit = {},
+    /** The system prompt of this agent and the debug log: only used to record what is sent to the model. */
+    systemPrompt: String = "",
+    debugLog: LlmDebugLog = NoLlmDebugLog,
 ): AIAgentGraphStrategy<SummarySource, SummarizationOutcome> =
     strategy("summarization_router_strategy") {
         val contentExtractorSubgraph by subgraph<SummarySource, ExtractedPayload>("content_extractor") {
@@ -186,12 +192,33 @@ fun createSummarizationStrategy(
                     model.supports(LLMCapability.Schema.JSON.Basic)
 
             // Free-form mode lets the system prompt (profile) define the output format.
-            val result = withRequestTimeout(MODEL_TIMEOUT_MILLIS) {
-                if (structuredOutput && supportsStructured) {
-                    requestStructuredSummary(llm, textToSummarize, model)
-                } else {
-                    requestPlainTextSummary(llm, textToSummarize)
+            val structuredRequest = structuredOutput && supportsStructured
+            val result = try {
+                withRequestTimeout(MODEL_TIMEOUT_MILLIS) {
+                    if (structuredRequest) {
+                        requestStructuredSummary(llm, textToSummarize, model)
+                    } else {
+                        requestPlainTextSummary(llm, textToSummarize)
+                    }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                if (debugLog.isEnabled) {
+                    debugLog.append(
+                        "Summary request FAILED",
+                        describeSummaryRequest(provider, model, summaryLength, structuredRequest, systemPrompt, textToSummarize) +
+                            "\n--- Error ---\n" + e.toString(),
+                    )
+                }
+                throw e
+            }
+            if (debugLog.isEnabled) {
+                debugLog.append(
+                    "Summary request",
+                    describeSummaryRequest(provider, model, summaryLength, structuredRequest, systemPrompt, textToSummarize) +
+                        "\n--- Reply ---\n" + describeSummaryReply(structuredRequest, result),
+                )
             }
 
             val summaryText = result.summaryText
@@ -268,4 +295,33 @@ private suspend fun requestPlainTextSummary(
         requestLLMWithoutTools()
     }
     return SummarizationResult(summaryText = response.textContent())
+}
+
+private val debugLogJson = Json { prettyPrint = true; encodeDefaults = true }
+
+/** What the model was sent: settings, the whole system prompt and the start and end of the text. */
+private fun describeSummaryRequest(
+    provider: AIProvider,
+    model: LLModel,
+    length: SummaryLength,
+    structured: Boolean,
+    systemPrompt: String,
+    text: String,
+): String = buildString {
+    appendLine("Provider: ${provider.name}, model: ${model.id}, length: $length")
+    appendLine(if (structured) STRUCTURED_SCHEMA_NOTE else "Free-form mode: the system prompt alone defines the output format.")
+    appendLine("--- System prompt (${systemPrompt.length} characters) ---")
+    appendLine(systemPrompt)
+    appendLine("--- User message (${text.length} characters; start and end only) ---")
+    append(cutForDebugLog(text))
+}
+
+/** What came back; a structured request that fell back to plain text says so. */
+private fun describeSummaryReply(structuredRequest: Boolean, result: SummarizationResult): String {
+    val structured = result.structured
+    return when {
+        structured != null -> debugLogJson.encodeToString(LlmSummaryResponse.serializer(), structured)
+        structuredRequest -> "(the structured reply could not be used; plain text fallback)\n" + result.summaryText
+        else -> result.summaryText
+    }
 }

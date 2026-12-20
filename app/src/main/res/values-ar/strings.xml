@@ -408,4 +408,14 @@
     <string name="backgroundNotificationsDescription">يعرض إشعارًا أثناء تشغيل ملخص أو سؤال، وعند انتهائه والتطبيق مغلق.</string>
     <string name="openVideo">فتح الفيديو</string>
     <string name="videoPreviewUntitled">فيديو يوتيوب</string>
+    <string name="debugLogTitle">سجل تصحيح طلبات النموذج</string>
+    <string name="debugLogDescription">يسجّل التعليمات المرسلة إلى النموذج وإجابته، على هذا الهاتف فقط (أحدث 2 ميغابايت). يحتوي السجل على النصوص التي تلخّصها. متوقف افتراضيًا.</string>
+    <string name="debugLogSave">حفظ سجل التصحيح</string>
+    <string name="debugLogSaveDescription">يكتب السجل في ملف تختاره، لقراءته أو مشاركته.</string>
+    <string name="debugLogClear">مسح سجل التصحيح</string>
+    <string name="debugLogClearDescription">يحذف كل ما سُجّل حتى الآن.</string>
+    <string name="debugLogSaved">تم حفظ سجل التصحيح.</string>
+    <string name="debugLogEmpty">سجل التصحيح فارغ. شغّله ولخّص شيئًا ثم احفظه.</string>
+    <string name="debugLogSaveFailed">تعذّر حفظ السجل.</string>
+    <string name="debugLogCleared">تم مسح سجل التصحيح.</string>
 </resources>

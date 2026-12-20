@@ -143,6 +143,7 @@ class SettingsViewModel @Inject constructor(
             showThumbnails = prefs.showThumbnails,
             backgroundNotifications = prefs.backgroundNotifications,
             notificationPermissionAsked = prefs.notificationPermissionAsked,
+            llmDebugLog = prefs.llmDebugLog,
             theme = prefs.theme,
             apiKey = providerConfig?.apiKey?.takeIf { it.isNotBlank() },
             baseUrl = providerConfig?.baseUrl?.takeIf { it.isNotBlank() },
@@ -184,6 +185,10 @@ class SettingsViewModel @Inject constructor(
     // Notifications for requests that run in the background
     fun setBackgroundNotificationsValue(newValue: Boolean) =
         savePreference(updateUserPreferencesUseCase::setBackgroundNotifications, newValue)
+
+    // Debug log of the requests to the model
+    fun setLlmDebugLogValue(newValue: Boolean) =
+        savePreference(updateUserPreferencesUseCase::setLlmDebugLog, newValue)
 
     // The notification permission was asked once (at the first Summarize press)
     fun setNotificationPermissionAskedValue(newValue: Boolean) =

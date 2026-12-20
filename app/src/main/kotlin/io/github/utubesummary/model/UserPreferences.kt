@@ -76,6 +76,8 @@ data class UserPreferences(
     @ProtoNumber(38) val backgroundNotifications: Boolean = true,
     /** The app already asked once for the notification permission (at the first Summarize press). */
     @ProtoNumber(39) val notificationPermissionAsked: Boolean = false,
+    /** Record what is sent to the model and what comes back (the debug log, Settings → Data); off by default. */
+    @ProtoNumber(40) val llmDebugLog: Boolean = false,
 )
 
 /** The key of a model in [UserPreferences.modelContextTokens]. */

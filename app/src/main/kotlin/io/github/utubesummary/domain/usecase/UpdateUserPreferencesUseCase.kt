@@ -32,6 +32,10 @@ class UpdateUserPreferencesUseCase @Inject constructor(
         userPreferencesRepository.setNotificationPermissionAsked(value)
     }
 
+    suspend fun setLlmDebugLog(value: Boolean) {
+        userPreferencesRepository.setLlmDebugLog(value)
+    }
+
     suspend fun setDynamicColor(value: Boolean) {
         userPreferencesRepository.setDynamicColor(value)
     }

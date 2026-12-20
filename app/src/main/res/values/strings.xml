@@ -434,4 +434,14 @@
     <string name="backgroundNotificationsDescription">Show a notification while a summary or question is running, and when it finishes while the app is closed.</string>
     <string name="openVideo">Open the video</string>
     <string name="videoPreviewUntitled">YouTube video</string>
+    <string name="debugLogTitle">Debug log of model requests</string>
+    <string name="debugLogDescription">Records the instructions sent to the model and its answer, on this phone only (newest 2 MB). The log contains the texts you summarize. Off by default.</string>
+    <string name="debugLogSave">Save debug log</string>
+    <string name="debugLogSaveDescription">Write the log to a file you choose, to read or share it.</string>
+    <string name="debugLogClear">Clear debug log</string>
+    <string name="debugLogClearDescription">Delete everything recorded so far.</string>
+    <string name="debugLogSaved">Debug log saved.</string>
+    <string name="debugLogEmpty">The debug log is empty. Switch it on, summarize something, then save it.</string>
+    <string name="debugLogSaveFailed">The log could not be saved.</string>
+    <string name="debugLogCleared">Debug log cleared.</string>
 </resources>

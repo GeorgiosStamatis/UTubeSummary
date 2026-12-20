@@ -439,4 +439,14 @@
     <string name="backgroundNotificationsDescription">在总结或提问运行期间，以及应用关闭时完成后显示通知。</string>
     <string name="openVideo">打开视频</string>
     <string name="videoPreviewUntitled">YouTube 视频</string>
+    <string name="debugLogTitle">模型请求调试日志</string>
+    <string name="debugLogDescription">仅在此手机上记录发送给模型的指令及其回答（最新的 2 MB）。日志包含您总结的文本。默认关闭。</string>
+    <string name="debugLogSave">保存调试日志</string>
+    <string name="debugLogSaveDescription">将日志写入您选择的文件，以便阅读或分享。</string>
+    <string name="debugLogClear">清除调试日志</string>
+    <string name="debugLogClearDescription">删除到目前为止记录的全部内容。</string>
+    <string name="debugLogSaved">调试日志已保存。</string>
+    <string name="debugLogEmpty">调试日志为空。请先开启，总结一些内容，然后再保存。</string>
+    <string name="debugLogSaveFailed">无法保存日志。</string>
+    <string name="debugLogCleared">调试日志已清除。</string>
 </resources>

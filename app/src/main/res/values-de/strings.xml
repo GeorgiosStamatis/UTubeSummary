@@ -410,4 +410,14 @@
     <string name="backgroundNotificationsDescription">Zeigt eine Benachrichtigung, solange eine Zusammenfassung oder Frage läuft, und wenn sie bei geschlossener App fertig wird.</string>
     <string name="openVideo">Video öffnen</string>
     <string name="videoPreviewUntitled">YouTube-Video</string>
+    <string name="debugLogTitle">Debug-Protokoll der Modellanfragen</string>
+    <string name="debugLogDescription">Zeichnet die an das Modell gesendeten Anweisungen und seine Antwort auf, nur auf diesem Telefon (die neuesten 2 MB). Das Protokoll enthält die Texte, die du zusammenfasst. Standardmäßig aus.</string>
+    <string name="debugLogSave">Debug-Protokoll speichern</string>
+    <string name="debugLogSaveDescription">Schreibt das Protokoll in eine Datei deiner Wahl, zum Lesen oder Teilen.</string>
+    <string name="debugLogClear">Debug-Protokoll löschen</string>
+    <string name="debugLogClearDescription">Löscht alles bisher Aufgezeichnete.</string>
+    <string name="debugLogSaved">Debug-Protokoll gespeichert.</string>
+    <string name="debugLogEmpty">Das Debug-Protokoll ist leer. Schalte es ein, fasse etwas zusammen und speichere es dann.</string>
+    <string name="debugLogSaveFailed">Das Protokoll konnte nicht gespeichert werden.</string>
+    <string name="debugLogCleared">Debug-Protokoll gelöscht.</string>
 </resources>

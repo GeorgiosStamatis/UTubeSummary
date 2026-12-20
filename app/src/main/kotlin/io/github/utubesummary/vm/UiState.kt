@@ -30,6 +30,7 @@ data class SettingsUiState(
     val showThumbnails: Boolean = true,
     val backgroundNotifications: Boolean = true,
     val notificationPermissionAsked: Boolean = false,
+    val llmDebugLog: Boolean = false,
     val theme: Int = 0,
     val apiKey: String? = null,
     val baseUrl: String? = null,

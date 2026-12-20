@@ -96,6 +96,8 @@ fun rememberSettingsSearchState(
     onExportHistory: () -> Unit = {},
     onExportSettings: () -> Unit = {},
     onImportSettings: () -> Unit = {},
+    onSaveDebugLog: () -> Unit = {},
+    onClearDebugLog: () -> Unit = {},
 ): SettingsSearchState {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -121,6 +123,12 @@ fun rememberSettingsSearchState(
     val exportHistorySubtitle = stringResource(R.string.exportHistoryDescription)
     val exportSettingsTitle = stringResource(R.string.export_settings)
     val exportSettingsSubtitle = stringResource(R.string.export_settings_description)
+    val debugLogTitle = stringResource(R.string.debugLogTitle)
+    val debugLogSubtitle = stringResource(R.string.debugLogDescription)
+    val debugLogSaveTitle = stringResource(R.string.debugLogSave)
+    val debugLogSaveSubtitle = stringResource(R.string.debugLogSaveDescription)
+    val debugLogClearTitle = stringResource(R.string.debugLogClear)
+    val debugLogClearSubtitle = stringResource(R.string.debugLogClearDescription)
     val importSettingsTitle = stringResource(R.string.import_settings)
     val importSettingsSubtitle = stringResource(R.string.import_settings_description)
     val snapshotsTitle = stringResource(R.string.snapshots_title)
@@ -200,6 +208,12 @@ fun rememberSettingsSearchState(
         snapshotsSubtitle,
         devicesTitle,
         backupFolderTitle,
+        debugLogTitle,
+        debugLogSubtitle,
+        debugLogSaveTitle,
+        debugLogSaveSubtitle,
+        debugLogClearTitle,
+        debugLogClearSubtitle,
     ) {
         listOf(
             SearchableSetting(
@@ -461,6 +475,60 @@ fun rememberSettingsSearchState(
                     }
                 },
                 onClick = onExportSettings
+            ),
+            SearchableSetting(
+                id = "debug_log",
+                title = debugLogTitle,
+                subtitle = debugLogSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Description,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                trailingContent = {
+                    Switch(checked = state.llmDebugLog, onCheckedChange = { actions.onLlmDebugLogChange(it) })
+                },
+                onClick = { actions.onLlmDebugLogChange(!state.llmDebugLog) }
+            ),
+            SearchableSetting(
+                id = "debug_log_save",
+                title = debugLogSaveTitle,
+                subtitle = debugLogSaveSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.FileDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = onSaveDebugLog
+            ),
+            SearchableSetting(
+                id = "debug_log_clear",
+                title = debugLogClearTitle,
+                subtitle = debugLogClearSubtitle,
+                group = "History data",
+                iconBadge = {
+                    val (bg, fg) = SettingBadges.advancedColors()
+                    SettingIconBadge(bg, fg) {
+                        Icon(
+                            Icons.Rounded.Storage,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                },
+                onClick = onClearDebugLog
             ),
             SearchableSetting(
                 id = "import_settings",

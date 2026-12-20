@@ -439,4 +439,14 @@
     <string name="backgroundNotificationsDescription">要約や質問の実行中と、アプリを閉じている間に完了したときに通知を表示します。</string>
     <string name="openVideo">動画を開く</string>
     <string name="videoPreviewUntitled">YouTube動画</string>
+    <string name="debugLogTitle">モデルへのリクエストのデバッグログ</string>
+    <string name="debugLogDescription">モデルに送信した指示とその回答を、この端末内だけに記録します（最新の2 MB）。ログには要約したテキストが含まれます。初期設定ではオフです。</string>
+    <string name="debugLogSave">デバッグログを保存</string>
+    <string name="debugLogSaveDescription">ログを選んだファイルに書き出します。読む・共有するためのものです。</string>
+    <string name="debugLogClear">デバッグログを消去</string>
+    <string name="debugLogClearDescription">これまでに記録した内容をすべて削除します。</string>
+    <string name="debugLogSaved">デバッグログを保存しました。</string>
+    <string name="debugLogEmpty">デバッグログは空です。オンにして何かを要約してから保存してください。</string>
+    <string name="debugLogSaveFailed">ログを保存できませんでした。</string>
+    <string name="debugLogCleared">デバッグログを消去しました。</string>
 </resources>

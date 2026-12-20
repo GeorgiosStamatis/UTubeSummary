@@ -4,6 +4,8 @@ import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
 import android.content.Context
 import io.ktor.client.HttpClient
+import io.github.utubesummary.domain.provider.LlmDebugLog
+import io.github.utubesummary.domain.provider.NoLlmDebugLog
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.llm.tools.preferredTranscriptLanguage
 import io.github.utubesummary.llm.tools.ArticleExtractorTool
@@ -39,6 +41,7 @@ class LLMHandler(
     httpClient: HttpClient,
     userPreferencesRepository: UserPreferencesRepository,
     private val progress: SummarizationProgress,
+    private val debugLog: LlmDebugLog = NoLlmDebugLog,
 ) : LlmGateway {
     private val executorFactory = LLMExecutorFactory(httpClient)
 
@@ -116,6 +119,8 @@ class LLMHandler(
                         useContentLanguage, summaryLanguage, appLanguage
                     ),
                     onPhase = progress::report,
+                    systemPrompt = promptString,
+                    debugLog = debugLog,
                 ),
                 agentConfig = agentConfig,
                 toolRegistry = toolRegistry,
@@ -175,6 +180,15 @@ class LLMHandler(
         val executor = executorFactory.getOrCreateExecutor(provider, apiKey, baseUrl, appLanguage)
         val llModel = AgentConfigFactory.resolveModel(provider, model)
         val response = executor.execute(buildQuestionPrompt(sourceText, history, question), llModel)
-        return response.textContent().trim()
+        val answer = response.textContent().trim()
+        if (debugLog.isEnabled) {
+            debugLog.append(
+                "Question",
+                "Provider: ${provider.name}, model: ${llModel.id}, earlier exchanges: ${history.size}\n" +
+                    "--- Content (${sourceText.length} characters; start and end only) ---\n" +
+                    cutForDebugLog(sourceText) + "\n--- Question ---\n" + question + "\n--- Reply ---\n" + answer,
+            )
+        }
+        return answer
     }
 }

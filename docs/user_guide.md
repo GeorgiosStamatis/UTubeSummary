@@ -769,6 +769,8 @@ name.
 | **Import video summaries** | See [8.8](#88-export-and-import). |
 | **Export History** | See [8.8](#88-export-and-import). |
 | **Export settings** / **Import settings** | A settings file without API keys for a new phone, see [8.11](#811-a-new-phone). Import replaces the settings that are in the file after you confirm; keys, BiliBili login and sync setup stay as they are. |
+| **Debug log of model requests** | A switch, off by default. While it is on, every summary and question writes into a log on the phone (newest 2 MB): the model, the whole system prompt (profile prompt, additional instructions, language and length rules), the start and end of the text sent, and the model's reply (the fields of the card in the structured mode). Use it to check what the model really gets. The log contains the texts you summarize and never your API keys. |
+| **Save debug log** / **Clear debug log** | Writes the log to a text file you choose (to read it or send it to the developer), or deletes it. |
 | **Sync between devices** | Keeps your History equal on your devices through a cloud folder, see [8.9](#89-sync-history-between-your-devices). |
 
 ### 10.5 Help and about

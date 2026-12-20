@@ -408,4 +408,14 @@
     <string name="backgroundNotificationsDescription">Показує сповіщення, поки виконується підсумок або запитання, і коли він завершується при закритому застосунку.</string>
     <string name="openVideo">Відкрити відео</string>
     <string name="videoPreviewUntitled">Відео YouTube</string>
+    <string name="debugLogTitle">Журнал налагодження запитів до моделі</string>
+    <string name="debugLogDescription">Записує інструкції, надіслані моделі, та її відповідь, лише на цьому телефоні (останні 2 МБ). Журнал містить тексти, які ви підсумовуєте. Типово вимкнено.</string>
+    <string name="debugLogSave">Зберегти журнал налагодження</string>
+    <string name="debugLogSaveDescription">Записує журнал у файл на ваш вибір, щоб прочитати або поділитися.</string>
+    <string name="debugLogClear">Очистити журнал налагодження</string>
+    <string name="debugLogClearDescription">Видаляє все, що записано досі.</string>
+    <string name="debugLogSaved">Журнал налагодження збережено.</string>
+    <string name="debugLogEmpty">Журнал налагодження порожній. Увімкніть його, підсумуйте щось і збережіть.</string>
+    <string name="debugLogSaveFailed">Не вдалося зберегти журнал.</string>
+    <string name="debugLogCleared">Журнал налагодження очищено.</string>
 </resources>

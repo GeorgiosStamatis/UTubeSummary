@@ -441,4 +441,14 @@
     <string name="backgroundNotificationsDescription">Muestra una notificación mientras se ejecuta un resumen o una pregunta, y cuando termina con la app cerrada.</string>
     <string name="openVideo">Abrir el vídeo</string>
     <string name="videoPreviewUntitled">Vídeo de YouTube</string>
+    <string name="debugLogTitle">Registro de depuración de las solicitudes al modelo</string>
+    <string name="debugLogDescription">Guarda las instrucciones enviadas al modelo y su respuesta, solo en este teléfono (los 2 MB más recientes). El registro contiene los textos que resumes. Desactivado por defecto.</string>
+    <string name="debugLogSave">Guardar registro de depuración</string>
+    <string name="debugLogSaveDescription">Escribe el registro en un archivo que elijas, para leerlo o compartirlo.</string>
+    <string name="debugLogClear">Borrar registro de depuración</string>
+    <string name="debugLogClearDescription">Elimina todo lo registrado hasta ahora.</string>
+    <string name="debugLogSaved">Registro de depuración guardado.</string>
+    <string name="debugLogEmpty">El registro de depuración está vacío. Actívalo, resume algo y guárdalo.</string>
+    <string name="debugLogSaveFailed">No se pudo guardar el registro.</string>
+    <string name="debugLogCleared">Registro de depuración borrado.</string>
 </resources>

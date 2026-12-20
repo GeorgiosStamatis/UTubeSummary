@@ -87,6 +87,13 @@ While a summary or question runs, the App shows an ongoing notification (and "re
 notifications) on your device. These notifications are local: nothing is sent anywhere. The notification
 text can contain the video title or the error message.
 
+#### C2. Debug log of model requests (optional, off by default)
+
+If you switch on **Debug log of model requests** in Settings → Data, the App writes the instructions it sends to
+your AI provider, the start and end of the text and the provider's reply into a file on your device (newest 2 MB,
+outside Android's backup). It contains the texts you summarize but never your API keys. Nothing leaves the device
+unless you tap **Save debug log** and choose where to write the file; **Clear debug log** deletes it.
+
 #### D. Syncing History Between Your Devices (optional, off by default)
 
 If you turn on **Sync between devices** in Settings, the App writes your History into a folder of

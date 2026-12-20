@@ -1073,6 +1073,25 @@ History, and no request for the title (check with an offline test: no error appe
 **31.14 `P2` Slow model.** A model that needs more than 100 seconds to answer (a large local model) finishes
 instead of failing after about 100 seconds; after 10 minutes it stops with "took too long".
 
+## 32. Debug log of model requests (0.9.2)
+
+**32.1 `P1` Off by default.** *Settings → Data*: the switch **Debug log of model requests** is off. Summarize
+something, tap **Save debug log**. *Expected:* the message "The debug log is empty…" and no file.
+
+**32.2 `P1` Summary.** Switch it on, summarize a YouTube video with the evaluator profile, tap **Save debug log**
+and open the file. *Expected:* an entry "Summary request" with provider, model, length, the whole system prompt (the
+profile prompt, "Additional Instructions: …", the language and length text), the start and end of the transcript and
+the reply (JSON fields in the structured mode, plain text otherwise).
+
+**32.3 `P2` Structured or free-form.** Switch **Overview, key points and tags** off in the profile and repeat.
+*Expected:* the log says "Free-form mode" and the reply is the model's own text.
+
+**32.4 `P2` Question and failure.** Ask a question about a summary and cause an error (wrong key). *Expected:* a
+"Question" entry; a "Summary request FAILED" entry with the error.
+
+**32.5 `P2` Clear and size.** **Clear debug log** and save again: empty. After many summaries the file stays below
+about 2 MB (the oldest entries are dropped). The log is not in sync files or the settings export.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

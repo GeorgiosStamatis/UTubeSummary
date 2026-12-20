@@ -24,6 +24,7 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setDynamicColor(value: Boolean) = update { it.copy(dynamicColor = value) }
     override suspend fun setShowThumbnails(value: Boolean) = update { it.copy(showThumbnails = value) }
     override suspend fun setBackgroundNotifications(value: Boolean) = update { it.copy(backgroundNotifications = value) }
+    override suspend fun setLlmDebugLog(value: Boolean) = update { it.copy(llmDebugLog = value) }
     override suspend fun setNotificationPermissionAsked(value: Boolean) = update { it.copy(notificationPermissionAsked = value) }
     override suspend fun setTheme(value: Int) = update { it.copy(theme = value) }
     override suspend fun setActiveProvider(value: String?) = update { it.copy(activeProvider = value) }

@@ -408,4 +408,14 @@
     <string name="backgroundNotificationsDescription">Bir özet veya soru çalışırken ve uygulama kapalıyken bittiğinde bildirim gösterir.</string>
     <string name="openVideo">Videoyu aç</string>
     <string name="videoPreviewUntitled">YouTube videosu</string>
+    <string name="debugLogTitle">Model isteklerinin hata ayıklama günlüğü</string>
+    <string name="debugLogDescription">Modele gönderilen talimatları ve yanıtını yalnızca bu telefonda kaydeder (en yeni 2 MB). Günlük, özetlediğiniz metinleri içerir. Varsayılan olarak kapalıdır.</string>
+    <string name="debugLogSave">Hata ayıklama günlüğünü kaydet</string>
+    <string name="debugLogSaveDescription">Günlüğü seçtiğiniz bir dosyaya yazar; okumak veya paylaşmak için.</string>
+    <string name="debugLogClear">Hata ayıklama günlüğünü temizle</string>
+    <string name="debugLogClearDescription">Şimdiye kadar kaydedilen her şeyi siler.</string>
+    <string name="debugLogSaved">Hata ayıklama günlüğü kaydedildi.</string>
+    <string name="debugLogEmpty">Hata ayıklama günlüğü boş. Açın, bir şey özetleyin, sonra kaydedin.</string>
+    <string name="debugLogSaveFailed">Günlük kaydedilemedi.</string>
+    <string name="debugLogCleared">Hata ayıklama günlüğü temizlendi.</string>
 </resources>

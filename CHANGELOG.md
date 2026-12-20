@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-20
+
+### Added
+
+- Settings → Data: optional debug log of model requests (off by default): the whole system prompt, the start and end of the text, the reply and errors; Save log to a file and Clear
+
 ## [0.9.1] - 2026-12-19
 
 ### Fixed

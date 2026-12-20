@@ -26,6 +26,7 @@ import io.github.utubesummary.llm.LLMHandler
 import io.github.utubesummary.llm.LlmGateway
 import io.github.utubesummary.llm.MODEL_TIMEOUT_MILLIS
 import io.github.utubesummary.data.provider.AndroidRequestObserver
+import io.github.utubesummary.domain.provider.LlmDebugLog
 import io.github.utubesummary.domain.provider.RequestRunner
 import io.github.utubesummary.domain.provider.ScopedRequestRunner
 import kotlinx.coroutines.CoroutineScope
@@ -155,8 +156,9 @@ object AppModule {
         httpClient: HttpClient,
         userPreferencesRepository: UserPreferencesRepository,
         progress: SummarizationProgress,
+        debugLog: LlmDebugLog,
     ): LLMHandler {
-        return LLMHandler(context, httpClient, userPreferencesRepository, progress)
+        return LLMHandler(context, httpClient, userPreferencesRepository, progress, debugLog)
     }
 
     @Provides

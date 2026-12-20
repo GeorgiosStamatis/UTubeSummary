@@ -9,7 +9,9 @@ import io.github.utubesummary.data.provider.AndroidDeviceNameProvider
 import io.github.utubesummary.data.provider.AndroidDocumentMetadataProvider
 import io.github.utubesummary.data.provider.SafBackupFolder
 import io.github.utubesummary.data.provider.SafSyncFolder
+import io.github.utubesummary.data.provider.FileLlmDebugLog
 import io.github.utubesummary.data.provider.WorkManagerSyncScheduler
+import io.github.utubesummary.domain.provider.LlmDebugLog
 import io.github.utubesummary.data.provider.YouTubeOEmbedVideoInfoProvider
 import io.github.utubesummary.domain.provider.VideoInfoProvider
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
@@ -60,6 +62,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindLlmDebugLog(impl: FileLlmDebugLog): LlmDebugLog
 
     @Binds
     @Singleton

@@ -436,4 +436,14 @@
     <string name="backgroundNotificationsDescription">Mostra una notifica mentre un riassunto o una domanda è in corso e quando termina con l\'app chiusa.</string>
     <string name="openVideo">Apri il video</string>
     <string name="videoPreviewUntitled">Video di YouTube</string>
+    <string name="debugLogTitle">Registro di debug delle richieste al modello</string>
+    <string name="debugLogDescription">Registra le istruzioni inviate al modello e la sua risposta, solo su questo telefono (gli ultimi 2 MB). Il registro contiene i testi che riassumi. Disattivato per impostazione predefinita.</string>
+    <string name="debugLogSave">Salva registro di debug</string>
+    <string name="debugLogSaveDescription">Scrive il registro in un file a tua scelta, da leggere o condividere.</string>
+    <string name="debugLogClear">Cancella registro di debug</string>
+    <string name="debugLogClearDescription">Elimina tutto ciò che è stato registrato finora.</string>
+    <string name="debugLogSaved">Registro di debug salvato.</string>
+    <string name="debugLogEmpty">Il registro di debug è vuoto. Attivalo, riassumi qualcosa e poi salvalo.</string>
+    <string name="debugLogSaveFailed">Impossibile salvare il registro.</string>
+    <string name="debugLogCleared">Registro di debug cancellato.</string>
 </resources>
