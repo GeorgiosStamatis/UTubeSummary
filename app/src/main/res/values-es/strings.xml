@@ -451,4 +451,7 @@
     <string name="debugLogEmpty">El registro de depuración está vacío. Actívalo, resume algo y guárdalo.</string>
     <string name="debugLogSaveFailed">No se pudo guardar el registro.</string>
     <string name="debugLogCleared">Registro de depuración borrado.</string>
+    <string name="profile_structured_output_warning">Actívalo solo para prompts que no definan su propio formato de salida: la tarjeta tiene campos fijos (resumen breve, puntos clave, resumen, etiquetas) y sustituye el formato del prompt, por ejemplo un informe con puntuaciones.</string>
+    <string name="profile_output_free">Salida: la respuesta libre que define este prompt.</string>
+    <string name="profile_output_card">Salida: una tarjeta con campos fijos (resumen breve, puntos clave, resumen, etiquetas). Sustituye el formato de respuesta de este prompt; desactívala en el perfil para obtener el formato del prompt.</string>
 </resources>

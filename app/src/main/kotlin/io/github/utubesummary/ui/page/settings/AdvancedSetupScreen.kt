@@ -409,6 +409,14 @@ private fun ProfilePromptEditor(
                 .heightIn(min = 120.dp, max = 240.dp),
             shape = MaterialTheme.shapes.large,
         )
+        // Which output this profile produces: a card with fixed fields replaces the format its prompt defines.
+        Text(
+            text = stringResource(
+                if (profile.structuredOutput) R.string.profile_output_card else R.string.profile_output_free
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (profile.structuredOutput) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (profile.isBuiltIn && profile.isModified) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

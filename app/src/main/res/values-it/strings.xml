@@ -446,4 +446,7 @@
     <string name="debugLogEmpty">Il registro di debug è vuoto. Attivalo, riassumi qualcosa e poi salvalo.</string>
     <string name="debugLogSaveFailed">Impossibile salvare il registro.</string>
     <string name="debugLogCleared">Registro di debug cancellato.</string>
+    <string name="profile_structured_output_warning">Attivalo solo per prompt che non definiscono un proprio formato di output: la scheda ha campi fissi (panoramica, punti chiave, riassunto, tag) e sostituisce il formato del prompt, ad esempio un rapporto con punteggi.</string>
+    <string name="profile_output_free">Output: la risposta libera definita da questo prompt.</string>
+    <string name="profile_output_card">Output: una scheda con campi fissi (panoramica, punti chiave, riassunto, tag). Sostituisce il formato di risposta di questo prompt; disattivala nel profilo per ottenere il formato del prompt.</string>
 </resources>

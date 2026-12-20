@@ -449,4 +449,7 @@
     <string name="debugLogEmpty">调试日志为空。请先开启，总结一些内容，然后再保存。</string>
     <string name="debugLogSaveFailed">无法保存日志。</string>
     <string name="debugLogCleared">调试日志已清除。</string>
+    <string name="profile_structured_output_warning">仅对没有自定义输出格式的提示词开启：卡片有固定字段（概述、要点、总结、标签），会取代提示词的格式，例如带评分的报告。</string>
+    <string name="profile_output_free">输出：此提示词定义的自由格式回答。</string>
+    <string name="profile_output_card">输出：带固定字段（概述、要点、总结、标签）的卡片。它取代此提示词的回答格式；在配置文件中关闭它即可使用提示词的格式。</string>
 </resources>

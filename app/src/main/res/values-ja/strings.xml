@@ -449,4 +449,7 @@
     <string name="debugLogEmpty">デバッグログは空です。オンにして何かを要約してから保存してください。</string>
     <string name="debugLogSaveFailed">ログを保存できませんでした。</string>
     <string name="debugLogCleared">デバッグログを消去しました。</string>
+    <string name="profile_structured_output_warning">独自の出力形式を定めていないプロンプトでのみオンにしてください。カードは固定の項目（概要、要点、要約、タグ）で、スコア付きレポートなどプロンプトの形式を置き換えます。</string>
+    <string name="profile_output_free">出力：このプロンプトが定める自由形式の回答。</string>
+    <string name="profile_output_card">出力：固定項目（概要、要点、要約、タグ）のカード。このプロンプトの回答形式を置き換えます。プロンプトの形式にするには、プロファイルでオフにしてください。</string>
 </resources>

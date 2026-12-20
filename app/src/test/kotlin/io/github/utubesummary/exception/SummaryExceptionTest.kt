@@ -41,6 +41,22 @@ class SummaryExceptionTest {
     }
 
     @Test
+    fun `a wrapped socket closed message maps to ConnectionLostException`() {
+        val wrapped = RuntimeException("Error from client: OpenRouterLLMClient\nSocket closed")
+
+        assertTrue(wrapped.toSummaryException() is SummaryException.ConnectionLostException)
+    }
+
+    @Test
+    fun `a server answer that mentions a closed connection is not a dropped connection`() {
+        val serverError = RuntimeException(
+            "Error from client: OpenRouterLLMClient\nStatus code: 502\nError body:\n{\"error\":{\"message\":\"upstream connection closed\"}}"
+        )
+
+        assertTrue(serverError.toSummaryException() !is SummaryException.ConnectionLostException)
+    }
+
+    @Test
     fun `test agent max iterations maps to TooLongException`() {
         val iterationEx = AIAgentMaxNumberOfIterationsReachedException(10)
         assertTrue(iterationEx.toSummaryException() is SummaryException.TooLongException)

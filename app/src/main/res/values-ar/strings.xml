@@ -418,4 +418,7 @@
     <string name="debugLogEmpty">سجل التصحيح فارغ. شغّله ولخّص شيئًا ثم احفظه.</string>
     <string name="debugLogSaveFailed">تعذّر حفظ السجل.</string>
     <string name="debugLogCleared">تم مسح سجل التصحيح.</string>
+    <string name="profile_structured_output_warning">فعّل هذا فقط للتعليمات التي لا تحدد تنسيق إخراج خاصًا بها: للبطاقة حقول ثابتة (نظرة عامة، نقاط رئيسية، ملخص، وسوم) وتحلّ محل تنسيق التعليمات، مثل تقرير بالدرجات.</string>
+    <string name="profile_output_free">الإخراج: الإجابة الحرة التي تحددها هذه التعليمات.</string>
+    <string name="profile_output_card">الإخراج: بطاقة بحقول ثابتة (نظرة عامة، نقاط رئيسية، ملخص، وسوم). تحلّ محل تنسيق إجابة هذه التعليمات؛ أوقفها في الملف الشخصي للحصول على تنسيق التعليمات.</string>
 </resources>

@@ -449,4 +449,7 @@
     <string name="debugLogEmpty">Le journal de débogage est vide. Activez-le, résumez quelque chose, puis enregistrez-le.</string>
     <string name="debugLogSaveFailed">Le journal n\'a pas pu être enregistré.</string>
     <string name="debugLogCleared">Journal de débogage effacé.</string>
+    <string name="profile_structured_output_warning">Activez ceci uniquement pour les prompts qui ne définissent pas leur propre format de sortie : la carte a des champs fixes (aperçu, points clés, résumé, tags) et remplace le format du prompt, par exemple un rapport avec des notes.</string>
+    <string name="profile_output_free">Sortie : la réponse libre définie par ce prompt.</string>
+    <string name="profile_output_card">Sortie : une carte à champs fixes (aperçu, points clés, résumé, tags). Elle remplace le format de réponse de ce prompt ; désactivez-la dans le profil pour obtenir le format du prompt.</string>
 </resources>

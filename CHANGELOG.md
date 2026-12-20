@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-20
+
+### Fixed
+
+- Profiles with their own report format are no longer overridden: a warning and the output mode (card or free-form) are shown, the extra instructions go before the profile text, "Long" has a correct length sentence, key points lose a doubled "-", and "Socket closed" says "Connection lost"
+
 ## [0.9.2] - 2026-12-20
 
 ### Added

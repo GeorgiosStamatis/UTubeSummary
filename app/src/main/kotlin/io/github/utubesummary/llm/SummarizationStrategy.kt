@@ -246,7 +246,7 @@ fun createSummarizationStrategy(
                 provider = provider.name,
                 model = model.id,
                 overview = structuredResult?.overview,
-                keyPoints = structuredResult?.keyPoints ?: emptyList(),
+                keyPoints = structuredResult?.keyPoints.orEmpty().map(::cleanKeyPoint).filter { it.isNotBlank() },
                 tags = structuredResult?.tags ?: emptyList(),
                 detectedLanguage = structuredResult?.detectedLanguage,
                 errorReason = structuredResult?.errorReason,

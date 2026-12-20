@@ -39,7 +39,7 @@ class PromptsTest {
 
         assertFalse(prompt.contains("[Length instructions]"))
         assertFalse(prompt.contains("[Language instructions]"))
-        assertTrue(prompt.contains("The summary should be about a detailed, multi-paragraph summary long"))
+        assertTrue(prompt.contains("The summary should be about several detailed paragraphs long"))
         assertTrue(prompt.contains("The summary should be written in English."))
     }
 
@@ -159,7 +159,7 @@ class PromptsTest {
             profileBasePrompt = technicalAnalysisPrompt,
         )
 
-        assertTrue(build(append = true).contains("Additional Instructions:\nUse bullet points"))
+        assertTrue(build(append = true).contains("Use bullet points"))
         assertFalse(build(append = false).contains("Use bullet points"))
     }
 
@@ -193,5 +193,39 @@ class PromptsTest {
 
         assertTrue(prompt.contains("The summary should be written in French."))
         assertFalse(prompt.contains("Identify Content Language"))
+    }
+
+    @Test
+    fun `a profile gets the additional instructions before its own prompt`() {
+        val prompt = generateFinalPromptString(
+            length = SummaryLength.MEDIUM,
+            showLength = false,
+            useContentLanguage = false,
+            appLanguage = "English",
+            isAppendMode = true,
+            customBasePrompt = "",
+            additionalSystemPrompt = "Use bullet points",
+            profileBasePrompt = technicalAnalysisPrompt,
+        )
+
+        assertTrue(prompt.startsWith(ADDITIONAL_BEFORE_PROFILE_HEADER + "Use bullet points"))
+        assertTrue(prompt.indexOf("Use bullet points") < prompt.indexOf("Technical Deep Dive"))
+        assertFalse(prompt.contains("Additional Instructions:"))
+    }
+
+    @Test
+    fun `the default prompt keeps the additional instructions at the end`() {
+        val prompt = generateFinalPromptString(
+            length = SummaryLength.MEDIUM,
+            showLength = false,
+            useContentLanguage = false,
+            appLanguage = "English",
+            isAppendMode = true,
+            customBasePrompt = "",
+            additionalSystemPrompt = "Use bullet points",
+        )
+
+        assertTrue(prompt.indexOf("You are an expert summarization assistant.") < prompt.indexOf("Additional Instructions:\nUse bullet points"))
+        assertFalse(prompt.contains(ADDITIONAL_BEFORE_PROFILE_HEADER))
     }
 }

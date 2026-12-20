@@ -418,5 +418,8 @@
     <string name="debugLogEmpty">Ladicí protokol je prázdný. Zapněte jej, něco shrňte a pak jej uložte.</string>
     <string name="debugLogSaveFailed">Protokol se nepodařilo uložit.</string>
     <string name="debugLogCleared">Ladicí protokol vymazán.</string>
+    <string name="profile_structured_output_warning">Zapněte to jen u promptů, které nedefinují vlastní formát výstupu: karta má pevná pole (přehled, hlavní body, shrnutí, štítky) a nahrazuje formát promptu, například zprávu s hodnocením.</string>
+    <string name="profile_output_free">Výstup: volná odpověď definovaná tímto promptem.</string>
+    <string name="profile_output_card">Výstup: karta s pevnými poli (přehled, hlavní body, shrnutí, štítky). Nahrazuje formát odpovědi tohoto promptu; chcete-li získat formát promptu, vypněte ji v profilu.</string>
 </resources>
 

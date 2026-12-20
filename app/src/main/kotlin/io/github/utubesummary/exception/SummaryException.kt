@@ -7,8 +7,6 @@ import androidx.annotation.StringRes
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.github.utubesummary.R
-import java.io.IOException
-import java.net.SocketException
 import java.net.SocketTimeoutException as JavaSocketTimeoutException
 import java.net.UnknownHostException
 
@@ -380,6 +378,8 @@ private val contextLengthPhrases = listOf(
 internal fun isContextLengthError(lowerCaseMessage: String): Boolean =
     contextLengthPhrases.any { lowerCaseMessage.contains(it) }
 
+private val httpStatusInMessage = Regex("""status code:\s*\d{3}""")
+
 private val droppedConnectionHints = listOf(
     "connection reset",
     "connection abort",
@@ -387,18 +387,22 @@ private val droppedConnectionHints = listOf(
     "broken pipe",
     "unexpected end of stream",
     "connection closed",
+    "socket closed",
     "stream was reset",
 )
 
-/** True for a socket or I/O error whose message (or its cause's) says the connection was dropped. */
+/**
+ * True when the message of this error, or of one of its causes, says the connection was dropped. The type does not
+ * matter: a client library often wraps the socket error and keeps only its text ("Error from client: ... Socket closed").
+ */
 private fun Throwable.isDroppedConnection(): Boolean {
     var current: Throwable? = this
     var depth = 0
     while (current != null && depth < 5) {
-        if (current is SocketException || current is IOException) {
-            val text = current.message.orEmpty().lowercase()
-            if (droppedConnectionHints.any { it in text }) return true
-        }
+        val text = current.message.orEmpty().lowercase()
+        // An answer with an HTTP status came from the server: its text is the server's, not a dropped connection.
+        val isServerAnswer = httpStatusInMessage.containsMatchIn(text)
+        if (!isServerAnswer && droppedConnectionHints.any { it in text }) return true
         current = current.cause
         depth++
     }

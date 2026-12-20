@@ -444,4 +444,7 @@
     <string name="debugLogEmpty">The debug log is empty. Switch it on, summarize something, then save it.</string>
     <string name="debugLogSaveFailed">The log could not be saved.</string>
     <string name="debugLogCleared">Debug log cleared.</string>
+    <string name="profile_structured_output_warning">Turn this on only for prompts that do not define their own output format: the card has fixed fields (overview, key points, summary, tags) and replaces the format of the prompt, for example a report with scores.</string>
+    <string name="profile_output_free">Output: the free-form answer defined by this prompt.</string>
+    <string name="profile_output_card">Output: a card with fixed fields (overview, key points, summary, tags). It replaces the answer format of this prompt; turn it off in the profile to get the format of the prompt.</string>
 </resources>

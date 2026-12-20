@@ -23,6 +23,11 @@ val defaultSystemPromptPlaceholder = """
 """.trimIndent()
 
 
+/** The line before the user's additional instructions when they are put ahead of a profile's own prompt. */
+const val ADDITIONAL_BEFORE_PROFILE_HEADER =
+    "Additional instructions from the user (apply them within the output format defined below; " +
+        "where they conflict with that format, the format wins):\n"
+
 fun generateFinalPromptString(
     length: SummaryLength,
     showLength: Boolean,
@@ -37,7 +42,7 @@ fun generateFinalPromptString(
     val lengthInstruction = when (length) {
         SummaryLength.SHORT -> "a few sentences(better within 100 words)"
         SummaryLength.MEDIUM -> "two to three paragraphs"
-        SummaryLength.LONG -> "a detailed, multi-paragraph summary"
+        SummaryLength.LONG -> "several detailed paragraphs"
         SummaryLength.NONE -> ""
     }
 
@@ -76,12 +81,23 @@ fun generateFinalPromptString(
         }
     }
 
+    val additional = additionalSystemPrompt.takeIf { isAppendMode && it.isNotBlank() }
+    val usesProfile = !profileBasePrompt.isNullOrBlank()
+
     return buildString {
+        // A profile defines its own output format, usually in a long text: the user's extra wishes come first and
+        // work inside that format, so they cannot push the format out of the end of the prompt.
+        if (additional != null && usesProfile) {
+            append(ADDITIONAL_BEFORE_PROFILE_HEADER)
+            append(additional)
+            append("\n\n")
+        }
+
         append(baseToUse)
 
-        if (isAppendMode && additionalSystemPrompt.isNotBlank()) {
+        if (additional != null && !usesProfile) {
             append("\n\nAdditional Instructions:\n")
-            append(additionalSystemPrompt)
+            append(additional)
         }
 
         if (!hasLanguagePlaceholder) {

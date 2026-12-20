@@ -299,6 +299,11 @@ private fun ProfileEditor(
                 supportingContent = { Text(stringResource(R.string.profile_structured_output_description)) },
                 trailingContent = { Switch(checked = structured, onCheckedChange = { structured = it }) },
             )
+            Text(
+                text = stringResource(R.string.profile_structured_output_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
                     onClick = {

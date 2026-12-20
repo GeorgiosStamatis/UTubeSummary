@@ -420,4 +420,7 @@
     <string name="debugLogEmpty">Das Debug-Protokoll ist leer. Schalte es ein, fasse etwas zusammen und speichere es dann.</string>
     <string name="debugLogSaveFailed">Das Protokoll konnte nicht gespeichert werden.</string>
     <string name="debugLogCleared">Debug-Protokoll gelöscht.</string>
+    <string name="profile_structured_output_warning">Aktiviere dies nur für Prompts, die kein eigenes Ausgabeformat festlegen: Die Karte hat feste Felder (Überblick, Kernpunkte, Zusammenfassung, Tags) und ersetzt das Format des Prompts, zum Beispiel einen Bericht mit Bewertungen.</string>
+    <string name="profile_output_free">Ausgabe: die freie Antwort, die dieser Prompt festlegt.</string>
+    <string name="profile_output_card">Ausgabe: eine Karte mit festen Feldern (Überblick, Kernpunkte, Zusammenfassung, Tags). Sie ersetzt das Antwortformat dieses Prompts; schalte sie im Profil aus, um das Format des Prompts zu erhalten.</string>
 </resources>

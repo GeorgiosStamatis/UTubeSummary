@@ -418,4 +418,7 @@
     <string name="debugLogEmpty">Hata ayıklama günlüğü boş. Açın, bir şey özetleyin, sonra kaydedin.</string>
     <string name="debugLogSaveFailed">Günlük kaydedilemedi.</string>
     <string name="debugLogCleared">Hata ayıklama günlüğü temizlendi.</string>
+    <string name="profile_structured_output_warning">Bunu yalnızca kendi çıktı biçimini tanımlamayan istemler için açın: kartın sabit alanları vardır (genel bakış, ana noktalar, özet, etiketler) ve istemin biçimini, örneğin puanlı bir raporu, değiştirir.</string>
+    <string name="profile_output_free">Çıktı: bu istemin tanımladığı serbest biçimli yanıt.</string>
+    <string name="profile_output_card">Çıktı: sabit alanlı bir kart (genel bakış, ana noktalar, özet, etiketler). Bu istemin yanıt biçiminin yerini alır; istemin biçimini almak için profilde kapatın.</string>
 </resources>

@@ -1092,6 +1092,25 @@ the reply (JSON fields in the structured mode, plain text otherwise).
 **32.5 `P2` Clear and size.** **Clear debug log** and save again: empty. After many summaries the file stays below
 about 2 MB (the oldest entries are dropped). The log is not in sync files or the settings export.
 
+## 33. Profiles and the card (0.9.3)
+
+**33.1 `P1` Warning and mode line.** Edit a profile: under **Overview, key points and tags** a text warns that the
+card replaces the format of the prompt. *Settings → Advanced Summary Setup* with a profile selected shows "Output: the
+free-form answer…" (switch off) or, in red, "Output: a card with fixed fields…" (switch on).
+
+**33.2 `P1` Evaluator profile.** With the switch off, summarize a video with the Technical content quality evaluator
+and the debug log on. *Expected:* the full report (alert line, scorecard, verdict); the log says "Free-form mode".
+
+**33.3 `P2` Additional instructions.** Turn **Append Custom Prompt** on with a line such as "key points in bullets".
+*Expected:* in the log the system prompt starts with "Additional instructions from the user (apply them within the
+output format defined below…". With the Default profile the additional instructions stay at the end.
+
+**33.4 `P2` Length.** With length options on and **Long**, the log ends with "about several detailed paragraphs long".
+
+**33.5 `P2` Key points.** In the card (Default profile) no key point starts with a doubled "- ".
+
+**33.6 `P2` Socket closed.** A request that ends with the bare message "Socket closed" shows "Connection lost…".
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

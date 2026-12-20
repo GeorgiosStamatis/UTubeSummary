@@ -377,7 +377,11 @@ switched off: *Settings → Advanced Summary Setup → Use Length Options*.
 5. In the editor fill in **Name** and **Base prompt**. Write `[Language instructions]` and `[Length instructions]`
    where the rules for language and length should go; they are added automatically if you leave them out.
 6. The switch **Overview, key points and tags** shows the answer as a card with an overview, key points and tags
-   instead of the free-form text of your prompt.
+   instead of the free-form text of your prompt. **Turn it on only for prompts that do not define their own output
+   format.** The card has fixed fields, so a prompt that asks for a report (scores, sections, a verdict) loses its
+   format: the model has to squeeze the report into those fields. *Settings → Advanced Summary Setup* shows which
+   output the selected profile uses. With a profile, your **additional instructions** are placed before the profile
+   text and work inside its format; where they conflict with it, the format wins.
 7. Tap **Save**.
 
    <img src="images/18-profile-editor.png" width="260" alt="The profile editor with Name, Base prompt and the structured-output switch">
