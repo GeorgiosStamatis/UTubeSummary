@@ -10,7 +10,7 @@ import io.github.utubesummary.llm.LlmGateway
 import io.github.utubesummary.llm.SummarizationOutcome
 import io.github.utubesummary.llm.SummarizationProgress
 import io.github.utubesummary.llm.SummarizationRequest
-import io.github.utubesummary.llm.quickBriefPrompt
+import io.github.utubesummary.llm.builtInProfilePrompts
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.SummarizationPhase
@@ -270,7 +270,7 @@ class SummarizeContentUseCaseImplTest {
         useCase("https://example.com/post", profileId = "quick_brief")
 
         val request = gateway.lastRequest!!
-        assertEquals(quickBriefPrompt, request.profileBasePrompt)
+        assertEquals(builtInProfilePrompts.getValue("quick_brief"), request.profileBasePrompt)
         assertFalse(request.structuredOutput)
         assertEquals("quick_brief", history.added.single().activeResult!!.profileId)
     }

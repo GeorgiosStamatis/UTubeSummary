@@ -2,7 +2,7 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.IdGenerator
 import io.github.utubesummary.model.CRITICAL_ANALYST_PROFILE_ID
-import io.github.utubesummary.llm.criticalAnalystPrompt
+import io.github.utubesummary.llm.builtInProfilePrompts
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.ProfileDeletion
 import io.github.utubesummary.testutil.CountingSyncChangeListener
@@ -65,7 +65,7 @@ class UpdateSummaryProfilesUseCaseTest {
         useCase.deleteOrReset(CRITICAL_ANALYST_PROFILE_ID)
 
         val profile = profiles().first { it.id == CRITICAL_ANALYST_PROFILE_ID }
-        assertEquals(criticalAnalystPrompt, profile.basePrompt)
+        assertEquals(builtInProfilePrompts.getValue(CRITICAL_ANALYST_PROFILE_ID), profile.basePrompt)
         assertFalse(profile.isModified)
         assertEquals(CRITICAL_ANALYST_PROFILE_ID, repository.prefs.value.selectedProfileId)
     }
