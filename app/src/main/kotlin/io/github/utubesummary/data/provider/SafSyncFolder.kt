@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.utubesummary.domain.logging.LogFileInfo
 import io.github.utubesummary.domain.provider.SyncFolder
 import io.github.utubesummary.domain.provider.SyncFolderAccess
 import io.github.utubesummary.domain.provider.SyncFolderFile
@@ -32,7 +33,13 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
     /** The address of the folder (a tree address from the picker); empty when none is chosen. */
     protected abstract suspend fun address(): String
 
-    private class Child(val documentId: String, val name: String, val modifiedAt: Long, val isDirectory: Boolean)
+    private class Child(
+        val documentId: String,
+        val name: String,
+        val modifiedAt: Long,
+        val isDirectory: Boolean,
+        val sizeBytes: Long = 0L,
+    )
 
     override suspend fun list(): List<SyncFolderFile> = withContext(Dispatchers.IO) {
         guarded {
@@ -63,6 +70,34 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
             // "wt" replaces the old content instead of overwriting its first bytes.
             context.contentResolver.openOutputStream(target, "wt")
                 ?: throw IOException("The file $name cannot be written.")
+        }
+    }
+
+    /** The files with their sizes (not the sub-folders). */
+    suspend fun listWithSizes(): List<LogFileInfo> = withContext(Dispatchers.IO) {
+        guarded {
+            children(treeUri()).filterNot { it.isDirectory }.map { LogFileInfo(it.name, it.sizeBytes) }
+        }
+    }
+
+    /** Adds [text] to the end of the file called [name], creating the file when it does not exist. */
+    suspend fun append(name: String, text: String) {
+        withContext(Dispatchers.IO) {
+            guarded {
+                val tree = treeUri()
+                val target = find(tree, name)?.let { documentUri(tree, it) }
+                    ?: DocumentsContract.createDocument(
+                        context.contentResolver,
+                        DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
+                        mimeTypeOf(name),
+                        name,
+                    )
+                    ?: throw IOException("The file $name cannot be created.")
+                // "wa" writes at the end instead of replacing the content.
+                val stream = context.contentResolver.openOutputStream(target, "wa")
+                    ?: throw IOException("The file $name cannot be written.")
+                stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            }
         }
     }
 
@@ -120,6 +155,7 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_LAST_MODIFIED,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
         )
         val cursor = context.contentResolver.query(childrenUri, projection, null, null, null)
             ?: throw IOException("The folder cannot be listed.")
@@ -132,6 +168,7 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
                             name = it.getString(1).orEmpty(),
                             modifiedAt = if (it.isNull(2)) 0L else it.getLong(2),
                             isDirectory = it.getString(3) == DocumentsContract.Document.MIME_TYPE_DIR,
+                            sizeBytes = if (it.isNull(4)) 0L else it.getLong(4),
                         )
                     )
                 }
@@ -139,7 +176,12 @@ abstract class SafTreeFolder(protected val context: Context) : SyncFolder, SyncF
         }
     }
 
-    private fun mimeTypeOf(name: String): String = if (name.endsWith(".json")) "application/json" else "text/plain"
+    // A log file is "binary" for the provider, so it does not add ".txt" to the name.
+    private fun mimeTypeOf(name: String): String = when {
+        name.endsWith(".json") -> "application/json"
+        name.endsWith(".log") -> "application/octet-stream"
+        else -> "text/plain"
+    }
 
     /** Turns the many ways a cloud provider can refuse into the one the sync understands. */
     private inline fun <T> guarded(block: () -> T): T = try {
@@ -171,4 +213,13 @@ class SafBackupFolder @Inject constructor(
     private val preferences: UserPreferencesRepository,
 ) : SafTreeFolder(context) {
     override suspend fun address(): String = preferences.preferencesFlow.first().syncBackupFolderUri
+}
+
+/** The folder of the log files; its address is in the settings. */
+@Singleton
+class SafLogFolder @Inject constructor(
+    @ApplicationContext context: Context,
+    private val preferences: UserPreferencesRepository,
+) : SafTreeFolder(context) {
+    override suspend fun address(): String = preferences.preferencesFlow.first().logFolderUri
 }

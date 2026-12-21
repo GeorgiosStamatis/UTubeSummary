@@ -92,7 +92,7 @@
     <string name="profile_edit">Modifier le profil</string>
     <string name="profile_name">Nom</string>
     <string name="profile_prompt">Prompt de base</string>
-    <string name="profile_prompt_hint">Utilisez [Language instructions] et [Length instructions] là où doivent figurer les règles de langue et de longueur. Elles sont ajoutées automatiquement si elles manquent.</string>
+    <string name="profile_prompt_hint">Utilisez [Language instructions] là où la règle de langue doit aller (elle est ajoutée à la fin si elle manque), [Length instructions] pour les options de longueur et [Additional instructions] pour vos instructions supplémentaires. Les deux derniers ne sont utilisés que là où ils figurent dans le texte.</string>
     <string name="profile_default_hint">Le profil par défaut se modifie dans la configuration avancée du résumé.</string>
     <string name="profile_save">Enregistrer</string>
     <string name="profile_delete">Supprimer</string>
@@ -140,8 +140,6 @@
     <string name="state_collapsed">Réduit</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Aperçu, points clés et tags</string>
-    <string name="profile_structured_output_description">Afficher le résumé sous forme de carte avec aperçu, points clés et tags au lieu de la réponse libre du prompt.</string>
     <string name="profile_share">Partager</string>
     <string name="profile_import">Importer un profil depuis le presse-papiers</string>
     <string name="profile_imported">Profil importé : %1$s</string>
@@ -439,17 +437,31 @@
     <string name="backgroundNotificationsDescription">Affiche une notification pendant qu\'un résumé ou une question est en cours, et à la fin lorsque l\'application est fermée.</string>
     <string name="openVideo">Ouvrir la vidéo</string>
     <string name="videoPreviewUntitled">Vidéo YouTube</string>
-    <string name="debugLogTitle">Journal de débogage des requêtes au modèle</string>
-    <string name="debugLogDescription">Enregistre les instructions envoyées au modèle et sa réponse, uniquement sur ce téléphone (les 2 Mo les plus récents). Le journal contient les textes que vous résumez. Désactivé par défaut.</string>
-    <string name="debugLogSave">Enregistrer le journal de débogage</string>
-    <string name="debugLogSaveDescription">Écrit le journal dans un fichier de votre choix, pour le lire ou le partager.</string>
-    <string name="debugLogClear">Effacer le journal de débogage</string>
-    <string name="debugLogClearDescription">Supprime tout ce qui a été enregistré jusqu\'ici.</string>
-    <string name="debugLogSaved">Journal de débogage enregistré.</string>
-    <string name="debugLogEmpty">Le journal de débogage est vide. Activez-le, résumez quelque chose, puis enregistrez-le.</string>
-    <string name="debugLogSaveFailed">Le journal n\'a pas pu être enregistré.</string>
-    <string name="debugLogCleared">Journal de débogage effacé.</string>
-    <string name="profile_structured_output_warning">Activez ceci uniquement pour les prompts qui ne définissent pas leur propre format de sortie : la carte a des champs fixes (aperçu, points clés, résumé, tags) et remplace le format du prompt, par exemple un rapport avec des notes.</string>
-    <string name="profile_output_free">Sortie : la réponse libre définie par ce prompt.</string>
-    <string name="profile_output_card">Sortie : une carte à champs fixes (aperçu, points clés, résumé, tags). Elle remplace le format de réponse de ce prompt ; désactivez-la dans le profil pour obtenir le format du prompt.</string>
+    <string name="profile_no_length_hint">Ce profil n\'a pas de [Length instructions] dans son texte, il n\'a donc pas d\'options de longueur.</string>
+    <string name="profile_no_additional_hint">Ce profil n\'a pas de [Additional instructions] dans son texte, vos instructions supplémentaires ne sont donc pas utilisées avec lui. Ajoutez le marqueur là où elles doivent aller.</string>
+    <string name="logs_title">Journaux</string>
+    <string name="logs_description">Écrit le journal de l\'application dans des fichiers d\'un dossier de votre choix (niveau, jours et taille à conserver).</string>
+    <string name="logs_hint">Les fichiers de journal aident à trouver la cause d\'un problème. Ils sont écrits dans un dossier de votre choix, par exemple un dossier dans Téléchargements, et les anciens fichiers sont supprimés automatiquement.</string>
+    <string name="logs_enable">Écrire les fichiers de journal</string>
+    <string name="logs_enable_description">Écrit le journal de l\'application dans le dossier ci-dessous.</string>
+    <string name="logs_folder">Dossier des journaux</string>
+    <string name="logs_folder_none">Aucun dossier choisi</string>
+    <string name="logs_folder_unknown">Dossier choisi</string>
+    <string name="logs_folder_access_lost">Accès perdu : choisissez à nouveau le dossier</string>
+    <string name="logs_folder_problem">Le dossier n\'est pas accessible en écriture. Choisissez-le à nouveau.</string>
+    <string name="logs_choose_folder">Choisir</string>
+    <string name="logs_folder_hint">Android ne permet pas de choisir le dossier Téléchargements lui-même : créez ou choisissez un dossier à l\'intérieur, par exemple UTubeSummary-logs.</string>
+    <string name="logs_level">Niveau</string>
+    <string name="logs_level_error">Erreur</string>
+    <string name="logs_level_warning">Avertissement</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Débogage</string>
+    <string name="logs_debug_warning">Le niveau Débogage enregistre aussi les instructions, les textes que vous résumez et les réponses du modèle. Toute personne qui peut ouvrir le dossier peut les lire.</string>
+    <string name="logs_keep_days">Jours à conserver</string>
+    <string name="logs_keep_mb">Taille à conserver</string>
+    <string name="logs_delete">Supprimer les fichiers de journal</string>
+    <string name="logs_deleted">Fichiers de journal supprimés.</string>
+    <string name="logs_delete_failed">Les fichiers de journal n\'ont pas pu être supprimés.</string>
+    <string name="logs_need_folder">Choisissez d\'abord un dossier.</string>
+    <string name="logs_folder_rejected">Ce dossier ne peut pas être utilisé. Choisissez-en un autre.</string>
 </resources>

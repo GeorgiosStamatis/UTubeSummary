@@ -361,7 +361,9 @@ summary comes out in an unexpected language, choose the language explicitly.
 ### 5.3 Choose the length
 
 If the **Short / Middle / Long** buttons are shown, tap one. If you do not see them, the length options are
-switched off: *Settings → Advanced Summary Setup → Use Length Options*.
+switched off (*Settings → Advanced Summary Setup → Use Length Options*) or the selected profile has no place for a
+length: only a profile whose text contains `[Length instructions]` has the buttons. The Default profile and
+**Quick Brief** have it; the other presets define their own length.
 
 ### 5.4 Edit, create and share profiles
 
@@ -374,14 +376,13 @@ switched off: *Settings → Advanced Summary Setup → Use Length Options*.
 3. **Edit:** tap the pencil. The **Default** profile says "The Default profile is edited in Advanced Summary
    Setup" and is not edited here.
 4. **Create:** tap the **+** button (**New profile**).
-5. In the editor fill in **Name** and **Base prompt**. Write `[Language instructions]` and `[Length instructions]`
-   where the rules for language and length should go; they are added automatically if you leave them out.
-6. The switch **Overview, key points and tags** shows the answer as a card with an overview, key points and tags
-   instead of the free-form text of your prompt. **Turn it on only for prompts that do not define their own output
-   format.** The card has fixed fields, so a prompt that asks for a report (scores, sections, a verdict) loses its
-   format: the model has to squeeze the report into those fields. *Settings → Advanced Summary Setup* shows which
-   output the selected profile uses. With a profile, your **additional instructions** are placed before the profile
-   text and work inside its format; where they conflict with it, the format wins.
+5. In the editor fill in **Name** and **Base prompt**. Where the rules for language, length and your additional
+   instructions should go, write the placeholders described in step 6.
+6. Three placeholders can stand in the prompt: `[Language instructions]` (the language rule; added at the end if you
+   leave it out), `[Length instructions]` (the length buttons: only a prompt that has it offers them) and
+   `[Additional instructions]` (your text from *Advanced Summary Setup → Append Custom Prompt*: only a prompt that
+   has it receives that text; the presets have it at their end). Only the **Default** profile returns the card with
+   overview, key points and tags; every other profile returns the free-form answer its prompt describes.
 7. Tap **Save**.
 
    <img src="images/18-profile-editor.png" width="260" alt="The profile editor with Name, Base prompt and the structured-output switch">
@@ -400,7 +401,8 @@ switched off: *Settings → Advanced Summary Setup → Use Length Options*.
 
 1. **Base Prompt** shows the prompt of the **Default** profile.
 2. **Append Custom Prompt** (on by default) keeps the app's prompt as it is and **adds** your own text in the field
-   **Additional Prompt** ("Enter additional instructions…") to every profile. Switch it **off** to write your own
+   **Additional Prompt** ("Enter additional instructions…") to the Default profile and to every profile whose text has
+   `[Additional instructions]` (the presets do; a profile without it shows a hint here). Switch it **off** to write your own
    base prompt: the field becomes editable, with the buttons **Clear** and **Reset to Default**.
 3. **Dynamic Constraints (Read-only)** lists the language and length rules the app adds itself.
 4. **Language** chooses the default summary language (same list as on Home).
@@ -773,8 +775,7 @@ name.
 | **Import video summaries** | See [8.8](#88-export-and-import). |
 | **Export History** | See [8.8](#88-export-and-import). |
 | **Export settings** / **Import settings** | A settings file without API keys for a new phone, see [8.11](#811-a-new-phone). Import replaces the settings that are in the file after you confirm; keys, BiliBili login and sync setup stay as they are. |
-| **Debug log of model requests** | A switch, off by default. While it is on, every summary and question writes into a log on the phone (newest 2 MB): the model, the whole system prompt (profile prompt, additional instructions, language and length rules), the start and end of the text sent, and the model's reply (the fields of the card in the structured mode). Use it to check what the model really gets. The log contains the texts you summarize and never your API keys. |
-| **Save debug log** / **Clear debug log** | Writes the log to a text file you choose (to read it or send it to the developer), or deletes it. |
+| **Logs** | Writes the log of the app to files in a folder you choose (for example a folder in Downloads: Android does not allow the Downloads folder itself, so create or pick a folder inside it). You set the **level** (Error, Warning, Info, Debug), the **days** and the **size** to keep; the switch cannot be turned on before a folder is chosen. One file per day (`app-YYYY-MM-DD.log`); older files and, when the total is too large, the oldest files are deleted. At the **Debug** level the log also holds the model requests: the whole system prompt, the start and end of the text sent and the reply (the texts you summarize, never your API keys): anyone who can open the folder can read them. **Delete log files** removes them. |
 | **Sync between devices** | Keeps your History equal on your devices through a cloud folder, see [8.9](#89-sync-history-between-your-devices). |
 
 ### 10.5 Help and about

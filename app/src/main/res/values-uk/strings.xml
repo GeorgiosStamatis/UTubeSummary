@@ -61,7 +61,7 @@
     <string name="profile_edit">Редагувати профіль</string>
     <string name="profile_name">Назва</string>
     <string name="profile_prompt">Базовий промпт</string>
-    <string name="profile_prompt_hint">Використовуйте [Language instructions] і [Length instructions] там, де мають бути правила щодо мови та довжини. Якщо їх немає, вони додаються автоматично.</string>
+    <string name="profile_prompt_hint">Використовуйте [Language instructions] там, де має бути правило мови (інакше воно додається в кінці), [Length instructions] для варіантів довжини та [Additional instructions] для ваших додаткових інструкцій. Останні два застосовуються лише там, де вони стоять у тексті.</string>
     <string name="profile_default_hint">Стандартний профіль редагується в розширених налаштуваннях підсумку.</string>
     <string name="profile_save">Зберегти</string>
     <string name="profile_delete">Видалити</string>
@@ -109,8 +109,6 @@
     <string name="state_collapsed">Згорнуто</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Огляд, ключові пункти й теги</string>
-    <string name="profile_structured_output_description">Показувати підсумок як картку з оглядом, ключовими пунктами й тегами замість вільної відповіді промпта.</string>
     <string name="profile_share">Поділитися</string>
     <string name="profile_import">Імпортувати профіль із буфера обміну</string>
     <string name="profile_imported">Профіль імпортовано: %1$s</string>
@@ -408,17 +406,31 @@
     <string name="backgroundNotificationsDescription">Показує сповіщення, поки виконується підсумок або запитання, і коли він завершується при закритому застосунку.</string>
     <string name="openVideo">Відкрити відео</string>
     <string name="videoPreviewUntitled">Відео YouTube</string>
-    <string name="debugLogTitle">Журнал налагодження запитів до моделі</string>
-    <string name="debugLogDescription">Записує інструкції, надіслані моделі, та її відповідь, лише на цьому телефоні (останні 2 МБ). Журнал містить тексти, які ви підсумовуєте. Типово вимкнено.</string>
-    <string name="debugLogSave">Зберегти журнал налагодження</string>
-    <string name="debugLogSaveDescription">Записує журнал у файл на ваш вибір, щоб прочитати або поділитися.</string>
-    <string name="debugLogClear">Очистити журнал налагодження</string>
-    <string name="debugLogClearDescription">Видаляє все, що записано досі.</string>
-    <string name="debugLogSaved">Журнал налагодження збережено.</string>
-    <string name="debugLogEmpty">Журнал налагодження порожній. Увімкніть його, підсумуйте щось і збережіть.</string>
-    <string name="debugLogSaveFailed">Не вдалося зберегти журнал.</string>
-    <string name="debugLogCleared">Журнал налагодження очищено.</string>
-    <string name="profile_structured_output_warning">Вмикайте лише для промптів, які не задають власний формат виводу: картка має фіксовані поля (огляд, ключові пункти, підсумок, теги) і замінює формат промпту, наприклад звіт з оцінками.</string>
-    <string name="profile_output_free">Вивід: вільна відповідь, яку задає цей промпт.</string>
-    <string name="profile_output_card">Вивід: картка з фіксованими полями (огляд, ключові пункти, підсумок, теги). Вона замінює формат відповіді цього промпту; вимкніть її в профілі, щоб отримати формат промпту.</string>
+    <string name="profile_no_length_hint">У тексті цього профілю немає [Length instructions], тому в нього немає варіантів довжини.</string>
+    <string name="profile_no_additional_hint">У тексті цього профілю немає [Additional instructions], тому ваші додаткові інструкції з ним не використовуються. Додайте позначку там, де вони мають бути.</string>
+    <string name="logs_title">Журнали</string>
+    <string name="logs_description">Записує журнал застосунку у файли в папці, яку ви оберете (рівень, дні та розмір для зберігання).</string>
+    <string name="logs_hint">Файли журналу допомагають знайти причину проблеми. Вони записуються в папку, яку ви оберете, наприклад папку в Завантаженнях, а старі файли видаляються автоматично.</string>
+    <string name="logs_enable">Записувати файли журналу</string>
+    <string name="logs_enable_description">Записує журнал застосунку в папку нижче.</string>
+    <string name="logs_folder">Папка журналів</string>
+    <string name="logs_folder_none">Папку не вибрано</string>
+    <string name="logs_folder_unknown">Папку вибрано</string>
+    <string name="logs_folder_access_lost">Доступ втрачено: виберіть папку знову</string>
+    <string name="logs_folder_problem">У папку не можна записувати. Виберіть її знову.</string>
+    <string name="logs_choose_folder">Вибрати</string>
+    <string name="logs_folder_hint">Android не дозволяє вибрати саму папку Завантаження: створіть або виберіть папку всередині неї, наприклад UTubeSummary-logs.</string>
+    <string name="logs_level">Рівень</string>
+    <string name="logs_level_error">Помилка</string>
+    <string name="logs_level_warning">Попередження</string>
+    <string name="logs_level_info">Інфо</string>
+    <string name="logs_level_debug">Налагодження</string>
+    <string name="logs_debug_warning">Налагодження також записує інструкції, тексти, які ви підсумовуєте, та відповіді моделі. Будь-хто, хто може відкрити папку, може їх прочитати.</string>
+    <string name="logs_keep_days">Днів зберігати</string>
+    <string name="logs_keep_mb">Розмір для зберігання</string>
+    <string name="logs_delete">Видалити файли журналу</string>
+    <string name="logs_deleted">Файли журналу видалено.</string>
+    <string name="logs_delete_failed">Не вдалося видалити файли журналу.</string>
+    <string name="logs_need_folder">Спершу виберіть папку.</string>
+    <string name="logs_folder_rejected">Цю папку не можна використати. Виберіть іншу.</string>
 </resources>

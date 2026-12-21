@@ -2,6 +2,8 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.llm.builtInProfilePrompts
 import io.github.utubesummary.llm.defaultSystemPromptPlaceholder
+import io.github.utubesummary.llm.supportsAdditionalInstructions
+import io.github.utubesummary.llm.supportsLengthOptions
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.SummaryProfile
 import io.github.utubesummary.model.UserPreferences
@@ -50,9 +52,16 @@ fun resolveProfile(prefs: UserPreferences, profileId: String?): SummaryProfile {
 }
 
 /**
- * The Default profile keeps the structured card (overview, key points, tags). Other profiles return
- * free-form text so the output follows the format defined by their prompt, unless the profile asks
- * for the structured card.
+ * Only the Default profile, which is built for it, returns the structured card (overview, key points, tags). Every
+ * other profile returns free-form text so the output follows the format its own prompt defines; the card has fixed
+ * fields and would replace that format. A stored `structuredOutput` flag of a profile (older versions had a switch)
+ * is kept in the files but not used.
  */
-fun usesStructuredOutput(profile: SummaryProfile): Boolean =
-    profile.id == DEFAULT_PROFILE_ID || profile.structuredOutput
+fun usesStructuredOutput(profile: SummaryProfile): Boolean = profile.id == DEFAULT_PROFILE_ID
+
+/** Whether the length options (Short, Middle, Long) apply to this profile: its text has a place for them. */
+fun supportsLength(profile: SummaryProfile): Boolean = supportsLengthOptions(profile.basePrompt)
+
+/** Whether the user's additional instructions reach this profile (its text has the additional-instructions token or it is the Default). */
+fun acceptsAdditionalInstructions(profile: SummaryProfile): Boolean =
+    profile.id == DEFAULT_PROFILE_ID || supportsAdditionalInstructions(profile.basePrompt)

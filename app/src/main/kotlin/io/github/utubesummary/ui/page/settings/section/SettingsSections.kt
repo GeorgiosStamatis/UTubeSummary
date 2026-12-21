@@ -353,10 +353,7 @@ fun DataSettingsGroup(
     onOpenSync: () -> Unit = {},
     onOpenSavedTexts: () -> Unit = {},
     onOpenStorage: () -> Unit = {},
-    llmDebugLog: Boolean = false,
-    onLlmDebugLogChange: (Boolean) -> Unit = {},
-    onSaveDebugLog: () -> Unit = {},
-    onClearDebugLog: () -> Unit = {},
+    onOpenLogs: () -> Unit = {},
 ) {
     SettingsGroup(modifier = modifier) {
         SettingItem(
@@ -456,8 +453,8 @@ fun DataSettingsGroup(
             onClick = onOpenSavedTexts
         )
         SettingItem(
-            title = stringResource(id = R.string.debugLogTitle),
-            subtitle = stringResource(id = R.string.debugLogDescription),
+            title = stringResource(id = R.string.logs_title),
+            subtitle = stringResource(id = R.string.logs_description),
             position = GroupPosition.MIDDLE,
             iconBadge = {
                 val (bg, fg) = SettingBadges.advancedColors()
@@ -469,42 +466,7 @@ fun DataSettingsGroup(
                     )
                 }
             },
-            trailingContent = {
-                Switch(checked = llmDebugLog, onCheckedChange = onLlmDebugLogChange)
-            },
-            onClick = { onLlmDebugLogChange(!llmDebugLog) }
-        )
-        SettingItem(
-            title = stringResource(id = R.string.debugLogSave),
-            subtitle = stringResource(id = R.string.debugLogSaveDescription),
-            position = GroupPosition.MIDDLE,
-            iconBadge = {
-                val (bg, fg) = SettingBadges.advancedColors()
-                SettingIconBadge(bg, fg) {
-                    Icon(
-                        Icons.Rounded.FileDownload,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            },
-            onClick = onSaveDebugLog
-        )
-        SettingItem(
-            title = stringResource(id = R.string.debugLogClear),
-            subtitle = stringResource(id = R.string.debugLogClearDescription),
-            position = GroupPosition.MIDDLE,
-            iconBadge = {
-                val (bg, fg) = SettingBadges.advancedColors()
-                SettingIconBadge(bg, fg) {
-                    Icon(
-                        Icons.Rounded.Storage,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            },
-            onClick = onClearDebugLog
+            onClick = onOpenLogs
         )
         SettingItem(
             title = stringResource(id = R.string.storage_title),

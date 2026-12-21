@@ -167,7 +167,7 @@
     <string name="profile_edit">Edit profile</string>
     <string name="profile_name">Name</string>
     <string name="profile_prompt">Base prompt</string>
-    <string name="profile_prompt_hint">Use [Language instructions] and [Length instructions] where the language and length rules should go. They are added automatically if missing.</string>
+    <string name="profile_prompt_hint">Use [Language instructions] where the language rule should go (it is added at the end if missing), [Length instructions] for the length options and [Additional instructions] for your additional instructions. The last two are used only where they stand in the text.</string>
     <string name="profile_default_hint">The Default profile is edited in Advanced Summary Setup.</string>
     <string name="profile_save">Save</string>
     <string name="profile_delete">Delete</string>
@@ -230,8 +230,6 @@
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>
 
-    <string name="profile_structured_output">Overview, key points and tags</string>
-    <string name="profile_structured_output_description">Show the summary as a card with an overview, key points and tags instead of the free-form answer of the prompt.</string>
 
     <string name="profile_share">Share</string>
     <string name="profile_import">Import profile from clipboard</string>
@@ -434,17 +432,31 @@
     <string name="backgroundNotificationsDescription">Show a notification while a summary or question is running, and when it finishes while the app is closed.</string>
     <string name="openVideo">Open the video</string>
     <string name="videoPreviewUntitled">YouTube video</string>
-    <string name="debugLogTitle">Debug log of model requests</string>
-    <string name="debugLogDescription">Records the instructions sent to the model and its answer, on this phone only (newest 2 MB). The log contains the texts you summarize. Off by default.</string>
-    <string name="debugLogSave">Save debug log</string>
-    <string name="debugLogSaveDescription">Write the log to a file you choose, to read or share it.</string>
-    <string name="debugLogClear">Clear debug log</string>
-    <string name="debugLogClearDescription">Delete everything recorded so far.</string>
-    <string name="debugLogSaved">Debug log saved.</string>
-    <string name="debugLogEmpty">The debug log is empty. Switch it on, summarize something, then save it.</string>
-    <string name="debugLogSaveFailed">The log could not be saved.</string>
-    <string name="debugLogCleared">Debug log cleared.</string>
-    <string name="profile_structured_output_warning">Turn this on only for prompts that do not define their own output format: the card has fixed fields (overview, key points, summary, tags) and replaces the format of the prompt, for example a report with scores.</string>
-    <string name="profile_output_free">Output: the free-form answer defined by this prompt.</string>
-    <string name="profile_output_card">Output: a card with fixed fields (overview, key points, summary, tags). It replaces the answer format of this prompt; turn it off in the profile to get the format of the prompt.</string>
+    <string name="profile_no_length_hint">This profile has no [Length instructions] in its text, so it has no length options.</string>
+    <string name="profile_no_additional_hint">This profile has no [Additional instructions] in its text, so your additional instructions are not used with it. Add the placeholder where they should go.</string>
+    <string name="logs_title">Logs</string>
+    <string name="logs_description">Write the app\'s log to files in a folder you choose (level, days and size to keep).</string>
+    <string name="logs_hint">The log files help to find the cause of a problem. They are written to a folder you choose, for example a folder in Downloads, and old files are deleted automatically.</string>
+    <string name="logs_enable">Write log files</string>
+    <string name="logs_enable_description">Writes the log of the app to the folder below.</string>
+    <string name="logs_folder">Log folder</string>
+    <string name="logs_folder_none">No folder chosen</string>
+    <string name="logs_folder_unknown">Folder chosen</string>
+    <string name="logs_folder_access_lost">Access lost: choose the folder again</string>
+    <string name="logs_folder_problem">The folder cannot be written. Choose it again.</string>
+    <string name="logs_choose_folder">Choose</string>
+    <string name="logs_folder_hint">Android does not let you choose the Downloads folder itself: create or choose a folder inside it, for example UTubeSummary-logs.</string>
+    <string name="logs_level">Level</string>
+    <string name="logs_level_error">Error</string>
+    <string name="logs_level_warning">Warning</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Debug</string>
+    <string name="logs_debug_warning">Debug also records the instructions, the texts you summarize and the replies of the model. Anyone who can open the folder can read them.</string>
+    <string name="logs_keep_days">Days to keep</string>
+    <string name="logs_keep_mb">Size to keep</string>
+    <string name="logs_delete">Delete log files</string>
+    <string name="logs_deleted">Log files deleted.</string>
+    <string name="logs_delete_failed">The log files could not be deleted.</string>
+    <string name="logs_need_folder">Choose a folder first.</string>
+    <string name="logs_folder_rejected">This folder cannot be used. Choose another one.</string>
 </resources>

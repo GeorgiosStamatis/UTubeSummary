@@ -1,10 +1,6 @@
 package io.github.utubesummary.vm
 
-import io.github.utubesummary.domain.provider.NoLlmDebugLog
-import io.github.utubesummary.domain.provider.TextFileWriter
 import io.github.utubesummary.domain.usecase.ApplySettingsImportUseCase
-import io.github.utubesummary.domain.usecase.ClearLlmDebugLogUseCase
-import io.github.utubesummary.domain.usecase.SaveLlmDebugLogUseCase
 import io.github.utubesummary.domain.usecase.ExportSettingsUseCase
 import io.github.utubesummary.domain.usecase.ReadSettingsFileUseCase
 import io.github.utubesummary.domain.usecase.SettingsImportOutcome
@@ -49,10 +45,6 @@ class SettingsFileViewModelTest {
                     return applyResult
                 }
             },
-            saveDebugLog = SaveLlmDebugLogUseCase(NoLlmDebugLog, object : TextFileWriter {
-                override suspend fun writeText(uriString: String, text: String) = Unit
-            }),
-            clearDebugLog = ClearLlmDebugLogUseCase(NoLlmDebugLog),
         )
 
     @BeforeEach

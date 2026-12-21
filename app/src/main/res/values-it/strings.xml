@@ -89,7 +89,7 @@
     <string name="profile_edit">Modifica profilo</string>
     <string name="profile_name">Nome</string>
     <string name="profile_prompt">Prompt di base</string>
-    <string name="profile_prompt_hint">Usa [Language instructions] e [Length instructions] dove devono andare le regole su lingua e lunghezza. Se mancano, vengono aggiunte automaticamente.</string>
+    <string name="profile_prompt_hint">Usa [Language instructions] dove deve andare la regola della lingua (viene aggiunta alla fine se manca), [Length instructions] per le opzioni di lunghezza e [Additional instructions] per le tue istruzioni aggiuntive. Gli ultimi due sono usati solo dove compaiono nel testo.</string>
     <string name="profile_default_hint">Il profilo predefinito si modifica nella configurazione avanzata del riassunto.</string>
     <string name="profile_save">Salva</string>
     <string name="profile_delete">Elimina</string>
@@ -137,8 +137,6 @@
     <string name="state_collapsed">Compresso</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Panoramica, punti chiave e tag</string>
-    <string name="profile_structured_output_description">Mostra il riassunto come scheda con panoramica, punti chiave e tag invece della risposta libera del prompt.</string>
     <string name="profile_share">Condividi</string>
     <string name="profile_import">Importa profilo dagli appunti</string>
     <string name="profile_imported">Profilo importato: %1$s</string>
@@ -436,17 +434,31 @@
     <string name="backgroundNotificationsDescription">Mostra una notifica mentre un riassunto o una domanda è in corso e quando termina con l\'app chiusa.</string>
     <string name="openVideo">Apri il video</string>
     <string name="videoPreviewUntitled">Video di YouTube</string>
-    <string name="debugLogTitle">Registro di debug delle richieste al modello</string>
-    <string name="debugLogDescription">Registra le istruzioni inviate al modello e la sua risposta, solo su questo telefono (gli ultimi 2 MB). Il registro contiene i testi che riassumi. Disattivato per impostazione predefinita.</string>
-    <string name="debugLogSave">Salva registro di debug</string>
-    <string name="debugLogSaveDescription">Scrive il registro in un file a tua scelta, da leggere o condividere.</string>
-    <string name="debugLogClear">Cancella registro di debug</string>
-    <string name="debugLogClearDescription">Elimina tutto ciò che è stato registrato finora.</string>
-    <string name="debugLogSaved">Registro di debug salvato.</string>
-    <string name="debugLogEmpty">Il registro di debug è vuoto. Attivalo, riassumi qualcosa e poi salvalo.</string>
-    <string name="debugLogSaveFailed">Impossibile salvare il registro.</string>
-    <string name="debugLogCleared">Registro di debug cancellato.</string>
-    <string name="profile_structured_output_warning">Attivalo solo per prompt che non definiscono un proprio formato di output: la scheda ha campi fissi (panoramica, punti chiave, riassunto, tag) e sostituisce il formato del prompt, ad esempio un rapporto con punteggi.</string>
-    <string name="profile_output_free">Output: la risposta libera definita da questo prompt.</string>
-    <string name="profile_output_card">Output: una scheda con campi fissi (panoramica, punti chiave, riassunto, tag). Sostituisce il formato di risposta di questo prompt; disattivala nel profilo per ottenere il formato del prompt.</string>
+    <string name="profile_no_length_hint">Questo profilo non ha [Length instructions] nel testo, quindi non ha opzioni di lunghezza.</string>
+    <string name="profile_no_additional_hint">Questo profilo non ha [Additional instructions] nel testo, quindi le tue istruzioni aggiuntive non vengono usate con esso. Aggiungi il segnaposto dove devono andare.</string>
+    <string name="logs_title">Registri</string>
+    <string name="logs_description">Scrive il registro dell\'app in file in una cartella a tua scelta (livello, giorni e dimensione da conservare).</string>
+    <string name="logs_hint">I file di registro aiutano a trovare la causa di un problema. Vengono scritti in una cartella a tua scelta, ad esempio una cartella in Download, e i file vecchi vengono eliminati automaticamente.</string>
+    <string name="logs_enable">Scrivi i file di registro</string>
+    <string name="logs_enable_description">Scrive il registro dell\'app nella cartella qui sotto.</string>
+    <string name="logs_folder">Cartella dei registri</string>
+    <string name="logs_folder_none">Nessuna cartella scelta</string>
+    <string name="logs_folder_unknown">Cartella scelta</string>
+    <string name="logs_folder_access_lost">Accesso perso: scegli di nuovo la cartella</string>
+    <string name="logs_folder_problem">Non è possibile scrivere nella cartella. Scegliila di nuovo.</string>
+    <string name="logs_choose_folder">Scegli</string>
+    <string name="logs_folder_hint">Android non permette di scegliere la cartella Download stessa: crea o scegli una cartella al suo interno, ad esempio UTubeSummary-logs.</string>
+    <string name="logs_level">Livello</string>
+    <string name="logs_level_error">Errore</string>
+    <string name="logs_level_warning">Avviso</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Debug</string>
+    <string name="logs_debug_warning">Debug registra anche le istruzioni, i testi che riassumi e le risposte del modello. Chiunque possa aprire la cartella può leggerli.</string>
+    <string name="logs_keep_days">Giorni da conservare</string>
+    <string name="logs_keep_mb">Dimensione da conservare</string>
+    <string name="logs_delete">Elimina i file di registro</string>
+    <string name="logs_deleted">File di registro eliminati.</string>
+    <string name="logs_delete_failed">Impossibile eliminare i file di registro.</string>
+    <string name="logs_need_folder">Scegli prima una cartella.</string>
+    <string name="logs_folder_rejected">Questa cartella non può essere usata. Scegline un\'altra.</string>
 </resources>

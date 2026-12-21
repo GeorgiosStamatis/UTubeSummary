@@ -67,7 +67,7 @@
     <string name="profile_edit">تعديل الملف</string>
     <string name="profile_name">الاسم</string>
     <string name="profile_prompt">الموجّه الأساسي</string>
-    <string name="profile_prompt_hint">استخدم [Language instructions] و [Length instructions] في الأماكن التي يجب أن تظهر فيها قواعد اللغة والطول. تُضاف تلقائيًا إذا كانت مفقودة.</string>
+    <string name="profile_prompt_hint">استخدم [Language instructions] حيث ينبغي أن تكون قاعدة اللغة (تُضاف في النهاية إذا غابت)، و[Length instructions] لخيارات الطول، و[Additional instructions] لتعليماتك الإضافية. يُستخدم الأخيران فقط حيث يردان في النص.</string>
     <string name="profile_default_hint">يُعدَّل الملف الافتراضي من إعداد التلخيص المتقدم.</string>
     <string name="profile_save">حفظ</string>
     <string name="profile_delete">حذف</string>
@@ -115,8 +115,6 @@
     <string name="state_collapsed">مطوي</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">نظرة عامة ونقاط رئيسية ووسوم</string>
-    <string name="profile_structured_output_description">عرض الملخص كبطاقة تتضمن نظرة عامة ونقاطًا رئيسية ووسومًا بدل الإجابة الحرة للموجّه.</string>
     <string name="profile_share">مشاركة</string>
     <string name="profile_import">استيراد ملف من الحافظة</string>
     <string name="profile_imported">تم استيراد الملف: %1$s</string>
@@ -408,17 +406,31 @@
     <string name="backgroundNotificationsDescription">يعرض إشعارًا أثناء تشغيل ملخص أو سؤال، وعند انتهائه والتطبيق مغلق.</string>
     <string name="openVideo">فتح الفيديو</string>
     <string name="videoPreviewUntitled">فيديو يوتيوب</string>
-    <string name="debugLogTitle">سجل تصحيح طلبات النموذج</string>
-    <string name="debugLogDescription">يسجّل التعليمات المرسلة إلى النموذج وإجابته، على هذا الهاتف فقط (أحدث 2 ميغابايت). يحتوي السجل على النصوص التي تلخّصها. متوقف افتراضيًا.</string>
-    <string name="debugLogSave">حفظ سجل التصحيح</string>
-    <string name="debugLogSaveDescription">يكتب السجل في ملف تختاره، لقراءته أو مشاركته.</string>
-    <string name="debugLogClear">مسح سجل التصحيح</string>
-    <string name="debugLogClearDescription">يحذف كل ما سُجّل حتى الآن.</string>
-    <string name="debugLogSaved">تم حفظ سجل التصحيح.</string>
-    <string name="debugLogEmpty">سجل التصحيح فارغ. شغّله ولخّص شيئًا ثم احفظه.</string>
-    <string name="debugLogSaveFailed">تعذّر حفظ السجل.</string>
-    <string name="debugLogCleared">تم مسح سجل التصحيح.</string>
-    <string name="profile_structured_output_warning">فعّل هذا فقط للتعليمات التي لا تحدد تنسيق إخراج خاصًا بها: للبطاقة حقول ثابتة (نظرة عامة، نقاط رئيسية، ملخص، وسوم) وتحلّ محل تنسيق التعليمات، مثل تقرير بالدرجات.</string>
-    <string name="profile_output_free">الإخراج: الإجابة الحرة التي تحددها هذه التعليمات.</string>
-    <string name="profile_output_card">الإخراج: بطاقة بحقول ثابتة (نظرة عامة، نقاط رئيسية، ملخص، وسوم). تحلّ محل تنسيق إجابة هذه التعليمات؛ أوقفها في الملف الشخصي للحصول على تنسيق التعليمات.</string>
+    <string name="profile_no_length_hint">لا يحتوي نص هذا الملف الشخصي على [Length instructions]، لذلك لا توجد له خيارات طول.</string>
+    <string name="profile_no_additional_hint">لا يحتوي نص هذا الملف الشخصي على [Additional instructions]، لذلك لا تُستخدم تعليماتك الإضافية معه. أضف العلامة حيث ينبغي أن تكون.</string>
+    <string name="logs_title">السجلات</string>
+    <string name="logs_description">يكتب سجل التطبيق في ملفات داخل مجلد تختاره (المستوى، وعدد الأيام والحجم للاحتفاظ بها).</string>
+    <string name="logs_hint">تساعد ملفات السجل في العثور على سبب المشكلة. تُكتب في مجلد تختاره، مثل مجلد داخل التنزيلات، وتُحذف الملفات القديمة تلقائيًا.</string>
+    <string name="logs_enable">كتابة ملفات السجل</string>
+    <string name="logs_enable_description">يكتب سجل التطبيق في المجلد أدناه.</string>
+    <string name="logs_folder">مجلد السجلات</string>
+    <string name="logs_folder_none">لم يتم اختيار مجلد</string>
+    <string name="logs_folder_unknown">تم اختيار المجلد</string>
+    <string name="logs_folder_access_lost">فُقد الوصول: اختر المجلد مرة أخرى</string>
+    <string name="logs_folder_problem">لا يمكن الكتابة في المجلد. اختره مرة أخرى.</string>
+    <string name="logs_choose_folder">اختيار</string>
+    <string name="logs_folder_hint">لا يسمح Android باختيار مجلد التنزيلات نفسه: أنشئ مجلدًا بداخله أو اختره، مثل UTubeSummary-logs.</string>
+    <string name="logs_level">المستوى</string>
+    <string name="logs_level_error">خطأ</string>
+    <string name="logs_level_warning">تحذير</string>
+    <string name="logs_level_info">معلومات</string>
+    <string name="logs_level_debug">تصحيح</string>
+    <string name="logs_debug_warning">يسجّل مستوى التصحيح أيضًا التعليمات والنصوص التي تلخّصها وردود النموذج. يمكن لأي شخص يستطيع فتح المجلد قراءتها.</string>
+    <string name="logs_keep_days">أيام الاحتفاظ</string>
+    <string name="logs_keep_mb">حجم الاحتفاظ</string>
+    <string name="logs_delete">حذف ملفات السجل</string>
+    <string name="logs_deleted">تم حذف ملفات السجل.</string>
+    <string name="logs_delete_failed">تعذّر حذف ملفات السجل.</string>
+    <string name="logs_need_folder">اختر مجلدًا أولًا.</string>
+    <string name="logs_folder_rejected">لا يمكن استخدام هذا المجلد. اختر مجلدًا آخر.</string>
 </resources>

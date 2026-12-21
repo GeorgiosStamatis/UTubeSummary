@@ -92,7 +92,7 @@
     <string name="profile_edit">プロファイルを編集</string>
     <string name="profile_name">名前</string>
     <string name="profile_prompt">ベースプロンプト</string>
-    <string name="profile_prompt_hint">言語と長さのルールを入れたい場所に [Language instructions] と [Length instructions] を記述してください。ない場合は自動的に追加されます。</string>
+    <string name="profile_prompt_hint">[Language instructions] は言語のルールを入れたい場所に書きます（なければ末尾に追加されます）。[Length instructions] は長さの選択肢、[Additional instructions] は追加の指示用です。この2つは本文に書かれた場所でのみ使われます。</string>
     <string name="profile_default_hint">デフォルトのプロファイルは「要約の詳細設定」で編集します。</string>
     <string name="profile_save">保存</string>
     <string name="profile_delete">削除</string>
@@ -140,8 +140,6 @@
     <string name="state_collapsed">折りたたみ済み</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">概要・要点・タグ</string>
-    <string name="profile_structured_output_description">プロンプトの自由な回答の代わりに、概要・要点・タグを含むカードとして要約を表示します。</string>
     <string name="profile_share">共有</string>
     <string name="profile_import">クリップボードからプロファイルをインポート</string>
     <string name="profile_imported">プロファイルをインポートしました: %1$s</string>
@@ -439,17 +437,31 @@
     <string name="backgroundNotificationsDescription">要約や質問の実行中と、アプリを閉じている間に完了したときに通知を表示します。</string>
     <string name="openVideo">動画を開く</string>
     <string name="videoPreviewUntitled">YouTube動画</string>
-    <string name="debugLogTitle">モデルへのリクエストのデバッグログ</string>
-    <string name="debugLogDescription">モデルに送信した指示とその回答を、この端末内だけに記録します（最新の2 MB）。ログには要約したテキストが含まれます。初期設定ではオフです。</string>
-    <string name="debugLogSave">デバッグログを保存</string>
-    <string name="debugLogSaveDescription">ログを選んだファイルに書き出します。読む・共有するためのものです。</string>
-    <string name="debugLogClear">デバッグログを消去</string>
-    <string name="debugLogClearDescription">これまでに記録した内容をすべて削除します。</string>
-    <string name="debugLogSaved">デバッグログを保存しました。</string>
-    <string name="debugLogEmpty">デバッグログは空です。オンにして何かを要約してから保存してください。</string>
-    <string name="debugLogSaveFailed">ログを保存できませんでした。</string>
-    <string name="debugLogCleared">デバッグログを消去しました。</string>
-    <string name="profile_structured_output_warning">独自の出力形式を定めていないプロンプトでのみオンにしてください。カードは固定の項目（概要、要点、要約、タグ）で、スコア付きレポートなどプロンプトの形式を置き換えます。</string>
-    <string name="profile_output_free">出力：このプロンプトが定める自由形式の回答。</string>
-    <string name="profile_output_card">出力：固定項目（概要、要点、要約、タグ）のカード。このプロンプトの回答形式を置き換えます。プロンプトの形式にするには、プロファイルでオフにしてください。</string>
+    <string name="profile_no_length_hint">このプロファイルの本文には [Length instructions] がないため、長さの選択肢はありません。</string>
+    <string name="profile_no_additional_hint">このプロファイルの本文には [Additional instructions] がないため、追加の指示は使われません。入れたい場所にこのプレースホルダーを追加してください。</string>
+    <string name="logs_title">ログ</string>
+    <string name="logs_description">アプリのログを、選んだフォルダ内のファイルに書き込みます（レベル、保存する日数とサイズ）。</string>
+    <string name="logs_hint">ログファイルは問題の原因を調べるのに役立ちます。選んだフォルダ（たとえばダウンロード内のフォルダ）に書き込まれ、古いファイルは自動的に削除されます。</string>
+    <string name="logs_enable">ログファイルを書き込む</string>
+    <string name="logs_enable_description">アプリのログを下のフォルダに書き込みます。</string>
+    <string name="logs_folder">ログフォルダ</string>
+    <string name="logs_folder_none">フォルダが選択されていません</string>
+    <string name="logs_folder_unknown">フォルダを選択済み</string>
+    <string name="logs_folder_access_lost">アクセスできなくなりました：フォルダを選び直してください</string>
+    <string name="logs_folder_problem">フォルダに書き込めません。選び直してください。</string>
+    <string name="logs_choose_folder">選択</string>
+    <string name="logs_folder_hint">Androidではダウンロードフォルダ自体は選べません。その中にフォルダを作成するか選んでください（例：UTubeSummary-logs）。</string>
+    <string name="logs_level">レベル</string>
+    <string name="logs_level_error">エラー</string>
+    <string name="logs_level_warning">警告</string>
+    <string name="logs_level_info">情報</string>
+    <string name="logs_level_debug">デバッグ</string>
+    <string name="logs_debug_warning">デバッグでは、指示、要約するテキスト、モデルの回答も記録されます。フォルダを開ける人は誰でも読めます。</string>
+    <string name="logs_keep_days">保存する日数</string>
+    <string name="logs_keep_mb">保存するサイズ</string>
+    <string name="logs_delete">ログファイルを削除</string>
+    <string name="logs_deleted">ログファイルを削除しました。</string>
+    <string name="logs_delete_failed">ログファイルを削除できませんでした。</string>
+    <string name="logs_need_folder">先にフォルダを選んでください。</string>
+    <string name="logs_folder_rejected">このフォルダは使えません。別のフォルダを選んでください。</string>
 </resources>

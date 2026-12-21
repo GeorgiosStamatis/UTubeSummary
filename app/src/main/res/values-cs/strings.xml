@@ -64,7 +64,7 @@
     <string name="profile_edit">Upravit profil</string>
     <string name="profile_name">Název</string>
     <string name="profile_prompt">Základní prompt</string>
-    <string name="profile_prompt_hint">Použijte [Language instructions] a [Length instructions] tam, kde mají být pravidla pro jazyk a délku. Pokud chybí, přidají se automaticky.</string>
+    <string name="profile_prompt_hint">Použijte [Language instructions] tam, kde má být pravidlo jazyka (jinak se přidá na konec), [Length instructions] pro volby délky a [Additional instructions] pro vaše doplňující pokyny. Poslední dva se použijí jen tam, kde v textu stojí.</string>
     <string name="profile_default_hint">Výchozí profil se upravuje v pokročilém nastavení shrnutí.</string>
     <string name="profile_save">Uložit</string>
     <string name="profile_delete">Smazat</string>
@@ -112,8 +112,6 @@
     <string name="state_collapsed">Sbaleno</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Přehled, klíčové body a štítky</string>
-    <string name="profile_structured_output_description">Zobrazit shrnutí jako kartu s přehledem, klíčovými body a štítky místo volné odpovědi promptu.</string>
     <string name="profile_share">Sdílet</string>
     <string name="profile_import">Importovat profil ze schránky</string>
     <string name="profile_imported">Profil importován: %1$s</string>
@@ -408,18 +406,32 @@
     <string name="backgroundNotificationsDescription">Zobrazí oznámení, dokud běží shrnutí nebo otázka, a také když skončí při zavřené aplikaci.</string>
     <string name="openVideo">Otevřít video</string>
     <string name="videoPreviewUntitled">Video z YouTube</string>
-    <string name="debugLogTitle">Ladicí protokol požadavků na model</string>
-    <string name="debugLogDescription">Zaznamenává pokyny odeslané modelu a jeho odpověď, pouze v tomto telefonu (nejnovější 2 MB). Protokol obsahuje texty, které shrnujete. Ve výchozím stavu vypnuto.</string>
-    <string name="debugLogSave">Uložit ladicí protokol</string>
-    <string name="debugLogSaveDescription">Zapíše protokol do souboru podle vašeho výběru, ke čtení nebo sdílení.</string>
-    <string name="debugLogClear">Vymazat ladicí protokol</string>
-    <string name="debugLogClearDescription">Smaže vše dosud zaznamenané.</string>
-    <string name="debugLogSaved">Ladicí protokol uložen.</string>
-    <string name="debugLogEmpty">Ladicí protokol je prázdný. Zapněte jej, něco shrňte a pak jej uložte.</string>
-    <string name="debugLogSaveFailed">Protokol se nepodařilo uložit.</string>
-    <string name="debugLogCleared">Ladicí protokol vymazán.</string>
-    <string name="profile_structured_output_warning">Zapněte to jen u promptů, které nedefinují vlastní formát výstupu: karta má pevná pole (přehled, hlavní body, shrnutí, štítky) a nahrazuje formát promptu, například zprávu s hodnocením.</string>
-    <string name="profile_output_free">Výstup: volná odpověď definovaná tímto promptem.</string>
-    <string name="profile_output_card">Výstup: karta s pevnými poli (přehled, hlavní body, shrnutí, štítky). Nahrazuje formát odpovědi tohoto promptu; chcete-li získat formát promptu, vypněte ji v profilu.</string>
+    <string name="profile_no_length_hint">Tento profil nemá ve svém textu [Length instructions], proto nemá volby délky.</string>
+    <string name="profile_no_additional_hint">Tento profil nemá ve svém textu [Additional instructions], proto se s ním vaše doplňující pokyny nepoužijí. Přidejte zástupný znak tam, kam mají patřit.</string>
+    <string name="logs_title">Protokoly</string>
+    <string name="logs_description">Zapisuje protokol aplikace do souborů ve složce, kterou zvolíte (úroveň, dny a velikost k uchování).</string>
+    <string name="logs_hint">Soubory protokolu pomáhají najít příčinu problému. Zapisují se do složky, kterou zvolíte, například složky ve Stažených souborech, a staré soubory se automaticky mažou.</string>
+    <string name="logs_enable">Zapisovat soubory protokolu</string>
+    <string name="logs_enable_description">Zapisuje protokol aplikace do složky níže.</string>
+    <string name="logs_folder">Složka protokolů</string>
+    <string name="logs_folder_none">Není vybrána žádná složka</string>
+    <string name="logs_folder_unknown">Složka vybrána</string>
+    <string name="logs_folder_access_lost">Přístup ztracen: vyberte složku znovu</string>
+    <string name="logs_folder_problem">Do složky nelze zapisovat. Vyberte ji znovu.</string>
+    <string name="logs_choose_folder">Vybrat</string>
+    <string name="logs_folder_hint">Android nedovolí vybrat samotnou složku Stažené soubory: vytvořte nebo vyberte složku uvnitř, například UTubeSummary-logs.</string>
+    <string name="logs_level">Úroveň</string>
+    <string name="logs_level_error">Chyba</string>
+    <string name="logs_level_warning">Varování</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Ladění</string>
+    <string name="logs_debug_warning">Ladění zaznamenává také pokyny, texty, které shrnujete, a odpovědi modelu. Kdokoli, kdo může složku otevřít, je může číst.</string>
+    <string name="logs_keep_days">Dny k uchování</string>
+    <string name="logs_keep_mb">Velikost k uchování</string>
+    <string name="logs_delete">Smazat soubory protokolu</string>
+    <string name="logs_deleted">Soubory protokolu smazány.</string>
+    <string name="logs_delete_failed">Soubory protokolu se nepodařilo smazat.</string>
+    <string name="logs_need_folder">Nejprve vyberte složku.</string>
+    <string name="logs_folder_rejected">Tuto složku nelze použít. Vyberte jinou.</string>
 </resources>
 

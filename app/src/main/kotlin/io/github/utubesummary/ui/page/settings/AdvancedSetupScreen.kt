@@ -56,6 +56,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.utubesummary.R
+import io.github.utubesummary.domain.usecase.acceptsAdditionalInstructions
+import io.github.utubesummary.domain.usecase.supportsLength
 import io.github.utubesummary.llm.defaultSystemPromptPlaceholder
 import io.github.utubesummary.llm.generateFinalPromptString
 import io.github.utubesummary.vm.SettingsViewModel
@@ -160,6 +162,7 @@ fun AdvancedSummarySetupScreen(
                             key(selectedProfile.id) {
                                 ProfilePromptEditor(
                                     profile = selectedProfile,
+                                    hasAdditionalInstructions = state.isAppendMode && additionalPrompt.isNotBlank(),
                                     onSave = {
                                         settingsViewModel.saveProfile(
                                             selectedProfile.id,
@@ -387,6 +390,7 @@ private fun rememberPersistedText(
 @Composable
 private fun ProfilePromptEditor(
     profile: SummaryProfile,
+    hasAdditionalInstructions: Boolean,
     onSave: (String) -> Unit,
     onReset: () -> Unit,
 ) {
@@ -409,14 +413,21 @@ private fun ProfilePromptEditor(
                 .heightIn(min = 120.dp, max = 240.dp),
             shape = MaterialTheme.shapes.large,
         )
-        // Which output this profile produces: a card with fixed fields replaces the format its prompt defines.
-        Text(
-            text = stringResource(
-                if (profile.structuredOutput) R.string.profile_output_card else R.string.profile_output_free
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (profile.structuredOutput) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // A profile uses the length options and the additional instructions only where its text has the tokens.
+        if (!supportsLength(profile)) {
+            Text(
+                text = stringResource(R.string.profile_no_length_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (hasAdditionalInstructions && !acceptsAdditionalInstructions(profile)) {
+            Text(
+                text = stringResource(R.string.profile_no_additional_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         if (profile.isBuiltIn && profile.isModified) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

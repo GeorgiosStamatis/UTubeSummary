@@ -3,6 +3,8 @@ package io.github.utubesummary.vm
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.SUMMARY_LANGUAGE_CONTENT
 import io.github.utubesummary.model.SummarizationPhase
+import io.github.utubesummary.domain.usecase.supportsLength
+import io.github.utubesummary.model.LogLevel
 import io.github.utubesummary.model.SummaryProfile
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.model.HistoryAskPhase
@@ -30,7 +32,11 @@ data class SettingsUiState(
     val showThumbnails: Boolean = true,
     val backgroundNotifications: Boolean = true,
     val notificationPermissionAsked: Boolean = false,
-    val llmDebugLog: Boolean = false,
+    val logEnabled: Boolean = false,
+    val logLevel: LogLevel = LogLevel.WARNING,
+    val logFolderUri: String = "",
+    val logKeepDays: Int = 7,
+    val logKeepMb: Int = 10,
     val theme: Int = 0,
     val apiKey: String? = null,
     val baseUrl: String? = null,
@@ -50,7 +56,15 @@ data class SettingsUiState(
     val selectedProfileId: String = DEFAULT_PROFILE_ID,
     /** Context windows the user entered per model, by [io.github.utubesummary.model.modelContextKey]. */
     val modelContextTokens: Map<String, Int> = emptyMap(),
-)
+) {
+    /** The selected profile; null while the profiles are not loaded. */
+    val selectedProfile: SummaryProfile?
+        get() = profiles.firstOrNull { it.id == selectedProfileId }
+
+    /** The length options (chips, length sentence) apply: they are on and the selected profile has a place for them. */
+    val lengthOptionsApply: Boolean
+        get() = showLength && (selectedProfile?.let { supportsLength(it) } ?: true)
+}
 
 data class SummarizationState(
     val isLoading: Boolean = false,

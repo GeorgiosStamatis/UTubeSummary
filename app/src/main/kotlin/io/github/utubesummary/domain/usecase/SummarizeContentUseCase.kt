@@ -82,9 +82,10 @@ class SummarizeContentUseCaseImpl @Inject constructor(
                 throw SummaryException.NoContentException()
             }
 
-            val targetLength = resolveTargetLength(prefs.showLength, overrideLength, prefs.summaryLength)
-
             val profile = resolveProfile(prefs, profileId)
+            // A profile without a place for the length (no token in its text) has no length options.
+            val lengthApplies = prefs.showLength && supportsLength(profile)
+            val targetLength = resolveTargetLength(lengthApplies, overrideLength, prefs.summaryLength)
             val appLocale = appLocaleProvider.getCurrentLocale()
             val promptLocale = summaryPromptLocale(language ?: effectiveSummaryLanguage(prefs), appLocale)
 
@@ -94,7 +95,7 @@ class SummarizeContentUseCaseImpl @Inject constructor(
                 baseUrl = active.baseUrl,
                 model = active.model,
                 summaryLength = targetLength,
-                showLength = prefs.showLength,
+                showLength = lengthApplies,
                 useContentLanguage = promptLocale == null,
                 appLanguage = appLocale,
                 summaryLanguage = promptLocale,

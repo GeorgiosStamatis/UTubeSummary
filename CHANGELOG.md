@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-21
+
+### Added
+
+- Settings → Data → Logs: log files in a folder you choose, with level (Error to Debug), days and size to keep; Debug also records the model requests
+
+### Changed
+
+- The overview/key points card is for the Default profile only; length buttons and additional instructions reach a profile only through the placeholders `[Length instructions]` and `[Additional instructions]` (the presets have them)
+
 ## [0.9.3] - 2026-12-20
 
 ### Fixed

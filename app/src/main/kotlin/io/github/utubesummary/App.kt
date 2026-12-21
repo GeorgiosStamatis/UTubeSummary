@@ -10,10 +10,13 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
+import io.github.utubesummary.data.provider.FolderLogWriter
 import io.github.utubesummary.domain.sync.SyncTrigger
 import io.github.utubesummary.domain.usecase.CollapseHistoryUseCase
 import io.github.utubesummary.domain.usecase.MaintainStorageUseCase
+import io.github.utubesummary.util.AppLog
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 private const val IMAGE_CACHE_MAX_BYTES = 150L * 1024 * 1024
@@ -28,11 +31,18 @@ class App : Application(), ImageLoaderFactory {
     @Inject
     lateinit var maintainStorage: MaintainStorageUseCase
 
+    /** The log files (Settings → Data → Logs): receives what [AppLog] writes while they are on. */
+    @Inject
+    lateinit var logWriter: FolderLogWriter
+
     @Inject
     lateinit var collapseHistory: CollapseHistoryUseCase
 
     override fun onCreate() {
         super.onCreate()
+        AppLog.sink = logWriter
+        // The model debug log of 0.9.2 is gone: its requests are logged at the Debug level now.
+        runCatching { File(noBackupFilesDir, "llm_debug.log").delete() }
         // History sync: sync when the app comes to the foreground, and when it is left with a change pending.
         val process = ProcessLifecycleOwner.get()
         // The History is joined (one entry per video, newest summary) once; then the storage is tidied:

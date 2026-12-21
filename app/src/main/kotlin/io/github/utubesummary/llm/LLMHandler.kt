@@ -5,6 +5,7 @@ import ai.koog.agents.core.tools.ToolRegistry
 import android.content.Context
 import io.ktor.client.HttpClient
 import io.github.utubesummary.domain.provider.LlmDebugLog
+import io.github.utubesummary.util.AppLog
 import io.github.utubesummary.domain.provider.NoLlmDebugLog
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.llm.tools.preferredTranscriptLanguage
@@ -25,6 +26,7 @@ import io.github.utubesummary.llm.tools.File
 import io.github.utubesummary.llm.tools.YouTubeTranscript
 
 private const val MAX_AGENT_CACHE_SIZE = 20
+private const val TAG = "LLMHandler"
 
 private data class AgentCacheKey(
     val provider: AIProvider,
@@ -131,22 +133,31 @@ class LLMHandler(
     override suspend fun summarize(
         request: SummarizationRequest,
         source: SummarySource,
-    ): SummarizationOutcome = getSummarizationAgent(
-        provider = request.provider,
-        apiKey = request.apiKey,
-        baseUrl = request.baseUrl,
-        model = request.model,
-        summaryLength = request.summaryLength,
-        showLength = request.showLength,
-        useContentLanguage = request.useContentLanguage,
-        appLanguage = request.appLanguage,
-        isAppendMode = request.isAppendMode,
-        customBasePrompt = request.customBasePrompt,
-        additionalSystemPrompt = request.additionalSystemPrompt,
-        profileBasePrompt = request.profileBasePrompt,
-        structuredOutput = request.structuredOutput,
-        summaryLanguage = request.summaryLanguage,
-    ).run(source)
+    ): SummarizationOutcome {
+        AppLog.i(
+            TAG,
+            "Summary started: ${request.provider.name}, model ${request.model}, " +
+                "source ${source::class.simpleName}, structured ${request.structuredOutput}",
+        )
+        val outcome = getSummarizationAgent(
+            provider = request.provider,
+            apiKey = request.apiKey,
+            baseUrl = request.baseUrl,
+            model = request.model,
+            summaryLength = request.summaryLength,
+            showLength = request.showLength,
+            useContentLanguage = request.useContentLanguage,
+            appLanguage = request.appLanguage,
+            isAppendMode = request.isAppendMode,
+            customBasePrompt = request.customBasePrompt,
+            additionalSystemPrompt = request.additionalSystemPrompt,
+            profileBasePrompt = request.profileBasePrompt,
+            structuredOutput = request.structuredOutput,
+            summaryLanguage = request.summaryLanguage,
+        ).run(source)
+        AppLog.i(TAG, "Summary done: ${outcome.sourceText.length} characters read, ${outcome.summary.summary.length} written")
+        return outcome
+    }
 
     override suspend fun extractContent(source: SummarySource): ExtractedContent = try {
         when (source) {

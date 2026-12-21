@@ -97,7 +97,6 @@ data class SettingsActions(
     val onDynamicColorChange: (Boolean) -> Unit,
     val onShowThumbnailsChange: (Boolean) -> Unit,
     val onBackgroundNotificationsChange: (Boolean) -> Unit,
-    val onLlmDebugLogChange: (Boolean) -> Unit,
     val onShowLengthChange: (Boolean) -> Unit,
     val onAutoExtractUrlChange: (Boolean) -> Unit,
     val onBilibiliSessDataChange: (String, Long) -> Unit,
@@ -143,11 +142,6 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) settingsFileViewModel.export(uri.toString())
     }
-    val saveDebugLogLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
-        if (uri != null) settingsFileViewModel.saveDebugLog(uri.toString())
-    }
     val importSettingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -179,7 +173,6 @@ fun SettingsScreen(
         onDynamicColorChange = settingsViewModel::setDynamicColorValue,
         onShowThumbnailsChange = settingsViewModel::setShowThumbnailsValue,
         onBackgroundNotificationsChange = settingsViewModel::setBackgroundNotificationsValue,
-        onLlmDebugLogChange = settingsViewModel::setLlmDebugLogValue,
         onShowLengthChange = settingsViewModel::setShowLengthValue,
         onAutoExtractUrlChange = settingsViewModel::setAutoExtractUrlValue,
         onBilibiliSessDataChange = settingsViewModel::setBilibiliSessData,
@@ -327,8 +320,6 @@ fun SettingsScreen(
             onExportHistory = { exportLauncher.launch("utubesummary-history.json") },
             onExportSettings = { exportSettingsLauncher.launch("utubesummary-settings.json") },
             onImportSettings = { importSettingsLauncher.launch(arrayOf("application/json", "*/*")) },
-            onSaveDebugLog = { saveDebugLogLauncher.launch("utubesummary-debug-log.txt") },
-            onClearDebugLog = settingsFileViewModel::clearDebugLog,
             highlightSection = highlightSection
         )
     }
@@ -349,8 +340,6 @@ private fun SettingsContent(
     onExportHistory: () -> Unit = {},
     onExportSettings: () -> Unit = {},
     onImportSettings: () -> Unit = {},
-    onSaveDebugLog: () -> Unit = {},
-    onClearDebugLog: () -> Unit = {},
     highlightSection: String?,
 ) {
     val context = LocalContext.current
@@ -371,8 +360,6 @@ private fun SettingsContent(
         onExportHistory = onExportHistory,
         onExportSettings = onExportSettings,
         onImportSettings = onImportSettings,
-        onSaveDebugLog = onSaveDebugLog,
-        onClearDebugLog = onClearDebugLog,
     )
 
     LaunchedEffect(highlightSection) {
@@ -474,10 +461,7 @@ private fun SettingsContent(
                         onExportHistory = onExportHistory,
                         onExportSettings = onExportSettings,
                         onImportSettings = onImportSettings,
-                        llmDebugLog = state.llmDebugLog,
-                        onLlmDebugLogChange = actions.onLlmDebugLogChange,
-                        onSaveDebugLog = onSaveDebugLog,
-                        onClearDebugLog = onClearDebugLog,
+                        onOpenLogs = { onNav(Nav.Logs) },
                         onOpenSync = { onNav(Nav.Sync) },
                         onOpenSavedTexts = { onNav(Nav.SavedTexts) },
                         onOpenStorage = { onNav(Nav.Storage) },
@@ -541,7 +525,6 @@ private fun ScrollContentPreview() {
             onDynamicColorChange = {},
             onShowThumbnailsChange = {},
             onBackgroundNotificationsChange = {},
-            onLlmDebugLogChange = {},
             onShowLengthChange = {},
             onAutoExtractUrlChange = {},
             onBilibiliSessDataChange = { _, _ -> },

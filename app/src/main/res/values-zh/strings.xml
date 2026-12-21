@@ -128,7 +128,7 @@
     <string name="profile_edit">编辑配置</string>
     <string name="profile_name">名称</string>
     <string name="profile_prompt">基础提示词</string>
-    <string name="profile_prompt_hint">在需要放置语言和长度规则的位置使用 [Language instructions] 和 [Length instructions]。缺少时会自动添加。</string>
+    <string name="profile_prompt_hint">在语言规则应出现的位置使用 [Language instructions]（缺失时会添加到末尾），[Length instructions] 用于长度选项，[Additional instructions] 用于您的附加指令。后两者仅在文本中出现的位置生效。</string>
     <string name="profile_default_hint">默认配置请在“高级摘要设置”中编辑。</string>
     <string name="profile_save">保存</string>
     <string name="profile_delete">删除</string>
@@ -176,8 +176,6 @@
     <string name="state_collapsed">已收起</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">概述、要点和标签</string>
-    <string name="profile_structured_output_description">将摘要显示为包含概述、要点和标签的卡片，而不是提示词的自由回答。</string>
     <string name="profile_share">分享</string>
     <string name="profile_import">从剪贴板导入配置</string>
     <string name="profile_imported">已导入配置：%1$s</string>
@@ -439,17 +437,31 @@
     <string name="backgroundNotificationsDescription">在总结或提问运行期间，以及应用关闭时完成后显示通知。</string>
     <string name="openVideo">打开视频</string>
     <string name="videoPreviewUntitled">YouTube 视频</string>
-    <string name="debugLogTitle">模型请求调试日志</string>
-    <string name="debugLogDescription">仅在此手机上记录发送给模型的指令及其回答（最新的 2 MB）。日志包含您总结的文本。默认关闭。</string>
-    <string name="debugLogSave">保存调试日志</string>
-    <string name="debugLogSaveDescription">将日志写入您选择的文件，以便阅读或分享。</string>
-    <string name="debugLogClear">清除调试日志</string>
-    <string name="debugLogClearDescription">删除到目前为止记录的全部内容。</string>
-    <string name="debugLogSaved">调试日志已保存。</string>
-    <string name="debugLogEmpty">调试日志为空。请先开启，总结一些内容，然后再保存。</string>
-    <string name="debugLogSaveFailed">无法保存日志。</string>
-    <string name="debugLogCleared">调试日志已清除。</string>
-    <string name="profile_structured_output_warning">仅对没有自定义输出格式的提示词开启：卡片有固定字段（概述、要点、总结、标签），会取代提示词的格式，例如带评分的报告。</string>
-    <string name="profile_output_free">输出：此提示词定义的自由格式回答。</string>
-    <string name="profile_output_card">输出：带固定字段（概述、要点、总结、标签）的卡片。它取代此提示词的回答格式；在配置文件中关闭它即可使用提示词的格式。</string>
+    <string name="profile_no_length_hint">此配置文件的文本中没有 [Length instructions]，因此没有长度选项。</string>
+    <string name="profile_no_additional_hint">此配置文件的文本中没有 [Additional instructions]，因此您的附加指令不会用于它。请在应放置的位置添加该占位符。</string>
+    <string name="logs_title">日志</string>
+    <string name="logs_description">将应用日志写入您所选文件夹中的文件（级别、保留天数和大小）。</string>
+    <string name="logs_hint">日志文件有助于查找问题原因。它们会写入您选择的文件夹（例如“下载”中的某个文件夹），旧文件会自动删除。</string>
+    <string name="logs_enable">写入日志文件</string>
+    <string name="logs_enable_description">将应用日志写入下面的文件夹。</string>
+    <string name="logs_folder">日志文件夹</string>
+    <string name="logs_folder_none">未选择文件夹</string>
+    <string name="logs_folder_unknown">已选择文件夹</string>
+    <string name="logs_folder_access_lost">访问权限丢失：请重新选择文件夹</string>
+    <string name="logs_folder_problem">无法写入该文件夹。请重新选择。</string>
+    <string name="logs_choose_folder">选择</string>
+    <string name="logs_folder_hint">Android 不允许直接选择“下载”文件夹本身：请在其中创建或选择一个文件夹，例如 UTubeSummary-logs。</string>
+    <string name="logs_level">级别</string>
+    <string name="logs_level_error">错误</string>
+    <string name="logs_level_warning">警告</string>
+    <string name="logs_level_info">信息</string>
+    <string name="logs_level_debug">调试</string>
+    <string name="logs_debug_warning">调试级别还会记录指令、您总结的文本以及模型的回复。任何能打开该文件夹的人都可以读取。</string>
+    <string name="logs_keep_days">保留天数</string>
+    <string name="logs_keep_mb">保留大小</string>
+    <string name="logs_delete">删除日志文件</string>
+    <string name="logs_deleted">日志文件已删除。</string>
+    <string name="logs_delete_failed">无法删除日志文件。</string>
+    <string name="logs_need_folder">请先选择文件夹。</string>
+    <string name="logs_folder_rejected">无法使用此文件夹。请选择其他文件夹。</string>
 </resources>

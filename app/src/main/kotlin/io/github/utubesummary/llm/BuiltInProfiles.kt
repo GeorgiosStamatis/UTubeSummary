@@ -7,8 +7,8 @@ import io.github.utubesummary.model.TECHNICAL_ANALYSIS_PROFILE_ID
 import io.github.utubesummary.model.TECHNICAL_CONTENT_EVALUATOR_PROFILE_ID
 
 
-// Built-in profile prompts. None uses the [Language instructions] / [Length instructions] tokens,
-// so generateFinalPromptString appends the language rule and the length sentence automatically.
+// Built-in profile prompts. None uses the [Language instructions] token (the language rule is appended), only Quick Brief
+// has a place for [Length instructions], and every one ends with [Additional instructions] (see builtInProfilePrompts).
 
 val technicalAnalysisPrompt = """
 # Technical Deep Dive
@@ -934,9 +934,11 @@ no useful distinction.
 ## Length
 
 -   Default target: approximately **80--150 words**.
--   If the requested length is `short`, compress further while retaining
-    the thesis and the most decision-relevant points.
--   If a different length is explicitly requested, follow it.
+-   Requested length: [Length instructions]. A brief stays brief: for "a
+    few sentences" use about **50--100 words** and keep the thesis and the
+    most decision-relevant points; "two to three paragraphs" is the
+    default target; for "several detailed paragraphs" use up to about
+    **250 words**.
 -   Do not pad the brief to reach a word count.
 
 ## Rules
@@ -1016,4 +1018,4 @@ val builtInProfilePrompts: Map<String, String> = linkedMapOf(
     CURIOUS_LEARNER_PROFILE_ID to curiousLearnerPrompt,
     TECHNICAL_CONTENT_EVALUATOR_PROFILE_ID to technicalContentEvaluatorPrompt,
     QUICK_BRIEF_PROFILE_ID to quickBriefPrompt,
-)
+).mapValues { (_, prompt) -> prompt.trimEnd() + "\n\n" + ADDITIONAL_TOKEN + "\n" }

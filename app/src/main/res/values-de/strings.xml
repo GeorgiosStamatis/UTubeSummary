@@ -72,7 +72,7 @@
     <string name="profile_edit">Profil bearbeiten</string>
     <string name="profile_name">Name</string>
     <string name="profile_prompt">Basis-Prompt</string>
-    <string name="profile_prompt_hint">Verwende [Language instructions] und [Length instructions] an den Stellen, an denen die Sprach- und Längenvorgaben stehen sollen. Fehlen sie, werden sie automatisch ergänzt.</string>
+    <string name="profile_prompt_hint">Verwende [Language instructions] dort, wo die Sprachregel stehen soll (sie wird sonst am Ende ergänzt), [Length instructions] für die Längenoptionen und [Additional instructions] für deine zusätzlichen Anweisungen. Die letzten beiden gelten nur dort, wo sie im Text stehen.</string>
     <string name="profile_default_hint">Das Standardprofil wird in der erweiterten Zusammenfassungseinrichtung bearbeitet.</string>
     <string name="profile_save">Speichern</string>
     <string name="profile_delete">Löschen</string>
@@ -120,8 +120,6 @@
     <string name="state_collapsed">Eingeklappt</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Überblick, Kernpunkte und Tags</string>
-    <string name="profile_structured_output_description">Die Zusammenfassung als Karte mit Überblick, Kernpunkten und Tags anzeigen statt der freien Antwort des Prompts.</string>
     <string name="profile_share">Teilen</string>
     <string name="profile_import">Profil aus der Zwischenablage importieren</string>
     <string name="profile_imported">Profil importiert: %1$s</string>
@@ -410,17 +408,31 @@
     <string name="backgroundNotificationsDescription">Zeigt eine Benachrichtigung, solange eine Zusammenfassung oder Frage läuft, und wenn sie bei geschlossener App fertig wird.</string>
     <string name="openVideo">Video öffnen</string>
     <string name="videoPreviewUntitled">YouTube-Video</string>
-    <string name="debugLogTitle">Debug-Protokoll der Modellanfragen</string>
-    <string name="debugLogDescription">Zeichnet die an das Modell gesendeten Anweisungen und seine Antwort auf, nur auf diesem Telefon (die neuesten 2 MB). Das Protokoll enthält die Texte, die du zusammenfasst. Standardmäßig aus.</string>
-    <string name="debugLogSave">Debug-Protokoll speichern</string>
-    <string name="debugLogSaveDescription">Schreibt das Protokoll in eine Datei deiner Wahl, zum Lesen oder Teilen.</string>
-    <string name="debugLogClear">Debug-Protokoll löschen</string>
-    <string name="debugLogClearDescription">Löscht alles bisher Aufgezeichnete.</string>
-    <string name="debugLogSaved">Debug-Protokoll gespeichert.</string>
-    <string name="debugLogEmpty">Das Debug-Protokoll ist leer. Schalte es ein, fasse etwas zusammen und speichere es dann.</string>
-    <string name="debugLogSaveFailed">Das Protokoll konnte nicht gespeichert werden.</string>
-    <string name="debugLogCleared">Debug-Protokoll gelöscht.</string>
-    <string name="profile_structured_output_warning">Aktiviere dies nur für Prompts, die kein eigenes Ausgabeformat festlegen: Die Karte hat feste Felder (Überblick, Kernpunkte, Zusammenfassung, Tags) und ersetzt das Format des Prompts, zum Beispiel einen Bericht mit Bewertungen.</string>
-    <string name="profile_output_free">Ausgabe: die freie Antwort, die dieser Prompt festlegt.</string>
-    <string name="profile_output_card">Ausgabe: eine Karte mit festen Feldern (Überblick, Kernpunkte, Zusammenfassung, Tags). Sie ersetzt das Antwortformat dieses Prompts; schalte sie im Profil aus, um das Format des Prompts zu erhalten.</string>
+    <string name="profile_no_length_hint">Dieses Profil enthält kein [Length instructions] in seinem Text und hat daher keine Längenoptionen.</string>
+    <string name="profile_no_additional_hint">Dieses Profil enthält kein [Additional instructions] in seinem Text, daher werden deine zusätzlichen Anweisungen damit nicht verwendet. Füge den Platzhalter dort ein, wo sie stehen sollen.</string>
+    <string name="logs_title">Protokolle</string>
+    <string name="logs_description">Schreibt das Protokoll der App in Dateien in einem Ordner deiner Wahl (Stufe, Tage und Größe zum Aufbewahren).</string>
+    <string name="logs_hint">Die Protokolldateien helfen, die Ursache eines Problems zu finden. Sie werden in einen Ordner deiner Wahl geschrieben, zum Beispiel einen Ordner in Downloads, und alte Dateien werden automatisch gelöscht.</string>
+    <string name="logs_enable">Protokolldateien schreiben</string>
+    <string name="logs_enable_description">Schreibt das Protokoll der App in den Ordner unten.</string>
+    <string name="logs_folder">Protokollordner</string>
+    <string name="logs_folder_none">Kein Ordner gewählt</string>
+    <string name="logs_folder_unknown">Ordner gewählt</string>
+    <string name="logs_folder_access_lost">Zugriff verloren: Ordner erneut wählen</string>
+    <string name="logs_folder_problem">Der Ordner kann nicht beschrieben werden. Wähle ihn erneut.</string>
+    <string name="logs_choose_folder">Wählen</string>
+    <string name="logs_folder_hint">Android erlaubt nicht, den Downloads-Ordner selbst zu wählen: Lege einen Ordner darin an oder wähle einen, zum Beispiel UTubeSummary-logs.</string>
+    <string name="logs_level">Stufe</string>
+    <string name="logs_level_error">Fehler</string>
+    <string name="logs_level_warning">Warnung</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Debug</string>
+    <string name="logs_debug_warning">Debug zeichnet auch die Anweisungen, die zusammengefassten Texte und die Antworten des Modells auf. Jeder, der den Ordner öffnen kann, kann sie lesen.</string>
+    <string name="logs_keep_days">Tage aufbewahren</string>
+    <string name="logs_keep_mb">Größe aufbewahren</string>
+    <string name="logs_delete">Protokolldateien löschen</string>
+    <string name="logs_deleted">Protokolldateien gelöscht.</string>
+    <string name="logs_delete_failed">Die Protokolldateien konnten nicht gelöscht werden.</string>
+    <string name="logs_need_folder">Wähle zuerst einen Ordner.</string>
+    <string name="logs_folder_rejected">Dieser Ordner kann nicht verwendet werden. Wähle einen anderen.</string>
 </resources>

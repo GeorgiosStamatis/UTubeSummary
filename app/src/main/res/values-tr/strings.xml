@@ -80,7 +80,7 @@
     <string name="profile_edit">Profili düzenle</string>
     <string name="profile_name">Ad</string>
     <string name="profile_prompt">Temel istem</string>
-    <string name="profile_prompt_hint">Dil ve uzunluk kurallarının yer alacağı yerlere [Language instructions] ve [Length instructions] yazın. Eksikse otomatik olarak eklenir.</string>
+    <string name="profile_prompt_hint">Dil kuralının nereye gireceğini [Language instructions] ile belirtin (yoksa sona eklenir), uzunluk seçenekleri için [Length instructions], ek talimatlarınız için [Additional instructions] kullanın. Son ikisi yalnızca metinde bulundukları yerde kullanılır.</string>
     <string name="profile_default_hint">Varsayılan profil Gelişmiş Özet Ayarları\'nda düzenlenir.</string>
     <string name="profile_save">Kaydet</string>
     <string name="profile_delete">Sil</string>
@@ -128,8 +128,6 @@
     <string name="state_collapsed">Daraltıldı</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Genel bakış, ana noktalar ve etiketler</string>
-    <string name="profile_structured_output_description">Özeti, istemin serbest yanıtı yerine genel bakış, ana noktalar ve etiketler içeren bir kart olarak göster.</string>
     <string name="profile_share">Paylaş</string>
     <string name="profile_import">Profili panodan içe aktar</string>
     <string name="profile_imported">Profil içe aktarıldı: %1$s</string>
@@ -408,17 +406,31 @@
     <string name="backgroundNotificationsDescription">Bir özet veya soru çalışırken ve uygulama kapalıyken bittiğinde bildirim gösterir.</string>
     <string name="openVideo">Videoyu aç</string>
     <string name="videoPreviewUntitled">YouTube videosu</string>
-    <string name="debugLogTitle">Model isteklerinin hata ayıklama günlüğü</string>
-    <string name="debugLogDescription">Modele gönderilen talimatları ve yanıtını yalnızca bu telefonda kaydeder (en yeni 2 MB). Günlük, özetlediğiniz metinleri içerir. Varsayılan olarak kapalıdır.</string>
-    <string name="debugLogSave">Hata ayıklama günlüğünü kaydet</string>
-    <string name="debugLogSaveDescription">Günlüğü seçtiğiniz bir dosyaya yazar; okumak veya paylaşmak için.</string>
-    <string name="debugLogClear">Hata ayıklama günlüğünü temizle</string>
-    <string name="debugLogClearDescription">Şimdiye kadar kaydedilen her şeyi siler.</string>
-    <string name="debugLogSaved">Hata ayıklama günlüğü kaydedildi.</string>
-    <string name="debugLogEmpty">Hata ayıklama günlüğü boş. Açın, bir şey özetleyin, sonra kaydedin.</string>
-    <string name="debugLogSaveFailed">Günlük kaydedilemedi.</string>
-    <string name="debugLogCleared">Hata ayıklama günlüğü temizlendi.</string>
-    <string name="profile_structured_output_warning">Bunu yalnızca kendi çıktı biçimini tanımlamayan istemler için açın: kartın sabit alanları vardır (genel bakış, ana noktalar, özet, etiketler) ve istemin biçimini, örneğin puanlı bir raporu, değiştirir.</string>
-    <string name="profile_output_free">Çıktı: bu istemin tanımladığı serbest biçimli yanıt.</string>
-    <string name="profile_output_card">Çıktı: sabit alanlı bir kart (genel bakış, ana noktalar, özet, etiketler). Bu istemin yanıt biçiminin yerini alır; istemin biçimini almak için profilde kapatın.</string>
+    <string name="profile_no_length_hint">Bu profilin metninde [Length instructions] yok, bu yüzden uzunluk seçenekleri yok.</string>
+    <string name="profile_no_additional_hint">Bu profilin metninde [Additional instructions] yok, bu yüzden ek talimatlarınız onunla kullanılmaz. Yer tutucuyu olmasını istediğiniz yere ekleyin.</string>
+    <string name="logs_title">Günlükler</string>
+    <string name="logs_description">Uygulamanın günlüğünü seçtiğiniz bir klasördeki dosyalara yazar (düzey, saklanacak gün ve boyut).</string>
+    <string name="logs_hint">Günlük dosyaları bir sorunun nedenini bulmaya yardımcı olur. Seçtiğiniz bir klasöre, örneğin İndirilenler içindeki bir klasöre yazılır ve eski dosyalar otomatik silinir.</string>
+    <string name="logs_enable">Günlük dosyalarını yaz</string>
+    <string name="logs_enable_description">Uygulamanın günlüğünü aşağıdaki klasöre yazar.</string>
+    <string name="logs_folder">Günlük klasörü</string>
+    <string name="logs_folder_none">Klasör seçilmedi</string>
+    <string name="logs_folder_unknown">Klasör seçildi</string>
+    <string name="logs_folder_access_lost">Erişim kayboldu: klasörü yeniden seçin</string>
+    <string name="logs_folder_problem">Klasöre yazılamıyor. Yeniden seçin.</string>
+    <string name="logs_choose_folder">Seç</string>
+    <string name="logs_folder_hint">Android, İndirilenler klasörünün kendisini seçmenize izin vermez: içinde bir klasör oluşturun veya seçin, örneğin UTubeSummary-logs.</string>
+    <string name="logs_level">Düzey</string>
+    <string name="logs_level_error">Hata</string>
+    <string name="logs_level_warning">Uyarı</string>
+    <string name="logs_level_info">Bilgi</string>
+    <string name="logs_level_debug">Hata ayıklama</string>
+    <string name="logs_debug_warning">Hata ayıklama düzeyi talimatları, özetlediğiniz metinleri ve modelin yanıtlarını da kaydeder. Klasörü açabilen herkes bunları okuyabilir.</string>
+    <string name="logs_keep_days">Saklanacak gün</string>
+    <string name="logs_keep_mb">Saklanacak boyut</string>
+    <string name="logs_delete">Günlük dosyalarını sil</string>
+    <string name="logs_deleted">Günlük dosyaları silindi.</string>
+    <string name="logs_delete_failed">Günlük dosyaları silinemedi.</string>
+    <string name="logs_need_folder">Önce bir klasör seçin.</string>
+    <string name="logs_folder_rejected">Bu klasör kullanılamaz. Başka bir tane seçin.</string>
 </resources>

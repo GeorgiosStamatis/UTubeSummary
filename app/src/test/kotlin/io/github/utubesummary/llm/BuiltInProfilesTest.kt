@@ -41,10 +41,18 @@ class BuiltInProfilesTest {
     }
 
     @Test
-    fun `presets leave the language and length wording to the prompt builder`() {
+    fun `presets leave the language wording to the prompt builder and only Quick Brief has a length place`() {
         builtInProfilePrompts.forEach { (id, prompt) ->
             assertFalse("[Language instructions]" in prompt, "$id must not use the language token")
-            assertFalse("[Length instructions]" in prompt, "$id must not use the length token")
+            assertEquals(id == QUICK_BRIEF_PROFILE_ID, "[Length instructions]" in prompt, "$id length token")
+        }
+    }
+
+    @Test
+    fun `every preset ends with the additional instructions token`() {
+        builtInProfilePrompts.forEach { (id, prompt) ->
+            assertTrue(prompt.trimEnd().endsWith("[Additional instructions]"), "$id must end with the token")
+            assertEquals(1, Regex(Regex.escape("[Additional instructions]")).findAll(prompt).count(), "$id token count")
         }
     }
 }

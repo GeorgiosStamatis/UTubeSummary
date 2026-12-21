@@ -83,8 +83,15 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setNotificationPermissionAsked(value: Boolean) =
         updatePreferences { it.copy(notificationPermissionAsked = value) }
 
-    override suspend fun setLlmDebugLog(value: Boolean) =
-        updatePreferences { it.copy(llmDebugLog = value) }
+    override suspend fun setLogEnabled(value: Boolean) = updatePreferences { it.copy(logEnabled = value) }
+
+    override suspend fun setLogLevel(value: String) = updatePreferences { it.copy(logLevel = value) }
+
+    override suspend fun setLogFolderUri(value: String) = updatePreferences { it.copy(logFolderUri = value) }
+
+    override suspend fun setLogKeepDays(value: Int) = updatePreferences { it.copy(logKeepDays = value) }
+
+    override suspend fun setLogKeepMb(value: Int) = updatePreferences { it.copy(logKeepMb = value) }
 
     override suspend fun setTheme(value: Int) = updatePreferences { it.copy(theme = value) }
 

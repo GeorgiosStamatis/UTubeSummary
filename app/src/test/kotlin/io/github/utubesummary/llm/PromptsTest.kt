@@ -76,7 +76,7 @@ class PromptsTest {
     }
 
     @Test
-    fun `test custom prompt without placeholders appends length and language instructions`() {
+    fun `test custom prompt without placeholders appends only the language instruction`() {
         val customPrompt = "Custom instructions for summarizing."
         val prompt = generateFinalPromptString(
             length = SummaryLength.SHORT,
@@ -90,7 +90,8 @@ class PromptsTest {
 
         assertTrue(prompt.startsWith("Custom instructions for summarizing."))
         assertTrue(prompt.contains("The summary should be written in French."))
-        assertTrue(prompt.contains("The summary should be about a few sentences(better within 100 words) long"))
+        // The prompt has no place for the length, so it is not told one.
+        assertFalse(prompt.contains("The summary should be about"))
     }
 
     @Test
@@ -156,7 +157,7 @@ class PromptsTest {
             isAppendMode = append,
             customBasePrompt = "",
             additionalSystemPrompt = "Use bullet points",
-            profileBasePrompt = technicalAnalysisPrompt,
+            profileBasePrompt = technicalAnalysisPrompt + "\n\n" + ADDITIONAL_TOKEN,
         )
 
         assertTrue(build(append = true).contains("Use bullet points"))
@@ -195,22 +196,57 @@ class PromptsTest {
         assertFalse(prompt.contains("Identify Content Language"))
     }
 
-    @Test
-    fun `a profile gets the additional instructions before its own prompt`() {
-        val prompt = generateFinalPromptString(
-            length = SummaryLength.MEDIUM,
-            showLength = false,
-            useContentLanguage = false,
-            appLanguage = "English",
-            isAppendMode = true,
-            customBasePrompt = "",
-            additionalSystemPrompt = "Use bullet points",
-            profileBasePrompt = technicalAnalysisPrompt,
-        )
+    private fun profilePrompt(text: String, additional: String = "", showLength: Boolean = true) = generateFinalPromptString(
+        length = SummaryLength.MEDIUM,
+        showLength = showLength,
+        useContentLanguage = false,
+        appLanguage = "English",
+        isAppendMode = true,
+        customBasePrompt = "",
+        additionalSystemPrompt = additional,
+        profileBasePrompt = text,
+    )
 
-        assertTrue(prompt.startsWith(ADDITIONAL_BEFORE_PROFILE_HEADER + "Use bullet points"))
-        assertTrue(prompt.indexOf("Use bullet points") < prompt.indexOf("Technical Deep Dive"))
-        assertFalse(prompt.contains("Additional Instructions:"))
+    @Test
+    fun `the additional instructions go where the profile text has its token`() {
+        val prompt = profilePrompt("Intro\n[Additional instructions]\nOutput: a table.", additional = "Use bullet points")
+
+        assertTrue(prompt.startsWith("Intro\n" + ADDITIONAL_HEADER + "Use bullet points\nOutput: a table."))
+        assertFalse(prompt.contains("[Additional instructions]"))
+    }
+
+    @Test
+    fun `the token disappears when there are no additional instructions`() {
+        val prompt = profilePrompt("Output: a table.\n\n[Additional instructions]\n")
+
+        assertFalse(prompt.contains("[Additional instructions]"))
+        assertFalse(prompt.contains("Additional instructions from the user"))
+        assertTrue(prompt.startsWith("Output: a table."))
+    }
+
+    @Test
+    fun `a profile text without the token does not get the additional instructions`() {
+        val prompt = profilePrompt("Output: a table.", additional = "Use bullet points")
+
+        assertFalse(prompt.contains("Use bullet points"))
+    }
+
+    @Test
+    fun `the length goes where the profile text has its token and nowhere else`() {
+        val withToken = profilePrompt("Brief. Length: [Length instructions].")
+        val without = profilePrompt("Brief with its own length.")
+
+        assertTrue(withToken.contains("Length: two to three paragraphs."))
+        assertFalse(without.contains("paragraphs"))
+        assertFalse(profilePrompt("Length: [Length instructions].\nNext", showLength = false).contains("Length:"))
+    }
+
+    @Test
+    fun `the length options apply only to a text with the length token`() {
+        assertTrue(supportsLengthOptions(defaultSystemPromptPlaceholder))
+        assertTrue(supportsLengthOptions(builtInProfilePrompts.getValue("quick_brief")))
+        assertFalse(supportsLengthOptions(builtInProfilePrompts.getValue("critical_analyst")))
+        assertTrue(supportsAdditionalInstructions(builtInProfilePrompts.getValue("critical_analyst")))
     }
 
     @Test
@@ -226,6 +262,6 @@ class PromptsTest {
         )
 
         assertTrue(prompt.indexOf("You are an expert summarization assistant.") < prompt.indexOf("Additional Instructions:\nUse bullet points"))
-        assertFalse(prompt.contains(ADDITIONAL_BEFORE_PROFILE_HEADER))
+        assertFalse(prompt.contains(ADDITIONAL_HEADER))
     }
 }

@@ -3,6 +3,11 @@ package io.github.utubesummary.domain.usecase
 import kotlinx.coroutines.flow.first
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.llm.defaultSystemPromptPlaceholder
+import io.github.utubesummary.model.LogLevel
+import io.github.utubesummary.model.MAX_LOG_KEEP_DAYS
+import io.github.utubesummary.model.MAX_LOG_KEEP_MB
+import io.github.utubesummary.model.MIN_LOG_KEEP_DAYS
+import io.github.utubesummary.model.MIN_LOG_KEEP_MB
 import javax.inject.Inject
 
 class UpdateUserPreferencesUseCase @Inject constructor(
@@ -32,8 +37,20 @@ class UpdateUserPreferencesUseCase @Inject constructor(
         userPreferencesRepository.setNotificationPermissionAsked(value)
     }
 
-    suspend fun setLlmDebugLog(value: Boolean) {
-        userPreferencesRepository.setLlmDebugLog(value)
+    suspend fun setLogEnabled(value: Boolean) {
+        userPreferencesRepository.setLogEnabled(value)
+    }
+
+    suspend fun setLogLevel(value: LogLevel) {
+        userPreferencesRepository.setLogLevel(value.name)
+    }
+
+    suspend fun setLogKeepDays(value: Int) {
+        userPreferencesRepository.setLogKeepDays(value.coerceIn(MIN_LOG_KEEP_DAYS, MAX_LOG_KEEP_DAYS))
+    }
+
+    suspend fun setLogKeepMb(value: Int) {
+        userPreferencesRepository.setLogKeepMb(value.coerceIn(MIN_LOG_KEEP_MB, MAX_LOG_KEEP_MB))
     }
 
     suspend fun setDynamicColor(value: Boolean) {

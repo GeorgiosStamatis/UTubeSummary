@@ -92,7 +92,7 @@
     <string name="profile_edit">Editar perfil</string>
     <string name="profile_name">Nome</string>
     <string name="profile_prompt">Prompt base</string>
-    <string name="profile_prompt_hint">Use [Language instructions] e [Length instructions] onde as regras de idioma e extensão devem ficar. Elas são adicionadas automaticamente se faltarem.</string>
+    <string name="profile_prompt_hint">Use [Language instructions] onde a regra de idioma deve ficar (ela é adicionada no fim se faltar), [Length instructions] para as opções de tamanho e [Additional instructions] para as suas instruções adicionais. Os dois últimos só são usados onde aparecem no texto.</string>
     <string name="profile_default_hint">O perfil padrão é editado na configuração avançada do resumo.</string>
     <string name="profile_save">Guardar</string>
     <string name="profile_delete">Eliminar</string>
@@ -140,8 +140,6 @@
     <string name="state_collapsed">Recolhido</string>
 
     <!-- Profile sharing, History pinning and filters -->
-    <string name="profile_structured_output">Visão geral, pontos-chave e etiquetas</string>
-    <string name="profile_structured_output_description">Mostrar o resumo como um cartão com visão geral, pontos-chave e etiquetas em vez da resposta livre do prompt.</string>
     <string name="profile_share">Partilhar</string>
     <string name="profile_import">Importar perfil da área de transferência</string>
     <string name="profile_imported">Perfil importado: %1$s</string>
@@ -441,17 +439,31 @@
     <string name="backgroundNotificationsDescription">Mostra uma notificação enquanto um resumo ou uma pergunta está em andamento e quando termina com o app fechado.</string>
     <string name="openVideo">Abrir o vídeo</string>
     <string name="videoPreviewUntitled">Vídeo do YouTube</string>
-    <string name="debugLogTitle">Registro de depuração das solicitações ao modelo</string>
-    <string name="debugLogDescription">Grava as instruções enviadas ao modelo e a sua resposta, apenas neste telefone (os 2 MB mais recentes). O registro contém os textos que você resume. Desativado por padrão.</string>
-    <string name="debugLogSave">Salvar registro de depuração</string>
-    <string name="debugLogSaveDescription">Grava o registro em um arquivo à sua escolha, para ler ou compartilhar.</string>
-    <string name="debugLogClear">Limpar registro de depuração</string>
-    <string name="debugLogClearDescription">Apaga tudo o que foi registrado até agora.</string>
-    <string name="debugLogSaved">Registro de depuração salvo.</string>
-    <string name="debugLogEmpty">O registro de depuração está vazio. Ative-o, resuma algo e depois salve-o.</string>
-    <string name="debugLogSaveFailed">Não foi possível salvar o registro.</string>
-    <string name="debugLogCleared">Registro de depuração limpo.</string>
-    <string name="profile_structured_output_warning">Ative apenas para prompts que não definem o seu próprio formato de saída: o cartão tem campos fixos (visão geral, pontos-chave, resumo, tags) e substitui o formato do prompt, por exemplo um relatório com pontuações.</string>
-    <string name="profile_output_free">Saída: a resposta livre definida por este prompt.</string>
-    <string name="profile_output_card">Saída: um cartão com campos fixos (visão geral, pontos-chave, resumo, tags). Substitui o formato de resposta deste prompt; desative-o no perfil para obter o formato do prompt.</string>
+    <string name="profile_no_length_hint">Este perfil não tem [Length instructions] no texto, por isso não tem opções de tamanho.</string>
+    <string name="profile_no_additional_hint">Este perfil não tem [Additional instructions] no texto, por isso as suas instruções adicionais não são usadas com ele. Adicione o marcador onde devem ficar.</string>
+    <string name="logs_title">Registros</string>
+    <string name="logs_description">Grava o registro do app em arquivos de uma pasta à sua escolha (nível, dias e tamanho a manter).</string>
+    <string name="logs_hint">Os arquivos de registro ajudam a encontrar a causa de um problema. São gravados numa pasta à sua escolha, por exemplo uma pasta em Downloads, e os arquivos antigos são apagados automaticamente.</string>
+    <string name="logs_enable">Gravar arquivos de registro</string>
+    <string name="logs_enable_description">Grava o registro do app na pasta abaixo.</string>
+    <string name="logs_folder">Pasta dos registros</string>
+    <string name="logs_folder_none">Nenhuma pasta escolhida</string>
+    <string name="logs_folder_unknown">Pasta escolhida</string>
+    <string name="logs_folder_access_lost">Acesso perdido: escolha a pasta novamente</string>
+    <string name="logs_folder_problem">Não é possível gravar na pasta. Escolha-a novamente.</string>
+    <string name="logs_choose_folder">Escolher</string>
+    <string name="logs_folder_hint">O Android não permite escolher a própria pasta Downloads: crie ou escolha uma pasta dentro dela, por exemplo UTubeSummary-logs.</string>
+    <string name="logs_level">Nível</string>
+    <string name="logs_level_error">Erro</string>
+    <string name="logs_level_warning">Aviso</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_debug">Depuração</string>
+    <string name="logs_debug_warning">A depuração também registra as instruções, os textos que você resume e as respostas do modelo. Qualquer pessoa que consiga abrir a pasta pode lê-los.</string>
+    <string name="logs_keep_days">Dias a manter</string>
+    <string name="logs_keep_mb">Tamanho a manter</string>
+    <string name="logs_delete">Apagar arquivos de registro</string>
+    <string name="logs_deleted">Arquivos de registro apagados.</string>
+    <string name="logs_delete_failed">Não foi possível apagar os arquivos de registro.</string>
+    <string name="logs_need_folder">Escolha primeiro uma pasta.</string>
+    <string name="logs_folder_rejected">Esta pasta não pode ser usada. Escolha outra.</string>
 </resources>

@@ -1073,43 +1073,47 @@ History, and no request for the title (check with an offline test: no error appe
 **31.14 `P2` Slow model.** A model that needs more than 100 seconds to answer (a large local model) finishes
 instead of failing after about 100 seconds; after 10 minutes it stops with "took too long".
 
-## 32. Debug log of model requests (0.9.2)
+## 32. Profiles: card, length and additional instructions (0.10.0)
 
-**32.1 `P1` Off by default.** *Settings → Data*: the switch **Debug log of model requests** is off. Summarize
-something, tap **Save debug log**. *Expected:* the message "The debug log is empty…" and no file.
+**32.1 `P1` Card for Default only.** Edit any profile: there is no switch "Overview, key points and tags". Summarize
+with Default: the card (overview, key points, tags). With the evaluator preset: the full report as free-form text.
+A profile that had the switch on before the update now answers free-form.
 
-**32.2 `P1` Summary.** Switch it on, summarize a YouTube video with the evaluator profile, tap **Save debug log**
-and open the file. *Expected:* an entry "Summary request" with provider, model, length, the whole system prompt (the
-profile prompt, "Additional Instructions: …", the language and length text), the start and end of the transcript and
-the reply (JSON fields in the structured mode, plain text otherwise).
+**32.2 `P1` Length buttons.** Select Default: the Short / Middle / Long buttons are shown. Select Quick Brief: they are
+shown, and Short gives a shorter brief. Select Technical Deep Dive or the evaluator: the buttons are gone and the
+Advanced Setup screen says the profile has no place for a length.
 
-**32.3 `P2` Structured or free-form.** Switch **Overview, key points and tags** off in the profile and repeat.
-*Expected:* the log says "Free-form mode" and the reply is the model's own text.
+**32.3 `P1` Additional instructions.** With Append Custom Prompt on and a line such as "key points in bullets": Default
+gets it at the end of its prompt; a preset gets it in its own place at the end ("Additional instructions from the user
+(apply them within the output format…"). Your own edited profile without `[Additional instructions]` ignores it, and
+Advanced Setup shows a red hint. Add the token to the text and it is used.
 
-**32.4 `P2` Question and failure.** Ask a question about a summary and cause an error (wrong key). *Expected:* a
-"Question" entry; a "Summary request FAILED" entry with the error.
+**32.4 `P2` Empty field.** With the additional field empty, no "Additional instructions" text reaches a preset.
 
-**32.5 `P2` Clear and size.** **Clear debug log** and save again: empty. After many summaries the file stays below
-about 2 MB (the oldest entries are dropped). The log is not in sync files or the settings export.
+## 33. Logs (0.10.0)
 
-## 33. Profiles and the card (0.9.3)
+**33.1 `P1` Choose the folder.** *Settings → Data → Logs*. Turn on **Write log files** without a folder: "Choose a
+folder first". Choose a folder (create `UTubeSummary-logs` inside Downloads). The folder name is shown; turn the switch on.
 
-**33.1 `P1` Warning and mode line.** Edit a profile: under **Overview, key points and tags** a text warns that the
-card replaces the format of the prompt. *Settings → Advanced Summary Setup* with a profile selected shows "Output: the
-free-form answer…" (switch off) or, in red, "Output: a card with fixed fields…" (switch on).
+**33.2 `P1` Levels.** Level **Warning**: cause an error (a wrong API key) and open the folder with a file manager:
+`app-YYYY-MM-DD.log` has the error line, within about two seconds. Switch to **Info**: a summary adds "Summary
+started" and "Summary done" lines.
 
-**33.2 `P1` Evaluator profile.** With the switch off, summarize a video with the Technical content quality evaluator
-and the debug log on. *Expected:* the full report (alert line, scorecard, verdict); the log says "Free-form mode".
+**33.3 `P1` Debug and the model.** Level **Debug** shows the red warning. Summarize a video: the file has an entry
+"Summary request" with the whole system prompt, the start and end of the text, and the reply. At the other levels the
+file has no such entry.
 
-**33.3 `P2` Additional instructions.** Turn **Append Custom Prompt** on with a line such as "key points in bullets".
-*Expected:* in the log the system prompt starts with "Additional instructions from the user (apply them within the
-output format defined below…". With the Default profile the additional instructions stay at the end.
+**33.4 `P2` Days and size.** Set days to 1 and sizes to 1 MB; change the phone date or add old `app-` files with other
+dates: files older than the days are deleted at the next write, and the oldest files go when the total is above the
+size. Files of other names in the folder stay.
 
-**33.4 `P2` Length.** With length options on and **Long**, the log ends with "about several detailed paragraphs long".
+**33.5 `P2` Folder trouble.** Delete the folder in the file manager while logging is on. The Logs screen shows "The
+folder cannot be written"; the app keeps working. Choose a folder again and it recovers.
 
-**33.5 `P2` Key points.** In the card (Default profile) no key point starts with a doubled "- ".
+**33.6 `P2` Delete.** **Delete log files** removes the `app-` files only.
 
-**33.6 `P2` Socket closed.** A request that ends with the bare message "Socket closed" shows "Connection lost…".
+**33.7 `P2` Old switch.** After the update the separate model debug log is gone from Settings → Data and the old file
+`llm_debug.log` has been removed from the app's storage.
 
 ## What the unit tests already cover
 

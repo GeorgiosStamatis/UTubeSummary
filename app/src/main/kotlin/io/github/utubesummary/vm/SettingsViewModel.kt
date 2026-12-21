@@ -24,6 +24,7 @@ import io.github.utubesummary.domain.usecase.UpdateSummaryProfilesUseCase
 import io.github.utubesummary.domain.usecase.resolveProfiles
 import io.github.utubesummary.domain.usecase.UpdateUserPreferencesUseCase
 import io.github.utubesummary.llm.AIProvider
+import io.github.utubesummary.model.LogLevel
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.ProviderTestResult
 import io.github.utubesummary.model.effectiveSummaryLanguage
@@ -143,7 +144,11 @@ class SettingsViewModel @Inject constructor(
             showThumbnails = prefs.showThumbnails,
             backgroundNotifications = prefs.backgroundNotifications,
             notificationPermissionAsked = prefs.notificationPermissionAsked,
-            llmDebugLog = prefs.llmDebugLog,
+            logEnabled = prefs.logEnabled,
+            logLevel = LogLevel.fromName(prefs.logLevel),
+            logFolderUri = prefs.logFolderUri,
+            logKeepDays = prefs.logKeepDays,
+            logKeepMb = prefs.logKeepMb,
             theme = prefs.theme,
             apiKey = providerConfig?.apiKey?.takeIf { it.isNotBlank() },
             baseUrl = providerConfig?.baseUrl?.takeIf { it.isNotBlank() },
@@ -186,9 +191,18 @@ class SettingsViewModel @Inject constructor(
     fun setBackgroundNotificationsValue(newValue: Boolean) =
         savePreference(updateUserPreferencesUseCase::setBackgroundNotifications, newValue)
 
-    // Debug log of the requests to the model
-    fun setLlmDebugLogValue(newValue: Boolean) =
-        savePreference(updateUserPreferencesUseCase::setLlmDebugLog, newValue)
+    // The log files (Settings → Data → Logs)
+    fun setLogEnabledValue(newValue: Boolean) =
+        savePreference(updateUserPreferencesUseCase::setLogEnabled, newValue)
+
+    fun setLogLevelValue(newValue: LogLevel) =
+        savePreference(updateUserPreferencesUseCase::setLogLevel, newValue)
+
+    fun setLogKeepDaysValue(newValue: Int) =
+        savePreference(updateUserPreferencesUseCase::setLogKeepDays, newValue)
+
+    fun setLogKeepMbValue(newValue: Int) =
+        savePreference(updateUserPreferencesUseCase::setLogKeepMb, newValue)
 
     // The notification permission was asked once (at the first Summarize press)
     fun setNotificationPermissionAskedValue(newValue: Boolean) =

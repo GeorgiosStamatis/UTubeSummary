@@ -207,7 +207,7 @@ private fun HomeInputControls(
         )
     }
 
-    if (settings.showLength) {
+    if (settings.lengthOptionsApply) {
         LengthSelector(
             selectedIndex = SummaryLength.userSelectable.indexOf(settings.summaryLength)
                 .coerceAtLeast(0),

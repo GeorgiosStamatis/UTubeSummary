@@ -23,11 +23,29 @@ val defaultSystemPromptPlaceholder = """
 """.trimIndent()
 
 
-/** The line before the user's additional instructions when they are put ahead of a profile's own prompt. */
-const val ADDITIONAL_BEFORE_PROFILE_HEADER =
-    "Additional instructions from the user (apply them within the output format defined below; " +
+/** The tokens a profile text may contain; each is replaced where it stands, or dropped when it has nothing to say. */
+const val LANGUAGE_TOKEN = "[Language instructions]"
+const val LENGTH_TOKEN = "[Length instructions]"
+const val ADDITIONAL_TOKEN = "[Additional instructions]"
+
+/** The line before the user's additional instructions where a profile asks for them with [ADDITIONAL_TOKEN]. */
+const val ADDITIONAL_HEADER =
+    "Additional instructions from the user (apply them within the output format of this prompt; " +
         "where they conflict with that format, the format wins):\n"
 
+/** True if a profile with this text offers the length options: only a text with [LENGTH_TOKEN] has a place for them. */
+fun supportsLengthOptions(basePrompt: String): Boolean = LENGTH_TOKEN in basePrompt
+
+/** True if the user's additional instructions can reach a profile with this text. */
+fun supportsAdditionalInstructions(basePrompt: String): Boolean = ADDITIONAL_TOKEN in basePrompt
+
+/**
+ * The system prompt. The base text is the profile's, or the legacy custom base prompt, or the default prompt. Language,
+ * length and additional instructions are put where the text has its tokens; a text without [LENGTH_TOKEN] gets no length
+ * sentence, and without [ADDITIONAL_TOKEN] no additional instructions, because it defines its own format. The language
+ * rule is the one thing that is added at the end when the text has no place for it. Only the default prompt, which is
+ * built for it, takes the additional instructions at its end.
+ */
 fun generateFinalPromptString(
     length: SummaryLength,
     showLength: Boolean,
@@ -56,46 +74,47 @@ fun generateFinalPromptString(
         "The summary should be written in $appLanguage."
     }
 
-    var baseToUse = if (!profileBasePrompt.isNullOrBlank()) {
-        profileBasePrompt
+    val usesProfile = !profileBasePrompt.isNullOrBlank()
+    var baseToUse = if (usesProfile) {
+        profileBasePrompt!!
     } else if (!isAppendMode && customBasePrompt.isNotBlank()) {
         customBasePrompt
     } else {
         defaultSystemPromptPlaceholder
     }
 
-    val hasLanguagePlaceholder = baseToUse.contains("[Language instructions]")
-    val hasLengthPlaceholder = baseToUse.contains("[Length instructions]")
+    val hasLanguagePlaceholder = baseToUse.contains(LANGUAGE_TOKEN)
+    val hasLengthPlaceholder = baseToUse.contains(LENGTH_TOKEN)
+    val hasAdditionalPlaceholder = baseToUse.contains(ADDITIONAL_TOKEN)
+    val additional = additionalSystemPrompt.takeIf { isAppendMode && it.isNotBlank() }
 
     if (hasLanguagePlaceholder) {
-        baseToUse = baseToUse.replace("[Language instructions]", languageInstruction)
+        baseToUse = baseToUse.replace(LANGUAGE_TOKEN, languageInstruction)
     }
 
     if (hasLengthPlaceholder) {
         baseToUse = if (effectiveShowLength) {
-            baseToUse.replace("[Length instructions]", lengthInstruction)
+            baseToUse.replace(LENGTH_TOKEN, lengthInstruction)
         } else {
             baseToUse.lines()
-                .filterNot { it.contains("[Length instructions]") }
+                .filterNot { it.contains(LENGTH_TOKEN) }
                 .joinToString("\n")
         }
     }
 
-    val additional = additionalSystemPrompt.takeIf { isAppendMode && it.isNotBlank() }
-    val usesProfile = !profileBasePrompt.isNullOrBlank()
+    if (hasAdditionalPlaceholder) {
+        baseToUse = if (additional != null) {
+            baseToUse.replace(ADDITIONAL_TOKEN, ADDITIONAL_HEADER + additional)
+        } else {
+            baseToUse.replace(ADDITIONAL_TOKEN, "").trimEnd()
+        }
+    }
 
     return buildString {
-        // A profile defines its own output format, usually in a long text: the user's extra wishes come first and
-        // work inside that format, so they cannot push the format out of the end of the prompt.
-        if (additional != null && usesProfile) {
-            append(ADDITIONAL_BEFORE_PROFILE_HEADER)
-            append(additional)
-            append("\n\n")
-        }
-
         append(baseToUse)
 
-        if (additional != null && !usesProfile) {
+        // Only the default prompt, which is built for it, takes the extra instructions at its end.
+        if (additional != null && !usesProfile && !hasAdditionalPlaceholder) {
             append("\n\nAdditional Instructions:\n")
             append(additional)
         }
@@ -103,11 +122,6 @@ fun generateFinalPromptString(
         if (!hasLanguagePlaceholder) {
             append("\n\n")
             append(languageInstruction)
-        }
-
-        if (effectiveShowLength && !hasLengthPlaceholder) {
-            append("\n")
-            append("The summary should be about $lengthInstruction long, and must not exceed the length of the original content.")
         }
     }
 }

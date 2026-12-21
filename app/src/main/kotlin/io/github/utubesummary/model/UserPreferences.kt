@@ -76,8 +76,18 @@ data class UserPreferences(
     @ProtoNumber(38) val backgroundNotifications: Boolean = true,
     /** The app already asked once for the notification permission (at the first Summarize press). */
     @ProtoNumber(39) val notificationPermissionAsked: Boolean = false,
-    /** Record what is sent to the model and what comes back (the debug log, Settings → Data); off by default. */
+    /** Retired in 0.10.0 (the model requests are now logged at the Debug level); kept so old files still decode. */
     @ProtoNumber(40) val llmDebugLog: Boolean = false,
+    /** Write the log files (Settings → Data → Logs); off by default. */
+    @ProtoNumber(41) val logEnabled: Boolean = false,
+    /** A [LogLevel] name: what the log files record. */
+    @ProtoNumber(42) val logLevel: String = LogLevel.WARNING.name,
+    /** The folder chosen with the folder picker (a content address); empty when none. Never logged. */
+    @ProtoNumber(43) val logFolderUri: String = "",
+    /** Log files older than this many days are deleted. */
+    @ProtoNumber(44) val logKeepDays: Int = 7,
+    /** The log files together stay below this many megabytes; the oldest are deleted first. */
+    @ProtoNumber(45) val logKeepMb: Int = 10,
 )
 
 /** The key of a model in [UserPreferences.modelContextTokens]. */

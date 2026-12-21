@@ -243,7 +243,6 @@ private fun ProfileEditor(
     var name by rememberSaveable(profile?.id) { mutableStateOf(displayName) }
     var prompt by rememberSaveable(profile?.id) { mutableStateOf(profile?.basePrompt.orEmpty()) }
     val context = LocalContext.current
-    var structured by rememberSaveable(profile?.id) { mutableStateOf(profile?.structuredOutput ?: false) }
     val canSave = name.isNotBlank() && prompt.isNotBlank()
 
     Scaffold(
@@ -293,23 +292,12 @@ private fun ProfileEditor(
                     .fillMaxWidth()
                     .heightIn(min = 240.dp),
             )
-            ListItem(
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                headlineContent = { Text(stringResource(R.string.profile_structured_output)) },
-                supportingContent = { Text(stringResource(R.string.profile_structured_output_description)) },
-                trailingContent = { Switch(checked = structured, onCheckedChange = { structured = it }) },
-            )
-            Text(
-                text = stringResource(R.string.profile_structured_output_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
                     onClick = {
                         // Keep following the localized name of a built-in profile unless renamed.
                         val unchangedBuiltInName = profile?.name == null && name == displayName
-                        onSave(if (unchangedBuiltInName && profile != null) "" else name, prompt, structured)
+                        onSave(if (unchangedBuiltInName && profile != null) "" else name, prompt, false)
                     },
                     enabled = canSave
                 ) {
@@ -319,7 +307,7 @@ private fun ProfileEditor(
                     onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, encodeSharedProfile(name, prompt, structured))
+                            putExtra(Intent.EXTRA_TEXT, encodeSharedProfile(name, prompt, false))
                         }
                         context.startActivity(Intent.createChooser(send, null))
                     },

@@ -202,8 +202,8 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(settings.summaryLength, settings.showLength) {
-        if (settings.showLength && settings.summaryLength != SummaryLength.NONE) {
+    LaunchedEffect(settings.summaryLength, settings.lengthOptionsApply) {
+        if (settings.lengthOptionsApply && settings.summaryLength != SummaryLength.NONE) {
             summaryViewModel.switchLength(settings.summaryLength)
         }
     }
@@ -248,7 +248,7 @@ fun HomeScreen(
             resultLanguage = summarizationState.language,
         ),
         selected = SelectedSettings(
-            showLength = settings.showLength,
+            showLength = settings.lengthOptionsApply,
             length = settings.summaryLength,
             profileId = settings.selectedProfileId,
             language = settings.summaryLanguage,

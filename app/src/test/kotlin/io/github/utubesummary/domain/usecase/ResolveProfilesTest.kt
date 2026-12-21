@@ -90,6 +90,21 @@ class ResolveProfilesTest {
     }
 
     @Test
+    fun `length options and additional instructions follow the tokens of the profile text`() {
+        val profiles = resolveProfiles(UserPreferences(profileEntries = listOf(ProfileEntry("custom", "Mine", "plain prompt"))))
+
+        // Default and Quick Brief have a place for the length; the other presets and a plain custom prompt have not.
+        assertTrue(supportsLength(profiles.first { it.id == DEFAULT_PROFILE_ID }))
+        assertTrue(supportsLength(profiles.first { it.id == "quick_brief" }))
+        assertFalse(supportsLength(profiles.first { it.id == CRITICAL_ANALYST_PROFILE_ID }))
+        assertFalse(supportsLength(profiles.first { it.id == "custom" }))
+
+        // The presets end with the additional-instructions token; Default always takes them; a plain custom prompt not.
+        assertTrue(profiles.filter { it.isBuiltIn }.all { acceptsAdditionalInstructions(it) })
+        assertFalse(acceptsAdditionalInstructions(profiles.first { it.id == "custom" }))
+    }
+
+    @Test
     fun `an edited built-in with an empty name keeps its localized name and its prompt as typed`() {
         val prefs = UserPreferences(
             profileEntries = listOf(ProfileEntry(CRITICAL_ANALYST_PROFILE_ID, "", "be skeptical \n")),
@@ -103,7 +118,7 @@ class ResolveProfilesTest {
     }
 
     @Test
-    fun `the structured output flag of a profile is carried and decides the card`() {
+    fun `a stored structured output flag is carried but the card is only for the default profile`() {
         val prefs = UserPreferences(
             profileEntries = listOf(
                 ProfileEntry(CRITICAL_ANALYST_PROFILE_ID, "", "edited", structuredOutput = true),
@@ -112,7 +127,8 @@ class ResolveProfilesTest {
         )
         val profiles = resolveProfiles(prefs)
 
-        assertTrue(usesStructuredOutput(profiles.first { it.id == CRITICAL_ANALYST_PROFILE_ID }))
+        assertTrue(profiles.first { it.id == CRITICAL_ANALYST_PROFILE_ID }.structuredOutput)
+        assertFalse(usesStructuredOutput(profiles.first { it.id == CRITICAL_ANALYST_PROFILE_ID }))
         assertFalse(usesStructuredOutput(profiles.first { it.id == "custom" }))
         assertTrue(usesStructuredOutput(profiles.first { it.id == DEFAULT_PROFILE_ID }))
     }
