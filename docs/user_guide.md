@@ -438,6 +438,16 @@ If the speech engine is missing or does not know the language you may see **Text
 initialize.** or **Text-to-speech language not supported.** Install or update a speech engine in the Android
 settings.
 
+### 6.1a The transcript
+
+Below the summary card the chip **Transcript** opens a menu: **Copy transcript**, **Share transcript** and **Save
+transcript as Markdown**. It gives the text the summary was made from (the video's subtitles, the article or the
+document text) with the title, channel, link and language at the top. On Home it is there as long as the text is in
+memory (as long as you can ask questions). In History the chip is on every entry; for an entry without a saved text the
+app **fetches the text again** (a video's subtitles, a web page), which needs the network; a document is offered only
+when its text was saved. A transcript of more than 100,000 characters is shared as a file instead of text, and one of
+more than 500,000 characters cannot be copied (save it instead).
+
 ### 6.2 Ask about this content
 
 Right after a summary, the box **Ask about this content** appears under the card.
@@ -447,6 +457,10 @@ Right after a summary, the box **Ask about this content** appears under the card
 1. Type your question in **Ask a question…**.
 2. Tap **Send question**.
 3. The answer appears above the field; **Copy answer** copies it.
+
+4. After the first answer, three buttons appear below the conversation: **copy**, **share** and **save**. They
+   export the **summary together with all questions and answers** of this video as one Markdown text (a file called
+   `<title> - questions.md` when you save). The buttons of the summary card itself still handle the summary alone.
 
 The text of the video, article or document is sent with your question to your provider. Earlier questions and
 answers count as context. A new input starts a new conversation. You can also ask about entries that are already in

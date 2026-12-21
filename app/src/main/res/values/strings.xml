@@ -459,4 +459,15 @@
     <string name="logs_delete_failed">The log files could not be deleted.</string>
     <string name="logs_need_folder">Choose a folder first.</string>
     <string name="logs_folder_rejected">This folder cannot be used. Choose another one.</string>
+    <string name="transcript">Transcript</string>
+    <string name="transcript_copy">Copy transcript</string>
+    <string name="transcript_share">Share transcript</string>
+    <string name="transcript_save">Save transcript as Markdown</string>
+    <string name="transcript_loading">Loading the transcript…</string>
+    <string name="transcript_copied">Transcript copied</string>
+    <string name="export_too_large_to_copy">Too large to copy. Save it or share it instead.</string>
+    <string name="conversation_copy">Copy summary and questions</string>
+    <string name="conversation_share">Share summary and questions</string>
+    <string name="conversation_save">Save summary and questions as Markdown</string>
+    <string name="conversation_copied">Summary and questions copied</string>
 </resources>

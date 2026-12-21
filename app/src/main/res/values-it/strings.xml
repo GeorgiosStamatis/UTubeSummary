@@ -461,4 +461,15 @@
     <string name="logs_delete_failed">Impossibile eliminare i file di registro.</string>
     <string name="logs_need_folder">Scegli prima una cartella.</string>
     <string name="logs_folder_rejected">Questa cartella non può essere usata. Scegline un\'altra.</string>
+    <string name="transcript">Trascrizione</string>
+    <string name="transcript_copy">Copia trascrizione</string>
+    <string name="transcript_share">Condividi trascrizione</string>
+    <string name="transcript_save">Salva trascrizione come Markdown</string>
+    <string name="transcript_loading">Caricamento della trascrizione…</string>
+    <string name="transcript_copied">Trascrizione copiata</string>
+    <string name="export_too_large_to_copy">Troppo grande per essere copiata. Salvala o condividila.</string>
+    <string name="conversation_copy">Copia riassunto e domande</string>
+    <string name="conversation_share">Condividi riassunto e domande</string>
+    <string name="conversation_save">Salva riassunto e domande come Markdown</string>
+    <string name="conversation_copied">Riassunto e domande copiati</string>
 </resources>

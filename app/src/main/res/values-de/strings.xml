@@ -435,4 +435,15 @@
     <string name="logs_delete_failed">Die Protokolldateien konnten nicht gelöscht werden.</string>
     <string name="logs_need_folder">Wähle zuerst einen Ordner.</string>
     <string name="logs_folder_rejected">Dieser Ordner kann nicht verwendet werden. Wähle einen anderen.</string>
+    <string name="transcript">Transkript</string>
+    <string name="transcript_copy">Transkript kopieren</string>
+    <string name="transcript_share">Transkript teilen</string>
+    <string name="transcript_save">Transkript als Markdown speichern</string>
+    <string name="transcript_loading">Transkript wird geladen…</string>
+    <string name="transcript_copied">Transkript kopiert</string>
+    <string name="export_too_large_to_copy">Zu groß zum Kopieren. Speichere oder teile es stattdessen.</string>
+    <string name="conversation_copy">Zusammenfassung und Fragen kopieren</string>
+    <string name="conversation_share">Zusammenfassung und Fragen teilen</string>
+    <string name="conversation_save">Zusammenfassung und Fragen als Markdown speichern</string>
+    <string name="conversation_copied">Zusammenfassung und Fragen kopiert</string>
 </resources>

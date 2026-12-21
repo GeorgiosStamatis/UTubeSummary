@@ -466,4 +466,15 @@
     <string name="logs_delete_failed">Não foi possível apagar os arquivos de registro.</string>
     <string name="logs_need_folder">Escolha primeiro uma pasta.</string>
     <string name="logs_folder_rejected">Esta pasta não pode ser usada. Escolha outra.</string>
+    <string name="transcript">Transcrição</string>
+    <string name="transcript_copy">Copiar transcrição</string>
+    <string name="transcript_share">Compartilhar transcrição</string>
+    <string name="transcript_save">Salvar transcrição como Markdown</string>
+    <string name="transcript_loading">Carregando a transcrição…</string>
+    <string name="transcript_copied">Transcrição copiada</string>
+    <string name="export_too_large_to_copy">Grande demais para copiar. Salve ou compartilhe.</string>
+    <string name="conversation_copy">Copiar resumo e perguntas</string>
+    <string name="conversation_share">Compartilhar resumo e perguntas</string>
+    <string name="conversation_save">Salvar resumo e perguntas como Markdown</string>
+    <string name="conversation_copied">Resumo e perguntas copiados</string>
 </resources>

@@ -146,28 +146,41 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
         }
     }
 
-    private suspend fun resolveSourceText(entry: HistorySummary, keep: Boolean): String {
-        if (entry.type == SummaryType.TEXT) {
-            return entry.sourceText?.takeIf { it.isNotBlank() } ?: throw SummaryException.NoContentException()
-        }
-        val link = entry.sourceLink?.trim()?.takeIf { it.isNotEmpty() } ?: throw SummaryException.InvalidLinkException()
-        val key = historyEntryKey(entry) ?: throw SummaryException.InvalidLinkException()
+    private suspend fun resolveSourceText(entry: HistorySummary, keep: Boolean): String =
+        loadEntrySourceText(entry, keep, sourceTextArchive, sourceTextStore, llmGateway)
+}
 
-        sourceTextArchive.load(key)?.let { return it }
-        sourceTextStore.get(link)?.let { return it }
-
-        val source = when (entry.type) {
-            SummaryType.VIDEO -> SummarySource.Video(link)
-            SummaryType.ARTICLE -> SummarySource.Article(link)
-            SummaryType.DOCUMENT -> SummarySource.Document(filename = entry.title, uri = link)
-            SummaryType.TEXT -> throw SummaryException.InvalidLinkException()
-        }
-        val fresh = llmGateway.extractContent(source)
-        if (fresh.content.isBlank()) throw SummaryException.NoContentException()
-        sourceTextStore.putContent(link, fresh)
-        if (keep) runCatching { sourceTextArchive.save(key, fresh.content) }
-        return fresh.content
+/**
+ * The text of a History entry: its own text (pasted text), the text saved on this device, the text in memory, or the
+ * text fetched again from the link (and saved when [keep] is on). Throws when none of them is available.
+ */
+internal suspend fun loadEntrySourceText(
+    entry: HistorySummary,
+    keep: Boolean,
+    sourceTextArchive: SourceTextArchive,
+    sourceTextStore: SourceTextStore,
+    llmGateway: LlmGateway,
+): String {
+    if (entry.type == SummaryType.TEXT) {
+        return entry.sourceText?.takeIf { it.isNotBlank() } ?: throw SummaryException.NoContentException()
     }
+    val link = entry.sourceLink?.trim()?.takeIf { it.isNotEmpty() } ?: throw SummaryException.InvalidLinkException()
+    val key = historyEntryKey(entry) ?: throw SummaryException.InvalidLinkException()
+
+    sourceTextArchive.load(key)?.let { return it }
+    sourceTextStore.get(link)?.let { return it }
+
+    val source = when (entry.type) {
+        SummaryType.VIDEO -> SummarySource.Video(link)
+        SummaryType.ARTICLE -> SummarySource.Article(link)
+        SummaryType.DOCUMENT -> SummarySource.Document(filename = entry.title, uri = link)
+        SummaryType.TEXT -> throw SummaryException.InvalidLinkException()
+    }
+    val fresh = llmGateway.extractContent(source)
+    if (fresh.content.isBlank()) throw SummaryException.NoContentException()
+    sourceTextStore.putContent(link, fresh)
+    if (keep) runCatching { sourceTextArchive.save(key, fresh.content) }
+    return fresh.content
 }
 
 /** The stored summaries of an entry as one text: title, author, then every summary with its overview and key points. */

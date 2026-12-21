@@ -433,5 +433,16 @@
     <string name="logs_delete_failed">Soubory protokolu se nepodařilo smazat.</string>
     <string name="logs_need_folder">Nejprve vyberte složku.</string>
     <string name="logs_folder_rejected">Tuto složku nelze použít. Vyberte jinou.</string>
+    <string name="transcript">Přepis</string>
+    <string name="transcript_copy">Kopírovat přepis</string>
+    <string name="transcript_share">Sdílet přepis</string>
+    <string name="transcript_save">Uložit přepis jako Markdown</string>
+    <string name="transcript_loading">Načítání přepisu…</string>
+    <string name="transcript_copied">Přepis zkopírován</string>
+    <string name="export_too_large_to_copy">Příliš velký ke kopírování. Uložte nebo sdílejte jej.</string>
+    <string name="conversation_copy">Kopírovat shrnutí a otázky</string>
+    <string name="conversation_share">Sdílet shrnutí a otázky</string>
+    <string name="conversation_save">Uložit shrnutí a otázky jako Markdown</string>
+    <string name="conversation_copied">Shrnutí a otázky zkopírovány</string>
 </resources>
 

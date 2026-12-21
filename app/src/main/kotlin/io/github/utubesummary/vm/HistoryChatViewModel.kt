@@ -7,6 +7,8 @@ import io.github.utubesummary.domain.provider.RequestKind
 import io.github.utubesummary.domain.provider.RequestRunner
 import io.github.utubesummary.domain.provider.ScopedRequestRunner
 import io.github.utubesummary.domain.usecase.AskAboutHistoryEntryUseCase
+import io.github.utubesummary.domain.usecase.GetTranscriptUseCase
+import io.github.utubesummary.domain.usecase.NoTranscript
 import io.github.utubesummary.exception.SummaryException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -15,6 +17,7 @@ import io.github.utubesummary.domain.usecase.HistoryAnswer
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.Transcript
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,10 +33,17 @@ import javax.inject.Inject
 class HistoryChatViewModel @Inject constructor(
     private val askAboutHistoryEntry: AskAboutHistoryEntryUseCase,
     private val requestRunner: RequestRunner = ScopedRequestRunner(),
+    private val getTranscript: GetTranscriptUseCase = NoTranscript,
 ) : ViewModel() {
 
     private val _chats = MutableStateFlow<Map<String, ChatState>>(emptyMap())
     val chats: StateFlow<Map<String, ChatState>> = _chats.asStateFlow()
+
+    /** The transcript of an entry: saved, in memory or fetched again; a failure says why it is not available. */
+    suspend fun transcriptOf(entry: HistorySummary): Result<Transcript> = getTranscript.forEntry(entry)
+
+    /** Whether the transcript menu is offered for [entry]. */
+    suspend fun hasTranscript(entry: HistorySummary): Boolean = getTranscript.isAvailable(entry)
 
     fun ask(entry: HistorySummary, question: String) {
         val trimmed = question.trim()

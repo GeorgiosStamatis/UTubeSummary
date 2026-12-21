@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-22
+
+### Added
+
+- Transcript chip below a summary (Home and History): copy, share or save the text of the video, article or document as Markdown; a History entry without a saved text is fetched again
+- After you ask questions: copy, share or save the summary with all questions and answers; long texts are shared as a file
+
 ## [0.10.1] - 2026-12-21
 
 ### Fixed

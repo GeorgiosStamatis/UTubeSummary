@@ -1115,6 +1115,29 @@ folder cannot be written"; the app keeps working. Choose a folder again and it r
 **33.7 `P2` Old switch.** After the update the separate model debug log is gone from Settings → Data and the old file
 `llm_debug.log` has been removed from the app's storage.
 
+## 34. Transcript and export of the questions (0.11.0)
+
+**34.1 `P1` Transcript on Home.** Summarize a YouTube video. Below the summary card tap **Transcript**: Copy (paste it
+somewhere: title, channel, link, language, then the text), Share (a text in the share sheet), Save (a file
+`<title> - transcript.md` with the same content).
+
+**34.2 `P1` Transcript in History.** Open an older entry. With *Settings → Saved texts* on and a saved text, the chip
+works at once. Clear the saved texts, open the entry and tap Copy: "Loading the transcript…", then the text (it is
+saved again). In flight mode the message is the reason (no internet), not a crash.
+
+**34.3 `P2` Documents and texts.** A pasted-text entry: its own text. A document entry: the chip is shown only when its
+text was saved.
+
+**34.4 `P2` Long transcript.** A transcript of more than 100,000 characters (a long video or article): Share gives a
+file (`... - transcript.md`), not text; Save writes the whole text; Copy of more than 500,000 characters says it is too
+large and points to Save.
+
+**34.5 `P1` Questions export.** Ask two questions about a summary: below the answers three icons appear (copy, share,
+save). Copy: the summary and then "## Questions" with **Q:** and the answers. Save: `<title> - questions.md`. The same in
+History for an entry.
+
+**34.6 `P2` No answer, no buttons.** Before the first answer, and while a question is running, the icons are not shown.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).

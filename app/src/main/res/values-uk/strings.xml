@@ -433,4 +433,15 @@
     <string name="logs_delete_failed">Не вдалося видалити файли журналу.</string>
     <string name="logs_need_folder">Спершу виберіть папку.</string>
     <string name="logs_folder_rejected">Цю папку не можна використати. Виберіть іншу.</string>
+    <string name="transcript">Транскрипція</string>
+    <string name="transcript_copy">Копіювати транскрипцію</string>
+    <string name="transcript_share">Поділитися транскрипцією</string>
+    <string name="transcript_save">Зберегти транскрипцію як Markdown</string>
+    <string name="transcript_loading">Завантаження транскрипції…</string>
+    <string name="transcript_copied">Транскрипцію скопійовано</string>
+    <string name="export_too_large_to_copy">Завелике для копіювання. Збережіть або поділіться.</string>
+    <string name="conversation_copy">Копіювати підсумок і запитання</string>
+    <string name="conversation_share">Поділитися підсумком і запитаннями</string>
+    <string name="conversation_save">Зберегти підсумок і запитання як Markdown</string>
+    <string name="conversation_copied">Підсумок і запитання скопійовано</string>
 </resources>

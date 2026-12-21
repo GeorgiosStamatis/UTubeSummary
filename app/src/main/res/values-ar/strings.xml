@@ -433,4 +433,15 @@
     <string name="logs_delete_failed">تعذّر حذف ملفات السجل.</string>
     <string name="logs_need_folder">اختر مجلدًا أولًا.</string>
     <string name="logs_folder_rejected">لا يمكن استخدام هذا المجلد. اختر مجلدًا آخر.</string>
+    <string name="transcript">النص المفرّغ</string>
+    <string name="transcript_copy">نسخ النص المفرّغ</string>
+    <string name="transcript_share">مشاركة النص المفرّغ</string>
+    <string name="transcript_save">حفظ النص المفرّغ بصيغة Markdown</string>
+    <string name="transcript_loading">جارٍ تحميل النص المفرّغ…</string>
+    <string name="transcript_copied">تم نسخ النص المفرّغ</string>
+    <string name="export_too_large_to_copy">كبير جدًا للنسخ. احفظه أو شاركه بدلًا من ذلك.</string>
+    <string name="conversation_copy">نسخ الملخص والأسئلة</string>
+    <string name="conversation_share">مشاركة الملخص والأسئلة</string>
+    <string name="conversation_save">حفظ الملخص والأسئلة بصيغة Markdown</string>
+    <string name="conversation_copied">تم نسخ الملخص والأسئلة</string>
 </resources>

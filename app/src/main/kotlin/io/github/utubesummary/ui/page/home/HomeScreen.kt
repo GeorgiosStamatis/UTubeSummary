@@ -315,6 +315,7 @@ fun HomeScreen(
         onDismissProviderModelSheet = { showProviderModelSheet = false },
         onAskQuestion = summaryViewModel::askQuestion,
         onRetryQuestion = summaryViewModel::retryQuestion,
+        loadTranscript = { summaryViewModel.loadTranscript() },
     )
 
     if (showProviderModelSheet) {

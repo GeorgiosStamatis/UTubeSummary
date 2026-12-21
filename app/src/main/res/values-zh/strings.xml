@@ -464,4 +464,15 @@
     <string name="logs_delete_failed">无法删除日志文件。</string>
     <string name="logs_need_folder">请先选择文件夹。</string>
     <string name="logs_folder_rejected">无法使用此文件夹。请选择其他文件夹。</string>
+    <string name="transcript">文字记录</string>
+    <string name="transcript_copy">复制文字记录</string>
+    <string name="transcript_share">分享文字记录</string>
+    <string name="transcript_save">将文字记录保存为 Markdown</string>
+    <string name="transcript_loading">正在加载文字记录…</string>
+    <string name="transcript_copied">文字记录已复制</string>
+    <string name="export_too_large_to_copy">太大，无法复制。请改为保存或分享。</string>
+    <string name="conversation_copy">复制总结和问题</string>
+    <string name="conversation_share">分享总结和问题</string>
+    <string name="conversation_save">将总结和问题保存为 Markdown</string>
+    <string name="conversation_copied">总结和问题已复制</string>
 </resources>

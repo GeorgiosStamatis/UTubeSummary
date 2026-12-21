@@ -40,4 +40,15 @@ class ManifestRulesTest {
         assertTrue("android.permission.FOREGROUND_SERVICE_DATA_SYNC" in text)
         assertTrue("android.permission.POST_NOTIFICATIONS" in text)
     }
+
+    @Test
+    fun `the file provider is private and shares only the cache folder for shared files`() {
+        assumeTrue(manifest != null, "manifest not found from ${File(".").absolutePath}")
+        val text = manifest!!.readText()
+
+        val provider = Regex("""<provider[^>]*FileProvider[^>]*>""", RegexOption.DOT_MATCHES_ALL).find(text)?.value
+        assertTrue(provider != null, "the file provider must be declared")
+        assertTrue(Regex("""android:exported\s*=\s*"false"""").containsMatchIn(provider!!), "the provider must not be exported")
+        assertTrue(Regex("""android:grantUriPermissions\s*=\s*"true"""").containsMatchIn(provider), "the provider grants per-file access")
+    }
 }

@@ -433,4 +433,15 @@
     <string name="logs_delete_failed">Günlük dosyaları silinemedi.</string>
     <string name="logs_need_folder">Önce bir klasör seçin.</string>
     <string name="logs_folder_rejected">Bu klasör kullanılamaz. Başka bir tane seçin.</string>
+    <string name="transcript">Transkript</string>
+    <string name="transcript_copy">Transkripti kopyala</string>
+    <string name="transcript_share">Transkripti paylaş</string>
+    <string name="transcript_save">Transkripti Markdown olarak kaydet</string>
+    <string name="transcript_loading">Transkript yükleniyor…</string>
+    <string name="transcript_copied">Transkript kopyalandı</string>
+    <string name="export_too_large_to_copy">Kopyalamak için çok büyük. Bunun yerine kaydedin veya paylaşın.</string>
+    <string name="conversation_copy">Özeti ve soruları kopyala</string>
+    <string name="conversation_share">Özeti ve soruları paylaş</string>
+    <string name="conversation_save">Özeti ve soruları Markdown olarak kaydet</string>
+    <string name="conversation_copied">Özet ve sorular kopyalandı</string>
 </resources>

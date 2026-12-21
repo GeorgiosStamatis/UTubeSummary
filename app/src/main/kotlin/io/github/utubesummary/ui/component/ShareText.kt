@@ -1,6 +1,7 @@
 package io.github.utubesummary.ui.component
 
 import io.github.utubesummary.model.SummaryOutput
+import io.github.utubesummary.vm.ChatTurn
 
 /**
  * The text that is shared for a summary: Markdown with the title, author, source link, overview,
@@ -54,3 +55,31 @@ fun suggestedMarkdownFileName(title: String): String {
     return (cleaned.ifEmpty { "summary" }) + ".md"
 }
 
+
+/**
+ * The summary and the questions asked about it, as one Markdown text: [summaryText] (see [summaryShareText]), then a
+ * "Questions" section with each answered question and its answer. A question without an answer is left out.
+ */
+fun conversationShareText(summaryText: String, turns: List<ChatTurn>): String = buildString {
+    append(summaryText.trim())
+    val answered = turns.filter { !it.answer.isNullOrBlank() }
+    if (answered.isNotEmpty()) {
+        appendLine()
+        appendLine()
+        appendLine("## Questions")
+        answered.forEach { turn ->
+            appendLine()
+            appendLine("**Q:** ${turn.question.trim()}")
+            appendLine()
+            appendLine(turn.answer!!.trim())
+        }
+    }
+}.trim()
+
+/** The name of the Markdown file of a transcript: the title, then "transcript". */
+fun suggestedTranscriptFileName(title: String): String =
+    suggestedMarkdownFileName(title).removeSuffix(".md") + " - transcript.md"
+
+/** The name of the Markdown file of a summary with its questions. */
+fun suggestedConversationFileName(title: String): String =
+    suggestedMarkdownFileName(title).removeSuffix(".md") + " - questions.md"

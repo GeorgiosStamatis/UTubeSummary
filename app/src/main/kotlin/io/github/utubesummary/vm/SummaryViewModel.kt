@@ -24,8 +24,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
+import io.github.utubesummary.domain.usecase.GetTranscriptUseCase
 import io.github.utubesummary.domain.usecase.NoLinkPreview
+import io.github.utubesummary.domain.usecase.NoTranscript
 import io.github.utubesummary.model.LinkPreview
+import io.github.utubesummary.model.Transcript
 import kotlinx.coroutines.launch
 import io.github.utubesummary.domain.usecase.AskAboutContentUseCase
 import io.github.utubesummary.domain.usecase.ObserveSummarizationPhaseUseCase
@@ -44,6 +47,7 @@ class SummaryViewModel @Inject constructor(
     observeSummarizationPhase: ObserveSummarizationPhaseUseCase,
     private val requestRunner: RequestRunner = ScopedRequestRunner(),
     private val getLinkPreview: GetLinkPreviewUseCase = NoLinkPreview,
+    private val getTranscript: GetTranscriptUseCase = NoTranscript,
 ) : ViewModel() {
 
     private val _summarizationState = MutableStateFlow(SummarizationState())
@@ -77,6 +81,12 @@ class SummaryViewModel @Inject constructor(
                 _summarizationState.update { it.copy(phase = phase) }
             }
         }
+    }
+
+    /** The transcript of the current result while its text is in memory; a failure when it is gone. */
+    fun loadTranscript(): Result<Transcript> {
+        val transcript = currentInput?.let { getTranscript.forInput(it) }
+        return if (transcript != null) Result.success(transcript) else Result.failure(SummaryException.NoContentException())
     }
 
     /** The text of the input box changed: looks for the title and thumbnail of a YouTube link in it. */

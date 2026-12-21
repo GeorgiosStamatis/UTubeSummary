@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.utubesummary.R
 import io.github.utubesummary.model.HistoryAskPhase
+import io.github.utubesummary.ui.component.ConversationExportButtons
 import io.github.utubesummary.ui.component.ErrorMessage
 import io.github.utubesummary.vm.ChatState
 import kotlinx.coroutines.delay
@@ -58,6 +60,11 @@ fun QuestionSection(
     onAnswerFromSummary: ((turnIndex: Int) -> Unit)? = null,
     /** For a question that failed: asks it again. */
     onRetry: ((turnIndex: Int) -> Unit)? = null,
+    /** The summary with the questions and answers as one Markdown text; the buttons below the answers export it. */
+    exportText: (() -> String)? = null,
+    /** The title of the video, for the name of the exported file and the share subject. */
+    exportTitle: String = "",
+    onShowMessage: (String) -> Unit = {},
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     // Scroll the field into view once the keyboard has opened, so it is never hidden behind it.
@@ -161,6 +168,16 @@ fun QuestionSection(
                     }
                 }
             }
+        }
+
+        // Copy, share and save the summary with all questions and answers of this video.
+        if (exportText != null && !chatState.isAsking && chatState.turns.any { !it.answer.isNullOrBlank() }) {
+            ConversationExportButtons(
+                text = exportText,
+                title = exportTitle,
+                onShowMessage = onShowMessage,
+                modifier = Modifier.align(Alignment.End),
+            )
         }
 
         if (chatState.isAsking) {

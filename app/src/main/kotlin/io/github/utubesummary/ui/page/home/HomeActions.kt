@@ -2,6 +2,7 @@ package io.github.utubesummary.ui.page.home
 
 import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.SummaryLength
+import io.github.utubesummary.model.Transcript
 
 object MimeTypes {
     const val PDF = "application/pdf"
@@ -39,4 +40,6 @@ data class HomeActions(
     val onSelectProviderAndModel: (AIProvider, String) -> Unit = { _, _ -> },
     val onAskQuestion: (String) -> Unit = {},
     val onRetryQuestion: (turnIndex: Int) -> Unit = {},
+    /** The transcript of the result (the Transcript chip); null when there is none to offer. */
+    val loadTranscript: (suspend () -> Result<Transcript>)? = null,
 )

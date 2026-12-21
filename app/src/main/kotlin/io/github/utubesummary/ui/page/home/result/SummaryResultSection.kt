@@ -23,7 +23,11 @@ import io.github.utubesummary.model.SummarizationPhase
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.ui.component.LoadedVideoPreviewCard
+import io.github.utubesummary.model.Transcript
 import io.github.utubesummary.ui.component.SummaryCard
+import io.github.utubesummary.ui.component.TranscriptMenu
+import io.github.utubesummary.ui.component.conversationShareText
+import io.github.utubesummary.ui.component.summaryShareText
 import io.github.utubesummary.ui.theme.UTubeSummaryTheme
 import io.github.utubesummary.vm.ChatState
 import io.github.utubesummary.vm.SummarizationState
@@ -42,6 +46,8 @@ fun SummaryResultSection(
     onRetryQuestion: (turnIndex: Int) -> Unit = {},
     onCopyAnswer: (String) -> Unit = {},
     onCancel: (() -> Unit)? = null,
+    /** Loads the transcript of the result (the Transcript chip below the summary); null hides the chip. */
+    loadTranscript: (suspend () -> Result<Transcript>)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (summarizationState.isLoading) {
@@ -92,12 +98,24 @@ fun SummaryResultSection(
                 )
             }
 
+            // The text is in memory as long as questions can be asked about it.
+            if (loadTranscript != null && chatState.canAsk && !summarizationState.isLoading) {
+                TranscriptMenu(
+                    loader = loadTranscript,
+                    fallbackTitle = summaryOutput.title,
+                    onShowMessage = onShowSnackBar,
+                )
+            }
+
             if (chatState.canAsk && !summarizationState.isLoading) {
                 QuestionSection(
                     chatState = chatState,
                     onAsk = onAskQuestion,
                     onRetry = onRetryQuestion,
                     onCopyAnswer = onCopyAnswer,
+                    exportText = { conversationShareText(summaryShareText(summaryOutput), chatState.turns) },
+                    exportTitle = summaryOutput.title,
+                    onShowMessage = onShowSnackBar,
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }

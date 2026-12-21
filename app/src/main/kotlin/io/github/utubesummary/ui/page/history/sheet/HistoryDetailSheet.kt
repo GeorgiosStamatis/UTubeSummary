@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +44,9 @@ import io.github.utubesummary.model.SummaryOutput
 import androidx.compose.ui.res.stringResource
 import io.github.utubesummary.R
 import io.github.utubesummary.ui.component.LoadedVideoPreviewCard
+import io.github.utubesummary.ui.component.TranscriptMenu
+import io.github.utubesummary.ui.component.conversationShareText
+import io.github.utubesummary.ui.component.summaryShareText
 import io.github.utubesummary.ui.page.home.result.QuestionSection
 import java.util.Date
 import java.text.DateFormat
@@ -211,20 +215,7 @@ fun HistoryDetailContent(
                         }
                         SummaryCard(
                             modifier = Modifier.fillMaxWidth(),
-                            summary = SummaryOutput(
-                                title = summary.title,
-                                summary = result.summary,
-                                author = summary.author,
-                                sourceLink = summary.sourceLink,
-                                isYoutubeLink = summary.isYoutubeLink,
-                                isBiliBiliLink = summary.isBiliBiliLink,
-                                length = result.length,
-                                provider = result.provider ?: summary.provider,
-                                model = result.model ?: summary.model,
-                                overview = result.overview,
-                                keyPoints = result.keyPoints,
-                                tags = result.tags,
-                            ),
+                            summary = summaryOutputOf(summary, result),
                             cardColors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer
                             ),
@@ -237,6 +228,21 @@ fun HistoryDetailContent(
                             onShowSnackbar = onShowSnackbar
                         )
                     }
+                }
+            }
+
+            // The text the summary was made from: copy, share or save it (a document needs its saved text).
+            val loadTranscript = chat?.loadTranscript
+            if (loadTranscript != null) {
+                val offered by produceState(initialValue = false, summary.id) {
+                    value = chat?.isTranscriptAvailable?.invoke() ?: true
+                }
+                if (offered) {
+                    TranscriptMenu(
+                        loader = loadTranscript,
+                        fallbackTitle = summary.title,
+                        onShowMessage = onShowSnackbar,
+                    )
                 }
             }
 
@@ -277,6 +283,13 @@ fun HistoryDetailContent(
                         onCopyAnswer = chat.onCopyAnswer,
                         onAnswerFromSummary = chat.onAnswerFromSummary,
                         onRetry = chat.onRetry,
+                        exportText = {
+                            // The newest summary of the entry with the conversation of this video.
+                            val newest = summaryOutputOf(summary, results.last())
+                            conversationShareText(summaryShareText(newest), chat.state.turns)
+                        },
+                        exportTitle = summary.title,
+                        onShowMessage = onShowSnackbar,
                         modifier = Modifier.padding(top = 16.dp),
                     )
                 }
@@ -286,6 +299,22 @@ fun HistoryDetailContent(
 }
 
 private const val SCROLL_TO_NEWEST_DELAY_MS = 200L
+
+/** One stored result of an entry as the summary the card and the export work with. */
+private fun summaryOutputOf(summary: HistorySummary, result: HistoryLengthResult) = SummaryOutput(
+    title = summary.title,
+    summary = result.summary,
+    author = summary.author,
+    sourceLink = summary.sourceLink,
+    isYoutubeLink = summary.isYoutubeLink,
+    isBiliBiliLink = summary.isBiliBiliLink,
+    length = result.length,
+    provider = result.provider ?: summary.provider,
+    model = result.model ?: summary.model,
+    overview = result.overview,
+    keyPoints = result.keyPoints,
+    tags = result.tags,
+)
 
 /** "Profile · Language · Length · date" for one stored result. */
 @Composable

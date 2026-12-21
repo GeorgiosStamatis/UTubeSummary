@@ -17,6 +17,8 @@ import io.github.utubesummary.data.provider.YouTubeOEmbedVideoInfoProvider
 import io.github.utubesummary.domain.provider.VideoInfoProvider
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCaseImpl
+import io.github.utubesummary.domain.usecase.GetTranscriptUseCase
+import io.github.utubesummary.domain.usecase.GetTranscriptUseCaseImpl
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
@@ -75,6 +77,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindVideoInfoProvider(impl: YouTubeOEmbedVideoInfoProvider): VideoInfoProvider
+
+    @Binds
+    abstract fun bindGetTranscriptUseCase(impl: GetTranscriptUseCaseImpl): GetTranscriptUseCase
 
     @Binds
     abstract fun bindGetLinkPreviewUseCase(impl: GetLinkPreviewUseCaseImpl): GetLinkPreviewUseCase

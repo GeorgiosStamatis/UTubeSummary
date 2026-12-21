@@ -237,6 +237,7 @@ private fun HomeResult(
         onRetryQuestion = actions.onRetryQuestion,
         onCopyAnswer = actions.onCopySummary,
         onCancel = actions.onCancelSummarize,
+        loadTranscript = actions.loadTranscript,
     )
 }
 

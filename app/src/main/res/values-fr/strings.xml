@@ -464,4 +464,15 @@
     <string name="logs_delete_failed">Les fichiers de journal n\'ont pas pu être supprimés.</string>
     <string name="logs_need_folder">Choisissez d\'abord un dossier.</string>
     <string name="logs_folder_rejected">Ce dossier ne peut pas être utilisé. Choisissez-en un autre.</string>
+    <string name="transcript">Transcription</string>
+    <string name="transcript_copy">Copier la transcription</string>
+    <string name="transcript_share">Partager la transcription</string>
+    <string name="transcript_save">Enregistrer la transcription en Markdown</string>
+    <string name="transcript_loading">Chargement de la transcription…</string>
+    <string name="transcript_copied">Transcription copiée</string>
+    <string name="export_too_large_to_copy">Trop volumineux pour être copié. Enregistrez-le ou partagez-le.</string>
+    <string name="conversation_copy">Copier le résumé et les questions</string>
+    <string name="conversation_share">Partager le résumé et les questions</string>
+    <string name="conversation_save">Enregistrer le résumé et les questions en Markdown</string>
+    <string name="conversation_copied">Résumé et questions copiés</string>
 </resources>
