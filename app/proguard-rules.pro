@@ -77,3 +77,8 @@
 # (NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>, WorkManager's own database).
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
+
+# Readable names of exceptions in the log files (the names only: unused classes are still removed and the stack
+# frames are still renamed, they are mapped back with the mapping file).
+-keepnames class * extends java.lang.Throwable
+-keepnames class io.github.utubesummary.util.LoggedException

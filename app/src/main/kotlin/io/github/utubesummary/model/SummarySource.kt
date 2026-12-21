@@ -13,3 +13,13 @@ sealed class SummarySource {
 
     data object None : SummarySource()
 }
+
+/** A fixed name for the logs: the class names are changed by the shrinker in release builds. */
+fun SummarySource.logName(): String = when (this) {
+    is SummarySource.Video -> "Video"
+    is SummarySource.Article -> "Article"
+    is SummarySource.Text -> "Text"
+    is SummarySource.Document -> "Document"
+    is SummarySource.Extracted -> "Extracted(${original.logName()})"
+    SummarySource.None -> "None"
+}

@@ -311,7 +311,7 @@ private class YouTubeExtractor(private val client: HttpClient) {
                 val result = tryExtract(videoId, step, preferredLanguages) {
                     key ?: fetchApiKey(videoId).also { key = it }
                 }
-                AppLog.i(TAG, "Attempt ${step.label} for $videoId: ${result::class.simpleName}")
+                AppLog.i(TAG, "Attempt ${step.label} for $videoId: ${result.logName()}")
                 result
             }
         }

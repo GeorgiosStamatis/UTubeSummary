@@ -16,6 +16,14 @@ internal sealed interface AttemptResult<out T> {
     data class Failed(val detail: String) : AttemptResult<Nothing>
 }
 
+/** A fixed name for the logs: the class names are changed by the shrinker in release builds. */
+internal fun AttemptResult<*>.logName(): String = when (this) {
+    is AttemptResult.Success -> "Success"
+    is AttemptResult.Restricted -> "Restricted"
+    AttemptResult.NoCaptions -> "NoCaptions"
+    is AttemptResult.Failed -> "Failed"
+}
+
 /** One way of asking YouTube, named for logs and error details. */
 internal class Attempt<T>(val label: String, val run: suspend () -> AttemptResult<T>)
 

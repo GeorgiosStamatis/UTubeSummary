@@ -156,4 +156,12 @@ class YouTubeFallbackTest {
         assertEquals("cancelled", thrown.message)
         assertTrue(calls.isEmpty())
     }
+
+    @Test
+    fun `every attempt result has a fixed name for the logs`() {
+        assertEquals("Success", AttemptResult.Success("x").logName())
+        assertEquals("Restricted", AttemptResult.Restricted("private").logName())
+        assertEquals("NoCaptions", AttemptResult.NoCaptions.logName())
+        assertEquals("Failed", AttemptResult.Failed("http 500").logName())
+    }
 }

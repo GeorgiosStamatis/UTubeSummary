@@ -16,6 +16,7 @@ import io.github.utubesummary.llm.tools.YouTubeTranscriptTool
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.SummarySource
+import io.github.utubesummary.model.logName
 import java.util.Locale
 import io.github.utubesummary.exception.toSummaryException
 import io.github.utubesummary.llm.tools.BiliBiliVideo
@@ -137,7 +138,7 @@ class LLMHandler(
         AppLog.i(
             TAG,
             "Summary started: ${request.provider.name}, model ${request.model}, " +
-                "source ${source::class.simpleName}, structured ${request.structuredOutput}",
+                "source ${source.logName()}, structured ${request.structuredOutput}",
         )
         val outcome = getSummarizationAgent(
             provider = request.provider,
