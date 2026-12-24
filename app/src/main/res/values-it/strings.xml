@@ -184,6 +184,8 @@
     <string name="askHint">Fai una domanda…</string>
     <string name="askSend">Invia domanda</string>
     <string name="askCopyAnswer">Copia risposta</string>
+    <string name="askDeleteQuestion">Elimina domanda</string>
+    <string name="askQuestionDeleted">Domanda eliminata</string>
     <string name="importSummaries">Importa riassunti di video</string>
     <string name="importSummariesDescription">Da un backup JSON di un\'altra app. I video già presenti nella cronologia vengono saltati.</string>
     <string name="importingSummaries">Importazione…</string>
@@ -472,4 +474,9 @@
     <string name="conversation_share">Condividi riassunto e domande</string>
     <string name="conversation_save">Salva riassunto e domande come Markdown</string>
     <string name="conversation_copied">Riassunto e domande copiati</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d domanda</item>
+        <item quantity="many">%d domande</item>
+        <item quantity="other">%d domande</item>
+    </plurals>
 </resources>

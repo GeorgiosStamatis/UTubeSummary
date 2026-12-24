@@ -135,6 +135,11 @@ property, or (iii) protect the personal safety of users of the Application or th
   deleted together with its entry. The text leaves your device only when you ask a question, and then only to the AI
   provider you configured, together with your question. In *Settings, Saved texts* you can switch the saving off and
   clear all saved texts at any time.
+* **Questions and answers (about your History entries):** every answered question is stored on your device
+  together with its answer, the date and the provider and model that answered, and shown again with the entry; the
+  History search looks into them. They are deleted with the entry or with the delete button under an answer. They
+  leave your device only inside a question you ask (earlier answers are sent as context) to the AI provider you
+  configured. (They are not part of the sync files yet.)
 * **Things you start yourself:** sharing a summary or a profile, saving a summary as a Markdown file
   and exporting your History happen only when you choose them, and the file or text goes only where
   you send it. The App does not upload these.

@@ -325,6 +325,8 @@
     <string name="askHint">Bir soru sorun…</string>
     <string name="askSend">Soruyu gönder</string>
     <string name="askCopyAnswer">Cevabı kopyala</string>
+    <string name="askDeleteQuestion">Soruyu sil</string>
+    <string name="askQuestionDeleted">Soru silindi</string>
     <string name="importSummaries">Video özetlerini içe aktar</string>
     <string name="importSummariesDescription">Başka bir uygulamanın JSON yedeğinden. Geçmişinizde zaten olan videolar atlanır.</string>
     <string name="importingSummaries">İçe aktarılıyor…</string>
@@ -444,4 +446,8 @@
     <string name="conversation_share">Özeti ve soruları paylaş</string>
     <string name="conversation_save">Özeti ve soruları Markdown olarak kaydet</string>
     <string name="conversation_copied">Özet ve sorular kopyalandı</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d soru</item>
+        <item quantity="other">%d soru</item>
+    </plurals>
 </resources>

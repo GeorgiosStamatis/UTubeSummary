@@ -2,10 +2,12 @@ package io.github.utubesummary.testutil
 
 import androidx.paging.PagingData
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.historyEntryKey
@@ -13,6 +15,7 @@ import io.github.utubesummary.model.historyVariantKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import io.github.utubesummary.util.SecureStorageException
 
@@ -158,5 +161,34 @@ class FakeHistoryRepository : HistoryRepository {
             this.deletions += new
         }
         items.removeAll { it.id in deleteIds }
+    }
+}
+
+/** In-memory kept questions for tests. */
+class FakeHistoryQuestionRepository : HistoryQuestionRepository {
+    val questions = mutableListOf<HistoryQuestion>()
+
+    override suspend fun getByEntryKey(entryKey: String): List<HistoryQuestion> =
+        questions.filter { it.entryKey == entryKey }.sortedWith(compareBy({ it.askedAt }, { it.id }))
+
+    override fun observeCounts(): Flow<Map<String, Int>> =
+        flowOf(questions.groupingBy { it.entryKey }.eachCount())
+
+    override suspend fun add(question: HistoryQuestion) {
+        questions.removeAll { it.id == question.id }
+        questions += question
+    }
+
+    override suspend fun delete(id: String): HistoryQuestion? =
+        questions.firstOrNull { it.id == id }?.also { questions.remove(it) }
+
+    override suspend fun restore(questions: List<HistoryQuestion>) {
+        questions.forEach { add(it) }
+    }
+
+    override suspend fun deleteOfEntry(entryKey: String): List<HistoryQuestion> {
+        val removed = getByEntryKey(entryKey)
+        questions.removeAll { it.entryKey == entryKey }
+        return removed
     }
 }

@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.llm.tools.getFileName
+import io.github.utubesummary.R
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.ui.Nav
 import io.github.utubesummary.ui.component.SyncProblemCard
@@ -211,6 +214,18 @@ fun HomeScreen(
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val snackBarHostState = remember { SnackbarHostState() }
+    val questionDeletedMessage = stringResource(R.string.askQuestionDeleted)
+    val questionUndoMessage = stringResource(R.string.undo)
+    LaunchedEffect(summaryViewModel) {
+        summaryViewModel.deletedQuestions.collect { deleted ->
+            val outcome = snackBarHostState.showSnackbar(
+                message = questionDeletedMessage,
+                actionLabel = questionUndoMessage,
+                duration = SnackbarDuration.Long,
+            )
+            if (outcome == SnackbarResult.ActionPerformed) summaryViewModel.undoDeleteQuestion(deleted.question)
+        }
+    }
     val listState = rememberLazyListState()
 
     val fabNestedScrollConnection = remember {
@@ -315,6 +330,7 @@ fun HomeScreen(
         onDismissProviderModelSheet = { showProviderModelSheet = false },
         onAskQuestion = summaryViewModel::askQuestion,
         onRetryQuestion = summaryViewModel::retryQuestion,
+        onDeleteQuestion = summaryViewModel::deleteQuestion,
         loadTranscript = { summaryViewModel.loadTranscript() },
     )
 

@@ -40,6 +40,8 @@ data class HomeActions(
     val onSelectProviderAndModel: (AIProvider, String) -> Unit = { _, _ -> },
     val onAskQuestion: (String) -> Unit = {},
     val onRetryQuestion: (turnIndex: Int) -> Unit = {},
+    /** Deletes a kept question by its id; the screen then offers Undo. */
+    val onDeleteQuestion: (id: String) -> Unit = {},
     /** The transcript of the result (the Transcript chip); null when there is none to offer. */
     val loadTranscript: (suspend () -> Result<Transcript>)? = null,
 )

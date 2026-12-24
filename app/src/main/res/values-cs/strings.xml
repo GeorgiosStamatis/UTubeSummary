@@ -310,6 +310,8 @@
     <string name="askHint">Zeptejte se…</string>
     <string name="askSend">Odeslat otázku</string>
     <string name="askCopyAnswer">Kopírovat odpověď</string>
+    <string name="askDeleteQuestion">Smazat otázku</string>
+    <string name="askQuestionDeleted">Otázka smazána</string>
     <string name="importSummaries">Importovat shrnutí videí</string>
     <string name="importSummariesDescription">Ze zálohy JSON jiné aplikace. Videa, která již v historii jsou, se přeskočí.</string>
     <string name="importingSummaries">Importuje se…</string>
@@ -444,5 +446,11 @@
     <string name="conversation_share">Sdílet shrnutí a otázky</string>
     <string name="conversation_save">Uložit shrnutí a otázky jako Markdown</string>
     <string name="conversation_copied">Shrnutí a otázky zkopírovány</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d otázka</item>
+        <item quantity="few">%d otázky</item>
+        <item quantity="many">%d otázky</item>
+        <item quantity="other">%d otázek</item>
+    </plurals>
 </resources>
 

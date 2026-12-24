@@ -236,6 +236,7 @@ private fun HomeResult(
         onAskQuestion = actions.onAskQuestion,
         onRetryQuestion = actions.onRetryQuestion,
         onCopyAnswer = actions.onCopySummary,
+        onDeleteQuestion = actions.onDeleteQuestion,
         onCancel = actions.onCancelSummarize,
         loadTranscript = actions.loadTranscript,
     )

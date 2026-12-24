@@ -16,10 +16,13 @@ import io.github.utubesummary.domain.provider.LogFolder
 import io.github.utubesummary.data.provider.YouTubeOEmbedVideoInfoProvider
 import io.github.utubesummary.domain.provider.VideoInfoProvider
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
+import io.github.utubesummary.domain.usecase.KeptQuestions
+import io.github.utubesummary.domain.usecase.KeptQuestionsImpl
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCaseImpl
 import io.github.utubesummary.domain.usecase.GetTranscriptUseCase
 import io.github.utubesummary.domain.usecase.GetTranscriptUseCaseImpl
 import io.github.utubesummary.data.repository.AIProviderConfigRepositoryImpl
+import io.github.utubesummary.data.repository.HistoryQuestionRepositoryImpl
 import io.github.utubesummary.data.repository.HistoryRepositoryImpl
 import io.github.utubesummary.data.repository.UserPreferencesRepositoryImpl
 import io.github.utubesummary.domain.provider.AppLocaleProvider
@@ -46,6 +49,7 @@ import io.github.utubesummary.domain.usecase.AskAboutContentUseCase
 import io.github.utubesummary.domain.usecase.AskAboutContentUseCaseImpl
 import io.github.utubesummary.domain.provider.DocumentMetadataProvider
 import io.github.utubesummary.domain.repository.AIProviderConfigRepository
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.domain.usecase.ApplySettingsImportUseCase
@@ -87,6 +91,13 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindHistoryRepository(impl: HistoryRepositoryImpl): HistoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHistoryQuestionRepository(impl: HistoryQuestionRepositoryImpl): HistoryQuestionRepository
+
+    @Binds
+    abstract fun bindKeptQuestions(impl: KeptQuestionsImpl): KeptQuestions
 
     @Binds
     @Singleton

@@ -187,6 +187,8 @@
     <string name="askHint">Faça uma pergunta…</string>
     <string name="askSend">Enviar pergunta</string>
     <string name="askCopyAnswer">Copiar resposta</string>
+    <string name="askDeleteQuestion">Excluir pergunta</string>
+    <string name="askQuestionDeleted">Pergunta excluída</string>
     <string name="importSummaries">Importar resumos de vídeos</string>
     <string name="importSummariesDescription">De uma cópia de segurança JSON de outra app. Os vídeos que já estão no seu histórico são ignorados.</string>
     <string name="importingSummaries">A importar…</string>
@@ -477,4 +479,9 @@
     <string name="conversation_share">Compartilhar resumo e perguntas</string>
     <string name="conversation_save">Salvar resumo e perguntas como Markdown</string>
     <string name="conversation_copied">Resumo e perguntas copiados</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d pergunta</item>
+        <item quantity="many">%d perguntas</item>
+        <item quantity="other">%d perguntas</item>
+    </plurals>
 </resources>

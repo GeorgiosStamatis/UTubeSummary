@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -111,6 +112,8 @@ fun HistoryItemRow(
     showThumbnails: Boolean = true,
     selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    /** How many questions are kept for this entry; shown in the list when above 0. */
+    questionCount: Int = 0,
 ) {
     val shape = groupShape(position)
     val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
@@ -189,6 +192,7 @@ fun HistoryItemRow(
                     summary = summary,
                     domain = domain,
                     aiProvider = aiProvider,
+                    questionCount = questionCount,
                     // The thumbnail narrows the text column: let the title use a second line.
                     titleMaxLines = if (thumbnailUrl != null) 2 else 1,
                     modifier = Modifier.weight(1f)
@@ -264,6 +268,7 @@ private fun HistoryItemContent(
     aiProvider: AIProvider?,
     modifier: Modifier = Modifier,
     titleMaxLines: Int = 1,
+    questionCount: Int = 0,
 ) {
     Column(
         modifier = modifier,
@@ -329,7 +334,8 @@ private fun HistoryItemContent(
         HistoryItemMetadataRow(
             summary = summary,
             domain = domain,
-            aiProvider = aiProvider
+            aiProvider = aiProvider,
+            questionCount = questionCount,
         )
     }
 }
@@ -380,6 +386,7 @@ private fun HistoryItemMetadataRow(
     domain: String?,
     aiProvider: AIProvider?,
     modifier: Modifier = Modifier,
+    questionCount: Int = 0,
 ) {
     @Composable
     fun RowScope.Models() {
@@ -592,5 +599,15 @@ private fun HistoryItemMetadataRow(
         Models()
 
         Length()
+
+        if (questionCount > 0) {
+            Text(
+                text = pluralStringResource(R.plurals.historyQuestionCount, questionCount, questionCount),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }

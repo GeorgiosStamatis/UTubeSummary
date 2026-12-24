@@ -1138,6 +1138,36 @@ History for an entry.
 
 **34.6 `P2` No answer, no buttons.** Before the first answer, and while a question is running, the icons are not shown.
 
+## 35. Questions kept in History (0.12.0)
+
+**35.1 `P1` Kept on Home.** Summarize a YouTube video, ask two questions. Leave Home (open History, then come back)
+or summarize the same link again: both questions and answers are shown again and a third question continues them.
+
+**35.2 `P1` Kept in History.** Open the entry in History (phone: sheet; tablet: right pane): the conversation is in the
+box at the end. Ask another question: it is added. Close and reopen the entry, then restart the app: still there.
+
+**35.3 `P1` Delete and Undo.** Tap the bin under an answer: it disappears, **Question deleted** with **Undo**; Undo puts
+it back in its place. Without Undo, reopen the entry: it is gone. Home and History both.
+
+**35.4 `P1` Delete the entry.** Delete an entry that has questions (swipe), then **Undo**: the entry and its questions
+come back. Delete the same entry again and wait: the questions are gone from the entry (open a new summary of the same
+link: no old questions).
+
+**35.5 `P1` Search and count.** Search for a word that only appears in an answer: the entry is found. A row of an entry
+with questions shows "n questions" (also "1 question").
+
+**35.6 `P2` What is not kept.** Turn on flight mode and ask a question: the error is shown, nothing is kept (reopen the
+entry: not there). Cancel a running question from the notification: nothing kept.
+
+**35.7 `P2` Entry changes keep the questions.** On an entry with questions: remove one summary, run **Update**, summarize
+again with another profile: the questions stay.
+
+**35.8 `P2` Upgrade.** Install over 0.11.x with History entries: they open as before, the search still works (also for
+entries made before 0.12.0), and old entries can get questions.
+
+**35.9 `P2` Export.** On an entry with kept questions the copy / share / save buttons below the answers export the summary
+with all kept questions.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -1149,6 +1179,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | Profiles: built-ins, editing/resetting, custom, sharing/import | `BuiltInProfilesTest`, `ResolveProfilesTest`, `UpdateSummaryProfilesUseCaseTest` (also generated ids), `ProfileShareTest` |
 | History model and storage: merge by variant, alternatives, remove, pin, escape search, undo restore | `HistoryResultsTest`, `UpdatePlanTest`, `UpdateHistoryEntryUseCaseTest`, `ContentFingerprintTest`, `HistoryRepositoryImplTest` (also merge timestamp), `HistoryMapperTest`, `HistoryLengthResultsConverterTest`, `RemoveHistoryResultUseCaseTest`, `HistoryUseCasesTest`, `HistoryFilterTest` |
 | History view model: search, filters, sort, selection, bulk delete/pin, reopening an entry by id | `HistoryViewModelTest` |
+| Questions kept in History: keys, save, delete + Undo, entry delete + Undo, conversation in History and on Home | `KeptQuestionsTest`, `HistoryChatViewModelTest`, `SummaryViewModelTest`, `StringResourcesTest` (plurals) |
 | Import/export | `VideoSummaryBackupParserTest`, `VideoSummaryBackupWriterTest`, `ImportVideoSummariesUseCaseTest`, `HistoryUseCasesTest` (export) |
 | Providers: URL normalization, called path of self-hosted servers, config use case, connection test requests, model parsing | `ProviderConfigUseCaseTest`, `OpenAiCompatibleEndpointTest`, `ProviderConfigTest`, `ProviderConnectionRequestTest`, `ProviderDialogButtonsTest`, `SettingsViewModelTest` |
 | Errors | `LlmErrorParserTest`, `SummaryExceptionTest`, `BiliBiliHttpFailureTest` |

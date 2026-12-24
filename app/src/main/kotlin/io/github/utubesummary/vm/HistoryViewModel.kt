@@ -9,7 +9,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -19,11 +21,14 @@ import io.github.utubesummary.domain.usecase.DeleteHistorySummariesUseCase
 import io.github.utubesummary.domain.usecase.DeleteHistorySummaryUseCase
 import io.github.utubesummary.domain.usecase.GetHistorySummariesUseCase
 import io.github.utubesummary.domain.usecase.GetHistorySummaryUseCase
+import io.github.utubesummary.domain.usecase.KeptQuestions
+import io.github.utubesummary.domain.usecase.NoKeptQuestions
 import io.github.utubesummary.domain.usecase.RemoveHistoryResultUseCase
 import io.github.utubesummary.domain.usecase.RestoreHistorySummaryUseCase
 import io.github.utubesummary.domain.usecase.SetHistoryPinnedUseCase
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.HistorySort
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.SummaryType
@@ -47,7 +52,13 @@ class HistoryViewModel @Inject constructor(
     private val deleteHistorySummariesUseCase: DeleteHistorySummariesUseCase,
     private val getHistorySummaryUseCase: GetHistorySummaryUseCase,
     private val updateHistoryEntryUseCase: UpdateHistoryEntryUseCase,
+    keptQuestions: KeptQuestions = NoKeptQuestions,
 ) : ViewModel() {
+
+    /** How many questions each entry has (by entry key), for the count in the list. */
+    val questionCounts: StateFlow<Map<String, Int>> = keptQuestions.counts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -201,15 +212,18 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
+    /** The questions of entries deleted from the list, so that Undo can put them back with the entry. */
+    private val deletedQuestions = mutableMapOf<String, List<HistoryQuestion>>()
+
     fun deleteSummary(id: String) {
         viewModelScope.launch {
-            deleteHistorySummaryUseCase(id)
+            deletedQuestions[id] = deleteHistorySummaryUseCase(id)
         }
     }
 
     fun restoreSummary(summary: HistorySummary) {
         viewModelScope.launch {
-            restoreHistorySummaryUseCase(summary)
+            restoreHistorySummaryUseCase(summary.copy(questions = deletedQuestions.remove(summary.id).orEmpty()))
         }
     }
 }

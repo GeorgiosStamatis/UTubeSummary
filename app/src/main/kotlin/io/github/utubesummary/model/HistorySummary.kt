@@ -20,6 +20,11 @@ data class HistorySummary(
     val pinned: Boolean = false,
     /** When the pin was last changed (pinned or unpinned), 0 if never; the latest change wins when devices sync. */
     val pinnedAt: Long = 0L,
+    /**
+     * The questions kept for this entry. Not stored with the entry and normally empty: only a deleted entry carries
+     * them, so that Undo can put them back together with the entry.
+     */
+    val questions: List<HistoryQuestion> = emptyList(),
 ) {
 
     val activeResult: HistoryLengthResult?

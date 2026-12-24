@@ -373,6 +373,8 @@
     <string name="askHint">提出问题…</string>
     <string name="askSend">发送问题</string>
     <string name="askCopyAnswer">复制回答</string>
+    <string name="askDeleteQuestion">删除问题</string>
+    <string name="askQuestionDeleted">问题已删除</string>
     <string name="importSummaries">导入视频摘要</string>
     <string name="importSummariesDescription">来自其他应用的 JSON 备份。历史记录中已有的视频会被跳过。</string>
     <string name="importingSummaries">正在导入…</string>
@@ -475,4 +477,7 @@
     <string name="conversation_share">分享总结和问题</string>
     <string name="conversation_save">将总结和问题保存为 Markdown</string>
     <string name="conversation_copied">总结和问题已复制</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="other">%d 个问题</item>
+    </plurals>
 </resources>

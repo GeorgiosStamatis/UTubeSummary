@@ -20,7 +20,9 @@ interface HistoryDao {
          WHERE (:type IS NULL OR type = :type) 
          AND (:profileKey IS NULL OR variantKeys LIKE '%' || :profileKey || '%' ESCAPE '\')
          AND (:pinnedOnly = 0 OR pinned = 1)
-         AND (:query = '' OR searchText LIKE '%' || :query || '%' ESCAPE '\')
+         AND (:query = '' OR searchText LIKE '%' || :query || '%' ESCAPE '\'
+              OR entryKey IN (SELECT entryKey FROM history_questions
+                              WHERE searchText LIKE '%' || :query || '%' ESCAPE '\'))
          ORDER BY pinned DESC,
                   (CASE WHEN :sort = 1 THEN title END) COLLATE NOCASE ASC,
                   (CASE WHEN :sort = 2 THEN createdOn END) ASC,

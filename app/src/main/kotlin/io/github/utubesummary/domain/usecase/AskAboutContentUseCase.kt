@@ -22,6 +22,9 @@ data class ContentAnswer(
     val textShortened: Boolean = false,
     /** The estimated tokens of the text sent when it is large ([LARGE_TEXT_TOKENS]); 0 otherwise. */
     val largeTextTokens: Int = 0,
+    /** Who answered (`AIProvider` name and model id), kept with the question. */
+    val provider: String? = null,
+    val model: String? = null,
 )
 
 /** Asks the active LLM a question about content that was just summarized. */
@@ -73,6 +76,8 @@ class AskAboutContentUseCaseImpl @Inject constructor(
                 text = asked.text,
                 textShortened = asked.shortened,
                 largeTextTokens = asked.sentTokens.takeIf { it > LARGE_TEXT_TOKENS } ?: 0,
+                provider = active.provider.name,
+                model = active.model,
             )
         }.fold(
             onSuccess = { Result.success(it) },

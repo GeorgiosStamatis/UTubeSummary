@@ -283,6 +283,7 @@ fun HistoryDetailContent(
                         onCopyAnswer = chat.onCopyAnswer,
                         onAnswerFromSummary = chat.onAnswerFromSummary,
                         onRetry = chat.onRetry,
+                        onDeleteQuestion = chat.onDeleteQuestion,
                         exportText = {
                             // The newest summary of the entry with the conversation of this video.
                             val newest = summaryOutputOf(summary, results.last())

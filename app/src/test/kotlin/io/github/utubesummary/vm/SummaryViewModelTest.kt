@@ -3,18 +3,25 @@ package io.github.utubesummary.vm
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import io.github.utubesummary.domain.usecase.AskAboutContentUseCase
+import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.usecase.ContentAnswer
+import io.github.utubesummary.domain.usecase.KeptQuestionsImpl
 import io.github.utubesummary.domain.usecase.ObserveSummarizationPhaseUseCase
 import io.github.utubesummary.llm.SummarizationProgress
 import io.github.utubesummary.model.SummarizationPhase
 import io.github.utubesummary.domain.usecase.SummarizeContentUseCase
 import io.github.utubesummary.model.ChatExchange
+import io.github.utubesummary.model.historyEntryKey
+import io.github.utubesummary.testutil.FakeHistoryQuestionRepository
+import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
@@ -445,5 +452,81 @@ class SummaryViewModelTest {
         viewModel.summarize("https://example.com/other")
         assertTrue(viewModel.chatState.value.turns.isEmpty())
         assertFalse(viewModel.chatState.value.canAsk)
+    }
+
+    private val keptRepository = FakeHistoryQuestionRepository()
+
+    private fun viewModelWithKeptQuestions() = SummaryViewModel(
+        fakeUseCase,
+        fakeAsk,
+        ObserveSummarizationPhaseUseCase(progress),
+        keptQuestions = KeptQuestionsImpl(
+            keptRepository,
+            FakeUserPreferencesRepository(),
+            object : Clock {
+                override fun nowMillis(): Long = 9_000L
+            },
+        ),
+    )
+
+    @Test
+    fun `test an answered question is kept with the entry of the input and comes back`() = runTest(testDispatcher) {
+        fakeAsk.availableInputs += "https://example.com/a"
+        val first = viewModelWithKeptQuestions()
+        first.summarize("https://example.com/a")
+
+        first.askQuestion("What is it about?")
+
+        val turn = first.chatState.value.turns.single()
+        val kept = keptRepository.questions.single()
+        assertEquals(kept.id, turn.id)
+        assertEquals(9_000L, turn.askedAt)
+        assertEquals(historyEntryKey("https://example.com/a", null), kept.entryKey)
+        assertEquals("The answer", kept.answer)
+
+        // The same page summarized again, by another view model: the conversation comes back and continues.
+        val second = viewModelWithKeptQuestions()
+        second.summarize("https://example.com/a")
+        assertEquals(listOf("What is it about?"), second.chatState.value.turns.map { it.question })
+
+        second.askQuestion("And then?")
+        assertEquals(listOf(ChatExchange("What is it about?", "The answer")), fakeAsk.lastHistory)
+        assertEquals(2, keptRepository.questions.size)
+    }
+
+    @Test
+    fun `test a failed question is not kept`() = runTest(testDispatcher) {
+        fakeAsk.availableInputs += "https://example.com/a"
+        fakeAsk.answer = Result.failure(IllegalStateException("boom"))
+        val model = viewModelWithKeptQuestions()
+        model.summarize("https://example.com/a")
+
+        model.askQuestion("Q?")
+
+        assertTrue(keptRepository.questions.isEmpty())
+        assertNull(model.chatState.value.turns.single().id)
+    }
+
+    @Test
+    fun `test deleting a kept question removes it and Undo puts it back`() = runTest(testDispatcher) {
+        fakeAsk.availableInputs += "https://example.com/a"
+        val model = viewModelWithKeptQuestions()
+        model.summarize("https://example.com/a")
+        model.askQuestion("Q?")
+        val id = model.chatState.value.turns.single().id!!
+        val emitted = mutableListOf<DeletedQuestion>()
+        val job = launch(testDispatcher) { model.deletedQuestions.toList(emitted) }
+
+        model.deleteQuestion(id)
+
+        assertTrue(model.chatState.value.turns.isEmpty())
+        assertTrue(keptRepository.questions.isEmpty())
+        assertEquals(id, emitted.single().question.id)
+
+        model.undoDeleteQuestion(emitted.single().question)
+
+        assertEquals(listOf("Q?"), model.chatState.value.turns.map { it.question })
+        assertEquals(1, keptRepository.questions.size)
+        job.cancel()
     }
 }

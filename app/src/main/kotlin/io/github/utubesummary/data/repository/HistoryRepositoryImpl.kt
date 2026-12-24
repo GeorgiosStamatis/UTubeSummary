@@ -242,8 +242,11 @@ class HistoryRepositoryImpl @Inject constructor(
         deduplicationMutex.withLock {
             if (isDeduplicated) return
             val result = runCatching { writeMutex.withLock {
-                // Rows from before profile filtering have no variant keys, rows from before 0.4.0 no search text: fill them in.
-                historyDao.getAll().filter { it.variantKeys.isEmpty() || it.searchText.isEmpty() }.forEach {
+                // Rows from before profile filtering have no variant keys, rows from before 0.4.0 no search text, rows from before 0.12.0 no entry key: fill them in.
+                historyDao.getAll().filter {
+                    it.variantKeys.isEmpty() || it.searchText.isEmpty() ||
+                        (it.entryKey == null && historyEntryKey(it.sourceLink, it.sourceText) != null)
+                }.forEach {
                     historyDao.insert(it.toDomain().toEntity())
                 }
             } }

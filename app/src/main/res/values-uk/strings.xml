@@ -307,6 +307,8 @@
     <string name="askHint">Поставте запитання…</string>
     <string name="askSend">Надіслати запитання</string>
     <string name="askCopyAnswer">Копіювати відповідь</string>
+    <string name="askDeleteQuestion">Видалити запитання</string>
+    <string name="askQuestionDeleted">Запитання видалено</string>
     <string name="importSummaries">Імпортувати підсумки відео</string>
     <string name="importSummariesDescription">З резервної копії JSON іншого застосунку. Відео, що вже є в історії, пропускаються.</string>
     <string name="importingSummaries">Імпорт…</string>
@@ -444,4 +446,10 @@
     <string name="conversation_share">Поділитися підсумком і запитаннями</string>
     <string name="conversation_save">Зберегти підсумок і запитання як Markdown</string>
     <string name="conversation_copied">Підсумок і запитання скопійовано</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d запитання</item>
+        <item quantity="few">%d запитання</item>
+        <item quantity="many">%d запитань</item>
+        <item quantity="other">%d запитання</item>
+    </plurals>
 </resources>

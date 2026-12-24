@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+
+- Every answered question is kept with its History entry (video, page or text): it comes back when you open the entry or summarize the same link again, and new questions continue it
+- Delete a question (Undo for a few seconds); the History search also finds words in questions and answers; the list shows how many questions an entry has
+
 ## [0.11.0] - 2026-12-22
 
 ### Added

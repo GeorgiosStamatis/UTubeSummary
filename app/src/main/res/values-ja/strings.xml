@@ -338,6 +338,8 @@
     <string name="askHint">質問を入力…</string>
     <string name="askSend">質問を送信</string>
     <string name="askCopyAnswer">回答をコピー</string>
+    <string name="askDeleteQuestion">質問を削除</string>
+    <string name="askQuestionDeleted">質問を削除しました</string>
     <string name="importSummaries">動画の要約をインポート</string>
     <string name="importSummariesDescription">他のアプリのJSONバックアップから取り込みます。履歴にある動画はスキップされます。</string>
     <string name="importingSummaries">インポート中…</string>
@@ -475,4 +477,7 @@
     <string name="conversation_share">要約と質問を共有</string>
     <string name="conversation_save">要約と質問をMarkdownで保存</string>
     <string name="conversation_copied">要約と質問をコピーしました</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="other">%d件の質問</item>
+    </plurals>
 </resources>

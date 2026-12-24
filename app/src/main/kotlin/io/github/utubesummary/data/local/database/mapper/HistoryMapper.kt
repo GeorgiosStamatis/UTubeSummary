@@ -3,6 +3,7 @@ package io.github.utubesummary.data.local.database.mapper
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.searchText
 import io.github.utubesummary.model.variantKeys
 
@@ -51,4 +52,5 @@ fun HistorySummary.toEntity(): HistoryEntity = HistoryEntity(
     pinnedAt = pinnedAt,
     variantKeys = variantKeys(),
     searchText = searchText(),
+    entryKey = historyEntryKey(this),
 )

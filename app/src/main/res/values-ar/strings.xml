@@ -313,6 +313,8 @@
     <string name="askHint">اطرح سؤالاً…</string>
     <string name="askSend">إرسال السؤال</string>
     <string name="askCopyAnswer">نسخ الإجابة</string>
+    <string name="askDeleteQuestion">حذف السؤال</string>
+    <string name="askQuestionDeleted">تم حذف السؤال</string>
     <string name="importSummaries">استيراد ملخصات الفيديو</string>
     <string name="importSummariesDescription">من نسخة احتياطية JSON لتطبيق آخر. يتم تخطي مقاطع الفيديو الموجودة في السجل.</string>
     <string name="importingSummaries">جارٍ الاستيراد…</string>
@@ -444,4 +446,12 @@
     <string name="conversation_share">مشاركة الملخص والأسئلة</string>
     <string name="conversation_save">حفظ الملخص والأسئلة بصيغة Markdown</string>
     <string name="conversation_copied">تم نسخ الملخص والأسئلة</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="zero">%d أسئلة</item>
+        <item quantity="one">%d سؤال</item>
+        <item quantity="two">%d سؤالان</item>
+        <item quantity="few">%d أسئلة</item>
+        <item quantity="many">%d سؤالًا</item>
+        <item quantity="other">%d سؤال</item>
+    </plurals>
 </resources>

@@ -463,8 +463,11 @@ Right after a summary, the box **Ask about this content** appears under the card
    `<title> - questions.md` when you save). The buttons of the summary card itself still handle the summary alone.
 
 The text of the video, article or document is sent with your question to your provider. Earlier questions and
-answers count as context. A new input starts a new conversation. You can also ask about entries that are already in
-History, see [8.10](#810-ask-about-an-entry-in-history).
+answers count as context (the last 10). **Every answered question is kept** with the History entry of that video,
+page or text (0.12.0): summarize the same link again, or open the entry in History, and the conversation is there and
+continues. A question that failed or was cancelled is not kept. Under each answer are its date and the model that
+answered, **Copy answer** and **Delete question** (the message **Question deleted** has **Undo**). You can also ask
+about entries that are already in History, see [8.10](#810-ask-about-an-entry-in-history).
 
 ---
 
@@ -514,7 +517,8 @@ Every summary is saved on your device. Open History with the **clock icon** at t
 
 ### 8.1 Find an entry
 
-- **Search** by title, author or text with the search bar.
+- **Search** by title, author or text with the search bar; it also finds words in the **questions and answers** kept
+  for an entry. A row shows **n questions** when the entry has any.
 - **Filter chips:** **Pinned** (only pinned entries), **Profile** (all or one profile) and the content types
   **Video**, **Article**, **Document**, **Text**.
 - **Sort chip:** **Newest first**, **Oldest first** or **Title A-Z**. Pinned entries always stay on top.
@@ -600,8 +604,12 @@ closing and reopening the app also starts fresh.
 ### 8.10 Ask about an entry in History
 
 At the end of every History entry (below the summaries, on phones in the sheet, on tablets in the right pane) there
-is the same box **Ask about this content**. Each entry has its own conversation; it is not kept when you leave the
-History screen.
+is the same box **Ask about this content**. Each entry has its own conversation. Every answered question is **kept**
+with the entry and shown again whenever you open it (0.12.0); it stays until you delete it with the bin under its
+answer (**Undo** for a few seconds). Deleting the entry deletes its questions too (**Undo** brings both back); removing
+one summary of the entry, **Update** or summarizing again keeps the questions. Questions are stored on the phone only
+for now; the History sync (8.9) does not carry them yet. A question that is waiting or failed is not kept until it is
+answered.
 
 1. Open an entry and type your question; tap **Send question**.
 2. The app uses the text it saved when the summary was made. For an entry made before this feature, or when the saved

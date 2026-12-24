@@ -1,5 +1,6 @@
 package io.github.utubesummary.ui.page.home.result
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -42,6 +45,7 @@ import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.ui.component.ConversationExportButtons
 import io.github.utubesummary.ui.component.ErrorMessage
 import io.github.utubesummary.vm.ChatState
+import io.github.utubesummary.vm.ChatTurn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -65,6 +69,8 @@ fun QuestionSection(
     /** The title of the video, for the name of the exported file and the share subject. */
     exportTitle: String = "",
     onShowMessage: (String) -> Unit = {},
+    /** Deletes a kept question by its id (the screen offers Undo); null hides the delete button. */
+    onDeleteQuestion: ((id: String) -> Unit)? = null,
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     // Scroll the field into view once the keyboard has opened, so it is never hidden behind it.
@@ -140,13 +146,29 @@ fun QuestionSection(
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            Text(
+                                text = answeredOn(turn),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
                             IconButton(onClick = { onCopyAnswer(answer) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
                                     contentDescription = stringResource(R.string.askCopyAnswer)
                                 )
+                            }
+                            val keptId = turn.id
+                            if (onDeleteQuestion != null && keptId != null) {
+                                IconButton(onClick = { onDeleteQuestion(keptId) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.askDeleteQuestion)
+                                    )
+                                }
                             }
                         }
                     }
@@ -240,4 +262,14 @@ fun QuestionSection(
             }
         )
     }
+}
+
+/** The date of a kept answer and who made it, like "Dec 23, 2026 · OpenAI gpt-5"; empty for an answer that is not kept. */
+@Composable
+private fun answeredOn(turn: ChatTurn): String {
+    if (turn.askedAt <= 0L) return ""
+    val context = LocalContext.current
+    val date = DateUtils.formatDateTime(context, turn.askedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_YEAR)
+    val who = listOfNotNull(turn.provider, turn.model).joinToString(" ")
+    return if (who.isBlank()) date else "$date · $who"
 }

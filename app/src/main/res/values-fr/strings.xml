@@ -187,6 +187,8 @@
     <string name="askHint">Posez une question…</string>
     <string name="askSend">Envoyer la question</string>
     <string name="askCopyAnswer">Copier la réponse</string>
+    <string name="askDeleteQuestion">Supprimer la question</string>
+    <string name="askQuestionDeleted">Question supprimée</string>
     <string name="importSummaries">Importer des résumés de vidéos</string>
     <string name="importSummariesDescription">À partir d\'une sauvegarde JSON d\'une autre application. Les vidéos déjà présentes dans votre historique sont ignorées.</string>
     <string name="importingSummaries">Importation…</string>
@@ -475,4 +477,9 @@
     <string name="conversation_share">Partager le résumé et les questions</string>
     <string name="conversation_save">Enregistrer le résumé et les questions en Markdown</string>
     <string name="conversation_copied">Résumé et questions copiés</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d question</item>
+        <item quantity="many">%d questions</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
 </resources>

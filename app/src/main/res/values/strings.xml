@@ -39,6 +39,8 @@
     <string name="askHint">Ask a question…</string>
     <string name="askSend">Send question</string>
     <string name="askCopyAnswer">Copy answer</string>
+    <string name="askDeleteQuestion">Delete question</string>
+    <string name="askQuestionDeleted">Question deleted</string>
     <string name="importSummaries">Import video summaries</string>
     <string name="importSummariesDescription">From a JSON backup of another app. Videos already in your history are skipped.</string>
     <string name="importingSummaries">Importing…</string>
@@ -470,4 +472,8 @@
     <string name="conversation_share">Share summary and questions</string>
     <string name="conversation_save">Save summary and questions as Markdown</string>
     <string name="conversation_copied">Summary and questions copied</string>
+    <plurals name="historyQuestionCount">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
 </resources>

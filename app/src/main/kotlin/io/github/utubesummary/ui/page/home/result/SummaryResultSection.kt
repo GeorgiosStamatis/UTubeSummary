@@ -45,6 +45,7 @@ fun SummaryResultSection(
     onAskQuestion: (String) -> Unit = {},
     onRetryQuestion: (turnIndex: Int) -> Unit = {},
     onCopyAnswer: (String) -> Unit = {},
+    onDeleteQuestion: ((id: String) -> Unit)? = null,
     onCancel: (() -> Unit)? = null,
     /** Loads the transcript of the result (the Transcript chip below the summary); null hides the chip. */
     loadTranscript: (suspend () -> Result<Transcript>)? = null,
@@ -113,6 +114,7 @@ fun SummaryResultSection(
                     onAsk = onAskQuestion,
                     onRetry = onRetryQuestion,
                     onCopyAnswer = onCopyAnswer,
+                    onDeleteQuestion = onDeleteQuestion,
                     exportText = { conversationShareText(summaryShareText(summaryOutput), chatState.turns) },
                     exportTitle = summaryOutput.title,
                     onShowMessage = onShowSnackBar,

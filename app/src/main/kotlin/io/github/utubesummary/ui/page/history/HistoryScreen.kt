@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 import io.github.utubesummary.R
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.SummaryProfile
 import io.github.utubesummary.ui.component.rememberIsWideLayout
 import io.github.utubesummary.ui.page.history.search.HistoryEmptySearchResults
@@ -118,6 +119,7 @@ fun HistoryScreen(
     val clipboard = LocalClipboard.current
     val chatViewModel: HistoryChatViewModel = hiltViewModel<HistoryChatViewModel>()
     val chats by chatViewModel.chats.collectAsState()
+    val questionCounts by viewModel.questionCounts.collectAsState()
     // The question box of an entry that has a source to read again (a link or its own text).
     val chatOf: (HistorySummary?) -> HistoryChat? = { entry ->
         if (entry == null || (entry.sourceLink.isNullOrBlank() && entry.sourceText.isNullOrBlank())) {
@@ -128,6 +130,7 @@ fun HistoryScreen(
                 onAsk = { question -> chatViewModel.ask(entry, question) },
                 onAnswerFromSummary = { turnIndex -> chatViewModel.answerFromSummary(entry, turnIndex) },
                 onRetry = { turnIndex -> chatViewModel.retry(entry, turnIndex) },
+                onDeleteQuestion = { id -> chatViewModel.deleteQuestion(entry, id) },
                 loadTranscript = { chatViewModel.transcriptOf(entry) },
                 isTranscriptAvailable = { chatViewModel.hasTranscript(entry) },
                 onCopyAnswer = { text ->
@@ -139,6 +142,18 @@ fun HistoryScreen(
             )
         }
     }
+    val questionDeletedMessage = stringResource(id = R.string.askQuestionDeleted)
+    val questionUndoMessage = stringResource(id = R.string.undo)
+    LaunchedEffect(chatViewModel) {
+        chatViewModel.deletedQuestions.collect { deleted ->
+            val outcome = snackbarHostState.showSnackbar(
+                message = questionDeletedMessage,
+                actionLabel = questionUndoMessage,
+                duration = SnackbarDuration.Long,
+            )
+            if (outcome == SnackbarResult.ActionPerformed) chatViewModel.undoDeleteQuestion(deleted)
+        }
+    }
     val lazyListState = rememberLazyListState()
 
     // Only the id is saved, so the open entry survives rotation without a large saved state.
@@ -148,6 +163,8 @@ fun HistoryScreen(
         selectedSummary = summary
         selectedId = summary?.id
     }
+    // Let the kept questions of the opened entry come back into its conversation.
+    LaunchedEffect(selectedSummary?.id) { selectedSummary?.let { chatViewModel.open(it) } }
     LaunchedEffect(selectedId) {
         val id = selectedId
         if (id != null && selectedSummary?.id != id) {
@@ -437,6 +454,7 @@ fun HistoryScreen(
 
                                 HistoryItemRow(
                                     summary = summary,
+                                    questionCount = questionCounts[historyEntryKey(summary)] ?: 0,
                                     position = position,
                                     showThumbnails = showThumbnails,
                                     selected = summary.id in selectedIds,

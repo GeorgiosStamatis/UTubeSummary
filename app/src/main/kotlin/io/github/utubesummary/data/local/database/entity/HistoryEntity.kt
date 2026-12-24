@@ -51,4 +51,7 @@ data class HistoryEntity(
     /** What the search compares: title, author and the summaries, lower case and without accents (see `searchText`). */
     @ColumnInfo(defaultValue = "''")
     val searchText: String = "",
+    /** The key of the entry (see `historyEntryKey`), so the questions kept for it can be found; null for an entry without a source. */
+    @ColumnInfo(defaultValue = "NULL")
+    val entryKey: String? = null,
 )

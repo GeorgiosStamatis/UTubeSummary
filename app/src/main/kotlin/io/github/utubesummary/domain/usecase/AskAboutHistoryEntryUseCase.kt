@@ -39,6 +39,9 @@ sealed interface HistoryAnswer {
         val textShortened: Boolean = false,
         /** The estimated tokens of the text sent when it is large ([LARGE_TEXT_TOKENS]); 0 otherwise. */
         val largeTextTokens: Int = 0,
+        /** Who answered (`AIProvider` name and model id), kept with the question. */
+        val provider: String? = null,
+        val model: String? = null,
     ) : HistoryAnswer
 
     /** The text of the entry could not be read again; the summaries can still be used ([ask] with `summaryOnly`). */
@@ -134,6 +137,8 @@ class AskAboutHistoryEntryUseCase @Inject constructor(
                 textCut = textCut,
                 textShortened = asked.shortened,
                 largeTextTokens = asked.sentTokens.takeIf { it > LARGE_TEXT_TOKENS } ?: 0,
+                provider = active.provider.name,
+                model = active.model,
             )
         } catch (e: CancellationException) {
             throw e

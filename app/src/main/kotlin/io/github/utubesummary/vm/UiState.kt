@@ -8,6 +8,7 @@ import io.github.utubesummary.model.LogLevel
 import io.github.utubesummary.model.SummaryProfile
 import io.github.utubesummary.exception.SummaryException
 import io.github.utubesummary.model.HistoryAskPhase
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.model.ImportResult
 import io.github.utubesummary.model.ProviderConfig
@@ -99,7 +100,17 @@ data class ChatTurn(
     val textShortened: Boolean = false,
     /** The text could not be read again, so the answer can be offered from the summaries. */
     val sourceUnavailable: Boolean = false,
+    /** The id of the kept question ([HistoryQuestion.id]); null until the answer is kept. */
+    val id: String? = null,
+    /** When the answer arrived (milliseconds since 1970); 0 for a turn that is not kept. */
+    val askedAt: Long = 0L,
+    /** Who answered (provider name and model id), shown with a kept question. */
+    val provider: String? = null,
+    val model: String? = null,
 )
+
+/** A question deleted from a conversation: the entry it belonged to (a History entry id; empty on Home) and the question. */
+data class DeletedQuestion(val entryId: String, val question: HistoryQuestion)
 
 data class ChatState(
     /** The extracted text is still in memory, so questions can be asked. */

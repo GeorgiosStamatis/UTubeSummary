@@ -18,15 +18,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import io.github.utubesummary.domain.usecase.GetLinkPreviewUseCase
+import io.github.utubesummary.domain.usecase.ContentAnswer
 import io.github.utubesummary.domain.usecase.GetTranscriptUseCase
+import io.github.utubesummary.domain.usecase.KeptQuestions
+import io.github.utubesummary.domain.usecase.NoKeptQuestions
 import io.github.utubesummary.domain.usecase.NoLinkPreview
 import io.github.utubesummary.domain.usecase.NoTranscript
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.LinkPreview
 import io.github.utubesummary.model.Transcript
 import kotlinx.coroutines.launch
@@ -48,6 +55,7 @@ class SummaryViewModel @Inject constructor(
     private val requestRunner: RequestRunner = ScopedRequestRunner(),
     private val getLinkPreview: GetLinkPreviewUseCase = NoLinkPreview,
     private val getTranscript: GetTranscriptUseCase = NoTranscript,
+    private val keptQuestions: KeptQuestions = NoKeptQuestions,
 ) : ViewModel() {
 
     private val _summarizationState = MutableStateFlow(SummarizationState())
@@ -65,6 +73,14 @@ class SummaryViewModel @Inject constructor(
         .distinctUntilChanged()
         .mapLatest { input -> if (input.isBlank()) null else getLinkPreview(input) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(PREVIEW_STOP_TIMEOUT_MILLIS), null)
+
+    /** The key of the History entry of [currentInput], so its questions can be kept; null when it has none. */
+    private var currentEntryKey: String? = null
+
+    private val _deletedQuestions = MutableSharedFlow<DeletedQuestion>(extraBufferCapacity = 1)
+
+    /** A kept question was deleted: the screen offers Undo ([undoDeleteQuestion]). */
+    val deletedQuestions: SharedFlow<DeletedQuestion> = _deletedQuestions.asSharedFlow()
 
     private var currentInput: String? = null
     private var currentProfileId: String? = null
@@ -121,13 +137,60 @@ class SummaryViewModel @Inject constructor(
             }
             result
                 .onSuccess { answer ->
-                    finishLastTurn(answer = answer.text, textShortened = answer.textShortened)
+                    val kept = keep(trimmed, answer)
+                    finishLastTurn(answer = answer.text, textShortened = answer.textShortened, kept = kept)
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
                 }
                 .onFailure { throwable ->
                     AppLog.e(TAG, "Question failed", throwable)
                     finishLastTurn(error = throwable.toSummaryException())
                 }
+        }
+    }
+
+    /** Keeps an answered question with the History entry of the current input; null when it has no entry key. */
+    private suspend fun keep(question: String, answer: ContentAnswer): HistoryQuestion? =
+        currentEntryKey?.let { key ->
+            runCatching {
+                keptQuestions.save(
+                    entryKey = key,
+                    question = question,
+                    answer = answer.text,
+                    provider = answer.provider,
+                    model = answer.model,
+                    fromSummary = false,
+                    shortened = answer.textShortened,
+                    textCut = false,
+                )
+            }.onFailure { AppLog.e(TAG, "The question could not be kept", it) }.getOrNull()
+        }
+
+    /** Shows the kept conversation of [input] (turns that are not kept yet stay at the end). */
+    private suspend fun loadKept(input: String) {
+        val key = keptQuestions.keyOfInput(input)
+        currentEntryKey = key
+        val kept = key?.let { runCatching { keptQuestions.load(it) }.getOrNull() }.orEmpty().map { it.toTurn() }
+        _chatState.update { state -> state.copy(turns = kept + state.turns.filter { it.id == null }) }
+    }
+
+    /** Deletes a kept question; the screen offers Undo through [deletedQuestions]. */
+    fun deleteQuestion(id: String) {
+        viewModelScope.launch {
+            val removed = keptQuestions.delete(id) ?: return@launch
+            _chatState.update { state -> state.copy(turns = state.turns.filterNot { it.id == id }) }
+            _deletedQuestions.tryEmit(DeletedQuestion(entryId = "", question = removed))
+        }
+    }
+
+    /** Puts a deleted question back, in its place in the conversation. */
+    fun undoDeleteQuestion(question: HistoryQuestion) {
+        viewModelScope.launch {
+            keptQuestions.restore(question)
+            if (question.entryKey != currentEntryKey) return@launch
+            _chatState.update { state ->
+                val kept = (state.turns.filter { it.id != null } + question.toTurn()).sortedBy { it.askedAt }
+                state.copy(turns = kept + state.turns.filter { it.id == null })
+            }
         }
     }
 
@@ -162,7 +225,8 @@ class SummaryViewModel @Inject constructor(
             }
             result
                 .onSuccess { answer ->
-                    finishTurn(turnIndex, answer = answer.text, textShortened = answer.textShortened)
+                    val kept = keep(turn.question, answer)
+                    finishTurn(turnIndex, answer = answer.text, textShortened = answer.textShortened, kept = kept)
                     _chatState.update { it.copy(largeTextTokens = answer.largeTextTokens) }
                 }
                 .onFailure { throwable ->
@@ -176,17 +240,27 @@ class SummaryViewModel @Inject constructor(
         answer: String? = null,
         error: SummaryException? = null,
         textShortened: Boolean = false,
-    ) = finishTurn(_chatState.value.turns.lastIndex, answer, error, textShortened)
+        kept: HistoryQuestion? = null,
+    ) = finishTurn(_chatState.value.turns.lastIndex, answer, error, textShortened, kept)
 
     private fun finishTurn(
         turnIndex: Int,
         answer: String? = null,
         error: SummaryException? = null,
         textShortened: Boolean = false,
+        kept: HistoryQuestion? = null,
     ) {
         _chatState.update { state ->
             if (turnIndex !in state.turns.indices) return@update state.copy(isAsking = false)
-            val updated = state.turns[turnIndex].copy(answer = answer, error = error, textShortened = textShortened)
+            val updated = state.turns[turnIndex].copy(
+                answer = answer,
+                error = error,
+                textShortened = textShortened,
+                id = kept?.id,
+                askedAt = kept?.askedAt ?: 0L,
+                provider = kept?.provider,
+                model = kept?.model,
+            )
             state.copy(
                 turns = state.turns.mapIndexed { index, turn -> if (index == turnIndex) updated else turn },
                 isAsking = false,
@@ -195,6 +269,7 @@ class SummaryViewModel @Inject constructor(
     }
 
     private fun resetChat(input: String?) {
+        currentEntryKey = null
         _chatState.value = ChatState(
             canAsk = input != null && askAboutContentUseCase.isAvailable(input)
         )
@@ -232,6 +307,7 @@ class SummaryViewModel @Inject constructor(
         currentProfileId = null
         currentLanguage = null
         resetChat(currentInput)
+        currentInput?.let { shown -> viewModelScope.launch { loadKept(shown) } }
         _summarizationState.update {
             val combinedResults = if (lengthResults.isNotEmpty()) {
                 lengthResults + (output.length to output)
@@ -322,6 +398,8 @@ class SummaryViewModel @Inject constructor(
             }
             result
                 .onSuccess { output ->
+                    // The questions kept for this video or page come back; new ones continue the conversation.
+                    loadKept(text)
                     // The text of this input is now in memory: questions can be asked.
                     _chatState.update { it.copy(canAsk = askAboutContentUseCase.isAvailable(text)) }
                     _summarizationState.update {

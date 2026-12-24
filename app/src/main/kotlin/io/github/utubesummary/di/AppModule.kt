@@ -21,6 +21,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.github.utubesummary.data.AIProviderConfigDao
 import io.github.utubesummary.data.AppDatabase
 import io.github.utubesummary.data.HistoryDao
+import io.github.utubesummary.data.HistoryQuestionDao
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.llm.LLMHandler
 import io.github.utubesummary.llm.LlmGateway
@@ -120,11 +121,34 @@ object AppModule {
             }
         }
 
+        // Questions kept with the History entries: the entry key (filled in for the existing rows at the first
+        // start, see `ensureDeduplicated`) and the table of the questions.
+        val migrationV6 = object : Migration(5, 6) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE history ADD COLUMN entryKey TEXT DEFAULT NULL")
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `history_questions` (`id` TEXT NOT NULL, `entryKey` TEXT NOT NULL, " +
+                        "`question` TEXT NOT NULL, `answer` TEXT NOT NULL, `askedAt` INTEGER NOT NULL, " +
+                        "`provider` TEXT DEFAULT NULL, `model` TEXT DEFAULT NULL, " +
+                        "`fromSummary` INTEGER NOT NULL DEFAULT 0, `shortened` INTEGER NOT NULL DEFAULT 0, " +
+                        "`textCut` INTEGER NOT NULL DEFAULT 0, `searchText` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`))"
+                )
+                connection.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_history_questions_entryKey` ON `history_questions` (`entryKey`)"
+                )
+            }
+        }
+
         // A copy of the database as it was, in case the upgrade goes wrong (it is not in the Android backup).
         copyDatabaseBeforeUpgrade(
             databaseFile = context.getDatabasePath(DATABASE_NAME),
             copyFile = context.noBackupFilesDir.resolve("db_backup").resolve("$DATABASE_NAME.before-upgrade"),
             oldVersion = 4,
+        )
+        copyDatabaseBeforeUpgrade(
+            databaseFile = context.getDatabasePath(DATABASE_NAME),
+            copyFile = context.noBackupFilesDir.resolve("db_backup").resolve("$DATABASE_NAME.before-upgrade"),
+            oldVersion = 5,
         )
 
         return Room.databaseBuilder<AppDatabase>(
@@ -132,7 +156,7 @@ object AppModule {
             DATABASE_NAME
         )
             .setDriver(AndroidSQLiteDriver())
-            .addMigrations(migrationV2, migrationV3, migrationV4, migrationV5)
+            .addMigrations(migrationV2, migrationV3, migrationV4, migrationV5, migrationV6)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = false)
             .build()
     }
@@ -141,6 +165,12 @@ object AppModule {
     @Singleton
     fun provideHistoryDao(appDatabase: AppDatabase): HistoryDao {
         return appDatabase.historyDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoryQuestionDao(appDatabase: AppDatabase): HistoryQuestionDao {
+        return appDatabase.historyQuestionDao()
     }
 
     @Provides

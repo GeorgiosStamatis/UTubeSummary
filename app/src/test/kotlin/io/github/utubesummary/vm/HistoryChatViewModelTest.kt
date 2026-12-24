@@ -1,8 +1,12 @@
 package io.github.utubesummary.vm
 
 import io.github.utubesummary.domain.provider.AppLocaleProvider
+import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.SourceTextStore
 import io.github.utubesummary.domain.usecase.AskAboutHistoryEntryUseCase
+import io.github.utubesummary.domain.usecase.KeptQuestions
+import io.github.utubesummary.domain.usecase.KeptQuestionsImpl
+import io.github.utubesummary.domain.usecase.NoKeptQuestions
 import io.github.utubesummary.llm.AIProvider
 import io.github.utubesummary.llm.LlmGateway
 import io.github.utubesummary.llm.SummarizationOutcome
@@ -10,17 +14,21 @@ import io.github.utubesummary.llm.SummarizationRequest
 import io.github.utubesummary.model.ChatExchange
 import io.github.utubesummary.model.ExtractedContent
 import io.github.utubesummary.model.HistoryLengthResult
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.UserPreferences
+import io.github.utubesummary.testutil.FakeHistoryQuestionRepository
 import io.github.utubesummary.testutil.FakeProviderConfigRepository
 import io.github.utubesummary.testutil.FakeSourceTextArchive
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -94,7 +102,17 @@ class HistoryChatViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(scope: TestScope) = HistoryChatViewModel(
+    private val questions = FakeHistoryQuestionRepository()
+    private var now = 1_000L
+    private val keptQuestions = KeptQuestionsImpl(
+        questions,
+        prefs,
+        object : Clock {
+            override fun nowMillis(): Long = now
+        },
+    )
+
+    private fun viewModel(scope: TestScope, kept: KeptQuestions = NoKeptQuestions) = HistoryChatViewModel(
         AskAboutHistoryEntryUseCase(
             userPreferencesRepository = prefs,
             aiProviderConfigRepository = configs,
@@ -105,7 +123,8 @@ class HistoryChatViewModelTest {
             sourceTextStore = MapStore(),
             sourceTextArchive = FakeSourceTextArchive(),
             ioDispatcher = UnconfinedTestDispatcher(scope.testScheduler),
-        )
+        ),
+        keptQuestions = kept,
     )
 
     private fun entry(id: String, link: String) = HistorySummary(
@@ -251,5 +270,93 @@ class HistoryChatViewModelTest {
         assertNull(turn.answer)
         assertNotNull(turn.error)
         assertTrue(turn.sourceUnavailable)
+    }
+
+    @Test
+    fun `an answered question is kept with its entry`() = runTest {
+        val viewModel = viewModel(this, keptQuestions)
+        now = 7_000L
+
+        viewModel.ask(first, "What is it about?")
+        advanceUntilIdle()
+
+        val turn = viewModel.chats.value.getValue("1").turns.single()
+        val kept = questions.questions.single()
+        assertEquals(turn.id, kept.id)
+        assertEquals(7_000L, turn.askedAt)
+        assertEquals("video:yt:one", kept.entryKey)
+        assertEquals("What is it about?", kept.question)
+        assertEquals("answer to What is it about?", kept.answer)
+        assertEquals("OPENAI", kept.provider)
+        assertEquals("gpt-test", kept.model)
+    }
+
+    @Test
+    fun `a failed question is not kept and an answer from the summary is marked`() = runTest {
+        val viewModel = viewModel(this, keptQuestions)
+        gateway.extractFails = true
+
+        viewModel.ask(first, "Q?")
+        advanceUntilIdle()
+        assertTrue(questions.questions.isEmpty())
+
+        viewModel.answerFromSummary(first, 0)
+        advanceUntilIdle()
+        assertTrue(questions.questions.single().fromSummary)
+    }
+
+    @Test
+    fun `opening an entry brings its kept questions back and new ones continue them`() = runTest {
+        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", "video:yt:one", "old?", "old answer", askedAt = 500L))
+        val viewModel = viewModel(this, keptQuestions)
+
+        viewModel.open(first)
+        advanceUntilIdle()
+        viewModel.ask(first, "new?")
+        advanceUntilIdle()
+
+        val turns = viewModel.chats.value.getValue("1").turns
+        assertEquals(listOf("old?", "new?"), turns.map { it.question })
+        assertEquals(listOf(ChatExchange("old?", "old answer")), gateway.asked.single().second)
+        assertEquals(2, questions.questions.size)
+    }
+
+    @Test
+    fun `the kept questions of another entry do not show up`() = runTest {
+        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", "video:yt:two", "other?", "x", askedAt = 500L))
+        val viewModel = viewModel(this, keptQuestions)
+
+        viewModel.open(first)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.chats.value["1"]?.turns.orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `a deleted question disappears and Undo puts it back in its place`() = runTest {
+        val viewModel = viewModel(this, keptQuestions)
+        now = 1_000L
+        viewModel.ask(first, "one?")
+        advanceUntilIdle()
+        now = 2_000L
+        viewModel.ask(first, "two?")
+        advanceUntilIdle()
+        val firstId = viewModel.chats.value.getValue("1").turns.first().id!!
+        val emitted = mutableListOf<DeletedQuestion>()
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.deletedQuestions.toList(emitted) }
+
+        viewModel.deleteQuestion(first, firstId)
+        advanceUntilIdle()
+
+        assertEquals(listOf("two?"), viewModel.chats.value.getValue("1").turns.map { it.question })
+        assertEquals(1, questions.questions.size)
+        assertEquals(listOf(firstId), emitted.map { it.question.id })
+
+        viewModel.undoDeleteQuestion(emitted.single())
+        advanceUntilIdle()
+
+        assertEquals(listOf("one?", "two?"), viewModel.chats.value.getValue("1").turns.map { it.question })
+        assertEquals(2, questions.questions.size)
+        job.cancel()
     }
 }

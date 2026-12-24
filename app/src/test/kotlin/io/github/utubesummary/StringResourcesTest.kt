@@ -112,4 +112,47 @@ class StringResourcesTest {
 
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
+
+    /** The plurals of a language file: name to quantity to text. */
+    private fun pluralsOf(language: String?): Map<String, Map<String, String>> {
+        val folder = if (language == null) "values" else "values-$language"
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(resDir!!, "$folder/strings.xml"))
+        val plurals = document.getElementsByTagName("plurals")
+        return (0 until plurals.length).map { plurals.item(it) as Element }.associate { element ->
+            val items = element.getElementsByTagName("item")
+            element.getAttribute("name") to (0 until items.length).map { items.item(it) as Element }
+                .associate { it.getAttribute("quantity") to it.textContent }
+        }
+    }
+
+    @Test
+    fun `every language has every plural, each form filled in with the same placeholders`() {
+        assumeTrue(resDir != null, "res folder not found from ${File(".").absolutePath}")
+        val default = pluralsOf(null)
+
+        val problems = languages.flatMap { language ->
+            val plurals = pluralsOf(language)
+            val missing = default.keys - plurals.keys
+            val extra = plurals.keys - default.keys
+            val forms = plurals.flatMap { (name, items) ->
+                val expected = placeholder.findAll(default[name]?.get("other").orEmpty()).map { it.value }.sorted().toList()
+                items.mapNotNull { (quantity, text) ->
+                    val actual = placeholder.findAll(text).map { it.value }.sorted().toList()
+                    when {
+                        "other" !in items -> "$language/$name has no `other` form"
+                        text.isBlank() -> "$language/$name/$quantity is empty"
+                        default[name] != null && actual != expected -> "$language/$name/$quantity: $actual instead of $expected"
+                        Regex("""(?<!\\)'""").containsMatchIn(text) -> "$language/$name/$quantity has an unescaped apostrophe"
+                        else -> null
+                    }
+                }
+            }
+            listOfNotNull(
+                missing.takeIf { it.isNotEmpty() }?.let { "$language lacks plurals ${it.sorted()}" },
+                extra.takeIf { it.isNotEmpty() }?.let { "$language has plurals that English lacks: ${it.sorted()}" },
+            ) + forms.distinct()
+        }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
 }
