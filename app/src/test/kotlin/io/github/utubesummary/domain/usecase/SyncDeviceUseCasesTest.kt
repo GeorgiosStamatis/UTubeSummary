@@ -1,8 +1,10 @@
 package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.model.SyncDeviceProblem
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.syncFileName
+import io.github.utubesummary.testutil.FakeHistoryQuestionRepository
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
@@ -32,16 +34,17 @@ class SyncDeviceUseCasesTest {
     private inner class Device(scope: TestScope, val id: String) {
         val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
         val history = FakeHistoryRepository()
+        val questions = FakeHistoryQuestionRepository()
         val preferences = FakeUserPreferencesRepository()
         val syncNow = SyncNowUseCase(
             preferences,
-            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
-            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher, questions),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher, questions),
             BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
             clock,
         )
         val list = ListSyncDevicesUseCase(folder, preferences, dispatcher)
-        val forget = ForgetSyncDeviceUseCase(history, folder, preferences, syncNow, dispatcher)
+        val forget = ForgetSyncDeviceUseCase(history, folder, preferences, syncNow, dispatcher, questions)
 
         suspend fun turnSyncOn() {
             preferences.setSyncSetup(enabled = true, folderUri = "content://tree", deviceId = id, deviceName = "Device $id")
@@ -161,6 +164,34 @@ class SyncDeviceUseCasesTest {
 
         assertEquals(emptySet<String>(), laptop.links())
         assertEquals(canonical(phone.history.items), canonical(laptop.history.items))
+    }
+
+    @Test
+    fun `the questions the forgotten device had deleted are deleted on the other devices too`() = runTest {
+        val phone = device("phone")
+        val tablet = device("tablet")
+        val laptop = device("laptop")
+        phone.history.items += syncEntry("https://x", syncResult("x", at = 10), id = "px")
+        phone.questions.add(HistoryQuestion("0000000000000001", "link:https://x", "q", "a", askedAt = 500))
+        phone.at(1_000)
+        phone.syncNow()
+        tablet.syncNow()
+        laptop.syncNow()
+        assertEquals(1, laptop.questions.getAll().size)
+
+        // The tablet deletes the question and syncs; the laptop has not synced since.
+        tablet.at(2_000)
+        tablet.questions.now = 2_000
+        tablet.questions.delete("0000000000000001")
+        tablet.syncNow()
+        phone.at(3_000)
+        phone.forget(syncFileName("tablet"))
+        assertEquals(emptyList<HistoryQuestion>(), phone.questions.getAll())
+
+        laptop.at(4_000)
+        laptop.syncNow()
+
+        assertEquals(emptyList<HistoryQuestion>(), laptop.questions.getAll())
     }
 
     @Test

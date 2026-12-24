@@ -4,9 +4,12 @@ import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
 import io.github.utubesummary.model.beforeRestoreFileName
 import io.github.utubesummary.model.beforeRestoreInstant
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.SyncFile
 import io.github.utubesummary.model.SyncOutcome
 import io.github.utubesummary.model.snapshotFileName
+import io.github.utubesummary.model.toHistoryQuestion
+import io.github.utubesummary.testutil.FakeHistoryQuestionRepository
 import io.github.utubesummary.testutil.FakeHistoryRepository
 import io.github.utubesummary.testutil.FakeSyncFolder
 import io.github.utubesummary.testutil.FakeUserPreferencesRepository
@@ -38,15 +41,16 @@ class RestoreSnapshotUseCaseTest {
     private inner class Device(scope: TestScope, val id: String) {
         val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
         val history = FakeHistoryRepository()
+        val questions = FakeHistoryQuestionRepository()
         val preferences = FakeUserPreferencesRepository()
         val syncNow = SyncNowUseCase(
             preferences,
-            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher),
-            SnapshotHistoryUseCase(history, folder, clock, dispatcher),
+            SyncHistoryUseCase(history, preferences, folder, clock, dispatcher, questions),
+            SnapshotHistoryUseCase(history, folder, clock, dispatcher, questions),
             BackupHistoryUseCase(history, FakeSyncFolder(), preferences, clock, dispatcher),
             clock,
         )
-        val restore = RestoreSnapshotUseCase(history, folder, preferences, syncNow, clock, dispatcher)
+        val restore = RestoreSnapshotUseCase(history, folder, preferences, syncNow, clock, dispatcher, questions)
 
         suspend fun turnSyncOn() {
             preferences.setSyncSetup(enabled = true, folderUri = "content://tree", deviceId = id, deviceName = "Device $id")
@@ -120,6 +124,44 @@ class RestoreSnapshotUseCaseTest {
         assertEquals(setOf("https://x", "https://y"), b.links(), "Z is gone and Y is back on the other device too")
         assertEquals(canonical(a.history.items), canonical(b.history.items))
         assertFalse(b.history.items.first { it.sourceLink == "https://x" }.pinned, "the pin of the snapshot wins")
+    }
+
+    @Test
+    fun `a restore brings the questions of the snapshot back on every device and removes the others`() = runTest {
+        val a = device("aaaa")
+        val b = device("bbbb")
+        a.history.items += syncEntry("https://x", syncResult("x1", at = 100), id = "ax")
+        val inSnapshot = HistoryQuestion("0000000000000001", "link:https://x", "question 1", "answer 1", askedAt = 500)
+        a.questions.add(inSnapshot)
+        a.at(1_000)
+        a.syncNow()
+        b.at(1_000)
+        b.syncNow()
+        assertTrue(firstDay in folder.files)
+        assertEquals(listOf(inSnapshot), readSnapshot(firstDay).questions.map { it.toHistoryQuestion() })
+
+        // Afterwards a second question is asked on B and the first one is deleted on A.
+        b.at(2_000)
+        b.questions.add(HistoryQuestion("0000000000000002", "link:https://x", "question 2", "answer 2", askedAt = 2_000))
+        a.at(2_100)
+        a.questions.now = 2_100
+        a.questions.delete("0000000000000001")
+        a.syncNow()
+        b.syncNow()
+        a.syncNow()
+        assertEquals(listOf("question 2"), a.questions.getAll().map { it.question })
+
+        a.at(3_000)
+        assertTrue(a.restore(readSnapshot(firstDay)) is RestoreResult.Restored)
+        b.at(4_000)
+        b.syncNow()
+        a.at(4_100)
+        a.syncNow()
+
+        assertEquals(listOf("question 1"), a.questions.getAll().map { it.question })
+        assertEquals(a.questions.getAll(), b.questions.getAll())
+        val restored = a.questions.getAll().single()
+        assertTrue(restored.id != "0000000000000001" && restored.askedAt > 3_000)
     }
 
     @Test

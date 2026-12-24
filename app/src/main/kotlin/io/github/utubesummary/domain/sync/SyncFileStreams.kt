@@ -1,14 +1,20 @@
 package io.github.utubesummary.domain.sync
 
 import io.github.utubesummary.domain.provider.SyncFolder
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
 import io.github.utubesummary.model.SyncDeletion
 import io.github.utubesummary.model.SyncFooter
 import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.SyncProfile
 import io.github.utubesummary.model.SyncProfileDeletion
+import io.github.utubesummary.model.SyncQuestion
+import io.github.utubesummary.model.SyncQuestionDeletion
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.toSyncEntry
+import io.github.utubesummary.model.toSyncQuestion
+import io.github.utubesummary.model.toSyncQuestionDeletion
 
 /** How many entries are read from the database at a time when a sync file is written. */
 const val SYNC_PAGE_SIZE = 200
@@ -25,6 +31,8 @@ suspend fun writeSyncFile(
     deletions: List<SyncDeletion> = emptyList(),
     profiles: List<SyncProfile> = emptyList(),
     profileDeletions: List<SyncProfileDeletion> = emptyList(),
+    questions: List<SyncQuestion> = emptyList(),
+    questionDeletions: List<SyncQuestionDeletion> = emptyList(),
 ): SyncFooter {
     val writer = SyncFileWriter(out, header)
     repository.forEachSummaryPage(SYNC_PAGE_SIZE) { page ->
@@ -33,6 +41,8 @@ suspend fun writeSyncFile(
     deletions.forEach(writer::deletion)
     profiles.forEach(writer::profile)
     profileDeletions.forEach(writer::profileDeletion)
+    questions.forEach(writer::question)
+    questionDeletions.forEach(writer::questionDeletion)
     return writer.finish()
 }
 
@@ -44,9 +54,26 @@ suspend fun SyncFolder.writeSyncFile(
     deletions: List<SyncDeletion> = emptyList(),
     profiles: List<SyncProfile> = emptyList(),
     profileDeletions: List<SyncProfileDeletion> = emptyList(),
+    questions: List<SyncQuestion> = emptyList(),
+    questionDeletions: List<SyncQuestionDeletion> = emptyList(),
 ): SyncFooter = openWrite(name).bufferedWriter(Charsets.UTF_8).use { out ->
-    writeSyncFile(out, header, repository, deletions, profiles, profileDeletions)
+    writeSyncFile(out, header, repository, deletions, profiles, profileDeletions, questions, questionDeletions)
 }
+
+/** The questions and question deletions a sync file of this device holds, in the order of the file (section 7.4 of the spec). */
+class QuestionLines(
+    val questions: List<SyncQuestion>,
+    val deletions: List<SyncQuestionDeletion>,
+)
+
+/** Reads the kept questions and their remembered deletions for a file; the deletions older than a year are left out. */
+suspend fun HistoryQuestionRepository.syncLines(now: Long): QuestionLines = QuestionLines(
+    questions = getAll().sortedWith(questionFileOrder).map { it.toSyncQuestion() },
+    deletions = getDeletions()
+        .filter { now - it.deletedAt <= HISTORY_DELETION_RETENTION_MILLIS }
+        .sortedBy { it.id }
+        .map { it.toSyncQuestionDeletion() },
+)
 
 /** Reads the sync file [name] of this folder, line by line. */
 suspend fun SyncFolder.readSyncFile(name: String): SyncFileReadResult =

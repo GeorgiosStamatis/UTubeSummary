@@ -2,10 +2,14 @@ package io.github.utubesummary.domain.sync
 
 import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryLengthResult
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.HistorySummary
+import io.github.utubesummary.model.QuestionDeletion
+import io.github.utubesummary.model.canonicalEntryKey
 import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.latestOnly
 import io.github.utubesummary.model.latestResult
+import io.github.utubesummary.model.newQuestionId
 import java.util.IdentityHashMap
 
 /** What a restore changes in this device's History. */
@@ -60,4 +64,30 @@ fun planRestore(current: List<HistorySummary>, snapshot: List<HistorySummary>, n
     val reusedIds = upserts.map { it.id }.toSet()
     val deleteIds = currentByKey.values.flatten().map { it.id }.filter { it !in reusedIds }
     return RestorePlan(upserts, deleteIds, deletions)
+}
+
+/** What a restore changes in the questions of this device. */
+data class QuestionRestorePlan(
+    /** The snapshot's questions, to write: new ids, dated after the restore. */
+    val upserts: List<HistoryQuestion>,
+    /** Ids of the current questions, which the restore removes. */
+    val deleteIds: List<String>,
+    /** Deletions to remember, so the other devices drop the current questions too. */
+    val deletions: List<QuestionDeletion>,
+)
+
+/**
+ * Plans the questions of a restore (the same idea as [planRestore]): every current question is deleted at [now] (a
+ * question deletion is final), and every question of the snapshot is written again with a **new id**, so that an
+ * older deletion of its old id cannot remove it, and a time after [now] in its original order, so the other devices
+ * take it over when they merge. The deletion of the entries at [now] removes what the other devices hold of the old ones.
+ */
+fun planQuestionRestore(current: List<HistoryQuestion>, snapshot: List<HistoryQuestion>, now: Long): QuestionRestorePlan {
+    val deletions = current.map { QuestionDeletion(id = it.id, entryKey = it.entryKey, deletedAt = now) }
+    var stamp = now
+    val upserts = snapshot
+        .map { it.copy(entryKey = canonicalEntryKey(it.entryKey)) }
+        .sortedWith(compareBy<HistoryQuestion>({ it.askedAt }, { it.entryKey }, { it.id }))
+        .map { it.copy(id = newQuestionId(), askedAt = ++stamp) }
+    return QuestionRestorePlan(upserts, current.map { it.id }, deletions)
 }

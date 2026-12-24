@@ -607,8 +607,7 @@ At the end of every History entry (below the summaries, on phones in the sheet, 
 is the same box **Ask about this content**. Each entry has its own conversation. Every answered question is **kept**
 with the entry and shown again whenever you open it (0.12.0); it stays until you delete it with the bin under its
 answer (**Undo** for a few seconds). Deleting the entry deletes its questions too (**Undo** brings both back); removing
-one summary of the entry, **Update** or summarizing again keeps the questions. Questions are stored on the phone only
-for now; the History sync (8.9) does not carry them yet. A question that is waiting or failed is not kept until it is
+one summary of the entry, **Update** or summarizing again keeps the questions. The questions travel with the History sync (8.9) to your other devices (0.13.0). A question that is waiting or failed is not kept until it is
 answered.
 
 1. Open an entry and type your question; tap **Send question**.
@@ -655,7 +654,7 @@ when more than a fifth of its file (or 5 MB) is free space left by deleted entri
 tablets) through a folder of your own cloud drive. It is **off** until you turn it on.
 
 1. On the first device open *Settings → Sync between devices* and read what is written: your History entries with
-   their summaries, links, pasted text and pins, and the entries you deleted. API keys, settings and thumbnails are
+   their summaries, links, pasted text and pins, the **questions you asked about them with the answers** (0.13.0), and the entries you deleted. API keys, settings and thumbnails are
    never written. The files are readable text files (one JSON object per line; the last line shows that the file is complete, so a file that was cut off is skipped and rewritten by its device), and anyone who can open that cloud account can read them. Older versions of the app (before 0.4.0) cannot read them: update every device.
 2. Tap **Turn on**, give the device a name (for example **Phone**; empty uses the phone model) and tap **Choose
    folder**. In the picker open **Google Drive** (OneDrive and Dropbox should work through the same picker but are untested), create or open a folder such as
@@ -674,7 +673,10 @@ tablets) through a folder of your own cloud drive. It is **off** until you turn 
 How devices are merged: entries of the same video, article or text become one entry; the **newest summary** wins
 (whatever its profile, language or length) and the other one is dropped; the latest pin or unpin wins; a
 deletion removes what was made before it (and is remembered for a year), but a summary made afterwards
-brings the entry back.
+brings the entry back. **Questions** (0.13.0) are joined by their id, so a question asked on one device shows under the
+same entry on all devices; deleting one question (the bin under its answer) deletes it everywhere and it never comes
+back; deleting an entry removes the questions asked before the deletion on every device. An older app version
+(before 0.13.0) keeps syncing everything else and simply does not show the questions: update every device to see them.
 
 **Snapshots and Restore.** After a successful sync, once a day, the app also saves a dated copy of your whole History
 in the same folder (`snapshot-YYYY-MM-DD.json`). Only the 3 newest copies are kept; older ones are deleted by the
@@ -684,7 +686,8 @@ happens. **Restore replaces the History of this device with the snapshot, and at
 other devices follow:** entries that are not in the snapshot disappear everywhere. Before it replaces anything the
 app keeps the History you had as **Before a restore** with the date and time of the restore (the list shows these
 first, newest first), so a wrong restore can be undone by restoring that copy; the copies of the last 3 restores are
-kept. Entries that were only on a device that had
+kept. Snapshots hold the questions too: a restore brings back the questions of the snapshot (they get the date of the restore) and
+removes the others. Entries that were only on a device that had
 not synced yet are not lost, and anything made after the restore is kept. Snapshots are plain, readable files like the
 device files: delete any of them in the cloud drive whenever you want.
 

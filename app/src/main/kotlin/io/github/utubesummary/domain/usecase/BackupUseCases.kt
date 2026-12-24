@@ -1,5 +1,7 @@
 package io.github.utubesummary.domain.usecase
 
+import io.github.utubesummary.domain.repository.NoHistoryQuestions
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.provider.BackupFolder
 import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.IoDispatcher
@@ -27,11 +29,12 @@ class BackupHistoryUseCase @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     suspend operator fun invoke(device: SyncDevice): Unit = withContext(ioDispatcher) {
         if (preferences.preferencesFlow.first().syncBackupFolderUri.isBlank()) return@withContext
         try {
-            writeDailySnapshot(backupFolder, historyRepository, device, clock.nowMillis())
+            writeDailySnapshot(backupFolder, historyRepository, device, clock.nowMillis(), questionRepository)
             preferences.setBackupStatus(clock.nowMillis(), error = "")
         } catch (e: CancellationException) {
             throw e

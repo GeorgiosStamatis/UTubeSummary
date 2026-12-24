@@ -1168,6 +1168,29 @@ entries made before 0.12.0), and old entries can get questions.
 **35.9 `P2` Export.** On an entry with kept questions the copy / share / save buttons below the answers export the summary
 with all kept questions.
 
+## 36. Questions in the sync (0.13.0)
+
+Needs two devices with sync on and the same folder (two phones, or a phone and a tablet); both with 0.13.0.
+
+**36.1 `P1` A question travels.** On A ask a question about a video that both devices have; wait a minute or tap **Sync now** on both. On B
+open the entry in History: the question and its answer are there with their date; the list row shows "1 question".
+
+**36.2 `P1` A deleted question.** On B delete that question (**Undo** offered, do not use it); sync both: it is gone on A and does not come back
+after more syncs.
+
+**36.3 `P1` Delete an entry.** Ask two questions on A, sync both, delete the entry on A, sync both: the entry and its questions are gone on B. Ask a
+new question about the same link on B afterwards: it stays after the next syncs.
+
+**36.4 `P2` Undo of an entry delete.** Delete an entry with questions and tap **Undo** at once: entry and questions are back; sync: both devices agree.
+
+**36.5 `P1` Snapshots and restore.** After a sync the day's snapshot holds the questions. Ask one more question on A, then in *Settings → Sync between
+devices → Snapshots* restore the day's snapshot on A: the extra question is gone, the snapshot's questions are there; sync B: it follows.
+
+**36.6 `P2` Older app version.** Put 0.12.x or older on a device in the same folder: it syncs without an error, shows no question (entries, pins and
+deletions of the others still arrive), and the others still have their questions afterwards.
+
+**36.7 `P2` Upgrade.** Install 0.13.0 over 0.12.0 with questions and sync on: the questions are still there; the first sync writes them into the file.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -1180,6 +1203,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | History model and storage: merge by variant, alternatives, remove, pin, escape search, undo restore | `HistoryResultsTest`, `UpdatePlanTest`, `UpdateHistoryEntryUseCaseTest`, `ContentFingerprintTest`, `HistoryRepositoryImplTest` (also merge timestamp), `HistoryMapperTest`, `HistoryLengthResultsConverterTest`, `RemoveHistoryResultUseCaseTest`, `HistoryUseCasesTest`, `HistoryFilterTest` |
 | History view model: search, filters, sort, selection, bulk delete/pin, reopening an entry by id | `HistoryViewModelTest` |
 | Questions kept in History: keys, save, delete + Undo, entry delete + Undo, conversation in History and on Home | `KeptQuestionsTest`, `HistoryChatViewModelTest`, `SummaryViewModelTest`, `StringResourcesTest` (plurals) |
+| Questions in the sync: merge rules, file lines and footer (also for an older reader), two devices, deletion, entry deletion, restore, forgotten device | `QuestionMergeTest`, `SyncFileCodecTest`, `SyncQuestionsTest`, `RestorePlanTest`, `RestoreSnapshotUseCaseTest`, `SyncDeviceUseCasesTest` |
 | Import/export | `VideoSummaryBackupParserTest`, `VideoSummaryBackupWriterTest`, `ImportVideoSummariesUseCaseTest`, `HistoryUseCasesTest` (export) |
 | Providers: URL normalization, called path of self-hosted servers, config use case, connection test requests, model parsing | `ProviderConfigUseCaseTest`, `OpenAiCompatibleEndpointTest`, `ProviderConfigTest`, `ProviderConnectionRequestTest`, `ProviderDialogButtonsTest`, `SettingsViewModelTest` |
 | Errors | `LlmErrorParserTest`, `SummaryExceptionTest`, `BiliBiliHttpFailureTest` |

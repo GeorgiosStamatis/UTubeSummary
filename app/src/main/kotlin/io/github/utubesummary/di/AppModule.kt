@@ -139,6 +139,16 @@ object AppModule {
             }
         }
 
+        // Questions in the sync: the remembered deletions of single questions.
+        val migrationV7 = object : Migration(6, 7) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `history_question_deletions` (`id` TEXT NOT NULL, " +
+                        "`entryKey` TEXT NOT NULL, `deletedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         // A copy of the database as it was, in case the upgrade goes wrong (it is not in the Android backup).
         copyDatabaseBeforeUpgrade(
             databaseFile = context.getDatabasePath(DATABASE_NAME),
@@ -150,13 +160,18 @@ object AppModule {
             copyFile = context.noBackupFilesDir.resolve("db_backup").resolve("$DATABASE_NAME.before-upgrade"),
             oldVersion = 5,
         )
+        copyDatabaseBeforeUpgrade(
+            databaseFile = context.getDatabasePath(DATABASE_NAME),
+            copyFile = context.noBackupFilesDir.resolve("db_backup").resolve("$DATABASE_NAME.before-upgrade"),
+            oldVersion = 6,
+        )
 
         return Room.databaseBuilder<AppDatabase>(
             context,
             DATABASE_NAME
         )
             .setDriver(AndroidSQLiteDriver())
-            .addMigrations(migrationV2, migrationV3, migrationV4, migrationV5, migrationV6)
+            .addMigrations(migrationV2, migrationV3, migrationV4, migrationV5, migrationV6, migrationV7)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = false)
             .build()
     }

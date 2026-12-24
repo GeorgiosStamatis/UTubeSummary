@@ -37,6 +37,8 @@ private const val KEY_ENTRY = "entry"
 private const val KEY_DELETION = "deletion"
 private const val KEY_PROFILE = "profile"
 private const val KEY_PROFILE_DELETION = "profileDeletion"
+private const val KEY_QUESTION = "question"
+private const val KEY_QUESTION_DELETION = "questionDeletion"
 private const val KEY_END = "end"
 
 private val lineJson = Json {
@@ -45,8 +47,8 @@ private val lineJson = Json {
 }
 
 /**
- * Writes a sync file of format 2 one line at a time: a header line, then one line per entry, deletion, profile and
- * profile deletion, then a footer line with the counts and a digest of the lines in between. Nothing is held in
+ * Writes a sync file of format 2 one line at a time: a header line, then one line per entry, deletion, profile,
+ * profile deletion, question and question deletion, then a footer line with the counts and a digest of the lines in between. Nothing is held in
  * memory but the current line, so the History can be written page by page. The digest also covers the device id and
  * name (not the time), so [finish] tells whether the content differs from what was written before.
  */
@@ -56,6 +58,8 @@ class SyncFileWriter(private val out: Appendable, header: SyncHeader) {
     private var deletions = 0
     private var profiles = 0
     private var profileDeletions = 0
+    private var questions = 0
+    private var questionDeletions = 0
 
     init {
         digest.update("${header.deviceId}\n${header.deviceName}\n".toByteArray(Charsets.UTF_8))
@@ -82,9 +86,27 @@ class SyncFileWriter(private val out: Appendable, header: SyncHeader) {
         writeBody(KEY_PROFILE_DELETION, lineJson.encodeToJsonElement(SyncProfileDeletion.serializer(), deletion))
     }
 
+    fun question(question: SyncQuestion) {
+        questions++
+        writeBody(KEY_QUESTION, lineJson.encodeToJsonElement(SyncQuestion.serializer(), question))
+    }
+
+    fun questionDeletion(deletion: SyncQuestionDeletion) {
+        questionDeletions++
+        writeBody(KEY_QUESTION_DELETION, lineJson.encodeToJsonElement(SyncQuestionDeletion.serializer(), deletion))
+    }
+
     /** Writes the last line and returns what it says. */
     fun finish(): SyncFooter {
-        val footer = SyncFooter(entries, deletions, profiles, profileDeletions, digest.digest().toHex())
+        val footer = SyncFooter(
+            entries = entries,
+            deletions = deletions,
+            profiles = profiles,
+            profileDeletions = profileDeletions,
+            questions = questions,
+            questionDeletions = questionDeletions,
+            digest = digest.digest().toHex(),
+        )
         writeRaw(buildJsonObject { put(KEY_END, lineJson.encodeToJsonElement(SyncFooter.serializer(), footer)) }.toString())
         return footer
     }
@@ -131,6 +153,8 @@ object SyncFileCodec {
         file.deletions.forEach(writer::deletion)
         file.profiles.forEach(writer::profile)
         file.profileDeletions.forEach(writer::profileDeletion)
+        file.questions.forEach(writer::question)
+        file.questionDeletions.forEach(writer::questionDeletion)
         writer.finish()
         return text.toString()
     }
@@ -170,6 +194,8 @@ object SyncFileCodec {
         val deletions = mutableListOf<SyncDeletion>()
         val profiles = mutableListOf<SyncProfile>()
         val profileDeletions = mutableListOf<SyncProfileDeletion>()
+        val questions = mutableListOf<SyncQuestion>()
+        val questionDeletions = mutableListOf<SyncQuestionDeletion>()
         var footer: SyncFooter? = null
         var line = reader.readLine()
         while (line != null) {
@@ -191,6 +217,10 @@ object SyncFileCodec {
                         obj[KEY_PROFILE_DELETION]?.let {
                             profileDeletions += lineJson.decodeFromJsonElement(SyncProfileDeletion.serializer(), it)
                         }
+                        obj[KEY_QUESTION]?.let { questions += lineJson.decodeFromJsonElement(SyncQuestion.serializer(), it) }
+                        obj[KEY_QUESTION_DELETION]?.let {
+                            questionDeletions += lineJson.decodeFromJsonElement(SyncQuestionDeletion.serializer(), it)
+                        }
                     }
                     // A line of a kind this version does not know is skipped (but still part of the digest).
                     if (read.isFailure) return SyncFileReadResult.Invalid
@@ -202,6 +232,7 @@ object SyncFileCodec {
         val end = footer ?: return SyncFileReadResult.Invalid
         val complete = end.entries == entries.size && end.deletions == deletions.size &&
             end.profiles == profiles.size && end.profileDeletions == profileDeletions.size &&
+            end.questions == questions.size && end.questionDeletions == questionDeletions.size &&
             (end.digest.isEmpty() || end.digest == digest.digest().toHex())
         if (!complete) return SyncFileReadResult.Invalid
         return SyncFileReadResult.Ok(
@@ -215,6 +246,8 @@ object SyncFileCodec {
                 deletions = deletions,
                 profiles = profiles,
                 profileDeletions = profileDeletions,
+                questions = questions,
+                questionDeletions = questionDeletions,
             )
         )
     }

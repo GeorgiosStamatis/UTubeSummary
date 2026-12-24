@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
+### Added
+
+- The questions you asked (and their answers) now travel with the History sync: ask on one device, read on the others; a deleted question is deleted everywhere, and deleting an entry deletes its questions on every device
+- Snapshots keep the questions; a restore brings back the snapshot's questions
+- The sync protocol (`docs/SYNC_PROTOCOL.md`) describes the new lines; older app versions still sync everything else
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

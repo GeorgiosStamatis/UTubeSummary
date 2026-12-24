@@ -4,6 +4,7 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import io.github.utubesummary.data.local.database.entity.HistoryDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryEntity
+import io.github.utubesummary.data.local.database.entity.HistoryQuestionDeletionEntity
 import io.github.utubesummary.data.local.database.entity.HistoryQuestionEntity
 
 @Database(
@@ -11,9 +12,10 @@ import io.github.utubesummary.data.local.database.entity.HistoryQuestionEntity
         HistoryEntity::class,
         HistoryDeletionEntity::class,
         HistoryQuestionEntity::class,
+        HistoryQuestionDeletionEntity::class,
         AIProviderConfigEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

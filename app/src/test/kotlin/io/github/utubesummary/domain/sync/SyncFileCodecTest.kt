@@ -5,12 +5,16 @@ import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SyncEntry
 import io.github.utubesummary.model.SyncDeletion
 import io.github.utubesummary.model.SyncFile
+import io.github.utubesummary.model.SyncFooter
 import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.SyncProfile
 import io.github.utubesummary.model.SyncProfileDeletion
+import io.github.utubesummary.model.SyncQuestion
+import io.github.utubesummary.model.SyncQuestionDeletion
 import io.github.utubesummary.model.isSyncFileName
 import io.github.utubesummary.model.syncFileDeviceId
 import io.github.utubesummary.model.syncFileName
+import io.github.utubesummary.model.toHistoryQuestion
 import io.github.utubesummary.model.toHistorySummary
 import io.github.utubesummary.model.toSyncEntry
 import io.github.utubesummary.testutil.canonical
@@ -213,5 +217,99 @@ class SyncFileCodecTest {
         assertEquals(null, syncFileDeviceId("history-abc copy.json"))
         assertEquals(null, syncFileDeviceId("history-abc.json.json"))
         assertEquals(null, syncFileDeviceId("history-.json"))
+    }
+
+    private val question = SyncQuestion(
+        id = "0f3a9c2b7d1e4a65",
+        entryKey = "video:yt:dQw4w9WgXcQ",
+        question = "What is the chorus about?",
+        answer = "It promises \u2026",
+        askedAt = 1_780_000_200_000,
+        provider = "OPENAI",
+        model = "gpt-x",
+        fromSummary = true,
+    )
+    private val questionDeletion = SyncQuestionDeletion("aaaaaaaaaaaaaaaa", "video:yt:dQw4w9WgXcQ", 1_780_000_300_000)
+
+    private fun fileWithQuestions() = file(entry.toSyncEntry()).copy(
+        questions = listOf(question),
+        questionDeletions = listOf(questionDeletion),
+    )
+
+    @Test
+    fun `questions and question deletions survive writing and reading`() {
+        val read = (SyncFileCodec.decode(SyncFileCodec.encode(fileWithQuestions())) as SyncFileReadResult.Ok).file
+
+        assertEquals(listOf(question), read.questions)
+        assertEquals(listOf(questionDeletion), read.questionDeletions)
+        assertEquals(1, read.entries.size)
+    }
+
+    @Test
+    fun `the new lines come after the profiles and before the last line, and the footer counts them`() {
+        val lines = SyncFileCodec.encode(fileWithQuestions()).trimEnd().lines()
+
+        assertTrue(lines[2].startsWith("{\"question\":"))
+        assertTrue(lines[3].startsWith("{\"questionDeletion\":"))
+        assertTrue(lines.last().contains("\"questions\":1") && lines.last().contains("\"questionDeletions\":1"))
+    }
+
+    @Test
+    fun `a reader that does not know the question lines still verifies the digest`() {
+        // What the app before 0.13.0 does: it counts only the kinds it knows and digests every line, known or not.
+        val lines = SyncFileCodec.encode(fileWithQuestions()).trimEnd().lines()
+        val body = lines.drop(1).dropLast(1)
+        val header = Json.parseToJsonElement(lines.first()).toString()
+        assertTrue(header.contains("dev1"))
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        digest.update("dev1\nPhone\n".toByteArray())
+        body.forEach { digest.update((it + "\n").toByteArray()) }
+        val expected = digest.digest().joinToString("") { "%02x".format(it) }
+
+        val footer = Json { ignoreUnknownKeys = true }.parseToJsonElement(lines.last())
+        assertTrue(footer.toString().contains(expected))
+        // Only the known kinds are counted by such a reader: one entry, no deletion, no profile.
+        assertEquals(1, body.count { it.startsWith("{\"entry\":") })
+        assertEquals(2, body.count { it.startsWith("{\"question") })
+    }
+
+    @Test
+    fun `a file without question lines has no question counts and reads as before`() {
+        val text = SyncFileCodec.encode(file(entry.toSyncEntry()))
+        val read = (SyncFileCodec.decode(text) as SyncFileReadResult.Ok).file
+
+        assertTrue(read.questions.isEmpty() && read.questionDeletions.isEmpty())
+        assertEquals(SyncFooter(entries = 1, digest = SyncFileCodec.readFooter(java.io.BufferedReader(java.io.StringReader(text)))!!.digest),
+            SyncFileCodec.readFooter(java.io.BufferedReader(java.io.StringReader(text))))
+    }
+
+    @Test
+    fun `a question line that breaks the rules makes the file invalid`() {
+        val lines = SyncFileCodec.encode(fileWithQuestions()).trimEnd().lines().toMutableList()
+        val noAnswer = lines[2].replace("\"answer\":\"It promises \u2026\",", "")
+        val wrongType = lines[2].replace("\"askedAt\":1780000200000", "\"askedAt\":\"yesterday\"")
+        assertNotEquals(lines[2], noAnswer)
+        assertNotEquals(lines[2], wrongType)
+
+        // Their digest does not matter: a line that cannot be read is invalid by itself.
+        for (broken in listOf(noAnswer, wrongType)) {
+            val text = (lines.take(2) + broken + lines.drop(3)).joinToString("\n")
+            assertEquals(SyncFileReadResult.Invalid, SyncFileCodec.decode(text))
+        }
+    }
+
+    @Test
+    fun `a file that lost a question line or has the wrong question count is invalid`() {
+        val lines = SyncFileCodec.encode(fileWithQuestions()).trimEnd().lines()
+
+        assertEquals(SyncFileReadResult.Invalid, SyncFileCodec.decode((lines.take(2) + lines.drop(3)).joinToString("\n")))
+        assertEquals(SyncFileReadResult.Invalid, SyncFileCodec.decode(lines.joinToString("\n").replace("\"questions\":1", "\"questions\":2")))
+    }
+
+    @Test
+    fun `an entry key written by an older version is read as it is now`() {
+        val old = question.copy(entryKey = "link:https://youtu.be/dQw4w9WgXcQ?si=x").toHistoryQuestion()
+
+        assertEquals("video:yt:dQw4w9WgXcQ", old.entryKey)
     }
 }

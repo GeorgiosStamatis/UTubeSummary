@@ -1,6 +1,7 @@
 package io.github.utubesummary.domain.sync
 
 import io.github.utubesummary.model.HistoryDeletion
+import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.testutil.syncEntry
 import io.github.utubesummary.testutil.syncResult
@@ -105,5 +106,33 @@ class RestorePlanTest {
 
         assertTrue(plan.deleteIds.isEmpty())
         assertTrue(plan.deletions.isEmpty())
+    }
+
+    private fun question(id: String, at: Long, entry: String = "video:yt:dQw4w9WgXcQ") =
+        HistoryQuestion(id = id, entryKey = entry, question = "question $id", answer = "answer $id", askedAt = at)
+
+    @Test
+    fun `a restore deletes every current question and brings the snapshot's back with new ids after the restore time`() {
+        val current = listOf(question("0000000000000001", 50), question("0000000000000002", 60))
+        val snapshot = listOf(question("0000000000000002", 70), question("00000000000000aa", 20))
+
+        val plan = planQuestionRestore(current, snapshot, now = 1_000L)
+
+        assertEquals(listOf("0000000000000001", "0000000000000002"), plan.deleteIds)
+        assertEquals(listOf(1_000L, 1_000L), plan.deletions.map { it.deletedAt })
+        assertEquals(current.map { it.id }, plan.deletions.map { it.id })
+        // Same content, original order (by time), dated after the restore, other ids than before.
+        assertEquals(listOf("question 00000000000000aa", "question 0000000000000002"), plan.upserts.map { it.question })
+        assertEquals(listOf(1_001L, 1_002L), plan.upserts.map { it.askedAt })
+        assertTrue(plan.upserts.none { it.id in current.map { c -> c.id } + "00000000000000aa" })
+        assertTrue(plan.upserts.all { Regex("[0-9a-f]{16}").matches(it.id) })
+    }
+
+    @Test
+    fun `a restore of a snapshot without questions only deletes the current ones`() {
+        val plan = planQuestionRestore(listOf(question("0000000000000001", 50)), emptyList(), now = 1_000L)
+
+        assertTrue(plan.upserts.isEmpty())
+        assertEquals(listOf("0000000000000001"), plan.deleteIds)
     }
 }

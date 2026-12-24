@@ -1,5 +1,10 @@
 package io.github.utubesummary.domain.usecase
 
+import io.github.utubesummary.model.toHistoryQuestion
+import io.github.utubesummary.domain.sync.syncLines
+import io.github.utubesummary.domain.sync.planQuestionRestore
+import io.github.utubesummary.domain.repository.NoHistoryQuestions
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.provider.BackupFolder
 import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.IoDispatcher
@@ -44,6 +49,7 @@ class SnapshotHistoryUseCase @Inject constructor(
     private val folder: SyncFolder,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     suspend operator fun invoke(device: SyncDevice): Unit = withContext(ioDispatcher) {
         try {
@@ -56,7 +62,7 @@ class SnapshotHistoryUseCase @Inject constructor(
     }
 
     private suspend fun snapshot(device: SyncDevice) {
-        writeDailySnapshot(folder, historyRepository, device, clock.nowMillis())
+        writeDailySnapshot(folder, historyRepository, device, clock.nowMillis(), questionRepository)
     }
 }
 
@@ -69,13 +75,18 @@ internal suspend fun writeDailySnapshot(
     historyRepository: HistoryRepository,
     device: SyncDevice,
     now: Long,
+    questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     val today = utcDateOf(now)
     val files = folder.list()
     val existing = files.mapNotNull { snapshotDate(it.name) }.toSet()
     if (today !in existing) {
         val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
-        folder.writeSyncFile(snapshotFileName(today), header, historyRepository)
+        val questions = questionRepository.syncLines(now)
+        folder.writeSyncFile(
+            snapshotFileName(today), header, historyRepository,
+            questions = questions.questions, questionDeletions = questions.deletions,
+        )
     }
     val keep = snapshotsToKeep(existing + today)
     existing.filter { it !in keep }.sorted().forEach { folder.delete(snapshotFileName(it)) }
@@ -178,6 +189,7 @@ class RestoreSnapshotUseCase @Inject constructor(
     private val syncNow: SyncNowUseCase,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     suspend operator fun invoke(snapshot: SyncFile): RestoreResult = withContext(ioDispatcher) {
         val prefs = preferences.preferencesFlow.first()
@@ -203,7 +215,11 @@ class RestoreSnapshotUseCase @Inject constructor(
         val now = clock.nowMillis()
         val current = historyRepository.getAllSummaries()
         val header = SyncHeader(deviceId = device.id, deviceName = device.name, writtenAt = now)
-        folder.writeSyncFile(beforeRestoreFileName(Instant.ofEpochMilli(now)), header, historyRepository)
+        val questionLines = questionRepository.syncLines(now)
+        folder.writeSyncFile(
+            beforeRestoreFileName(Instant.ofEpochMilli(now)), header, historyRepository,
+            questions = questionLines.questions, questionDeletions = questionLines.deletions,
+        )
         // Only the newest few copies are kept; failing to delete an old one never stops the restore.
         try {
             beforeRestoreCopiesToDelete(folder.list().map { it.name }).forEach { folder.delete(it) }
@@ -213,5 +229,13 @@ class RestoreSnapshotUseCase @Inject constructor(
 
         val plan = planRestore(current, snapshot.entries.mapNotNull { it.toHistorySummary() }, now)
         historyRepository.restoreHistory(plan.upserts, plan.deleteIds, plan.deletions)
+
+        // The questions follow: the snapshot's come back dated after the restore, the others are deleted.
+        val questionPlan = planQuestionRestore(
+            current = questionRepository.getAll(),
+            snapshot = snapshot.questions.map { it.toHistoryQuestion() },
+            now = now,
+        )
+        questionRepository.applySync(questionPlan.upserts, questionPlan.deleteIds, questionPlan.deletions)
     }
 }

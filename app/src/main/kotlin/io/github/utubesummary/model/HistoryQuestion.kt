@@ -27,6 +27,16 @@ data class HistoryQuestion(
     val textCut: Boolean = false,
 )
 
+/**
+ * A remembered deletion of one question, so it reaches the other devices when History is synced (kept for
+ * [HISTORY_DELETION_RETENTION_MILLIS], like the deletions of entries). A deleted question never comes back.
+ */
+data class QuestionDeletion(
+    val id: String,
+    val entryKey: String,
+    val deletedAt: Long,
+)
+
 private val questionIdRandom = SecureRandom()
 private const val QUESTION_ID_BYTES = 8
 

@@ -3,7 +3,9 @@ package io.github.utubesummary.domain.usecase
 import io.github.utubesummary.domain.provider.Clock
 import io.github.utubesummary.domain.provider.DatabaseMaintenance
 import io.github.utubesummary.domain.provider.IoDispatcher
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.domain.repository.NoHistoryQuestions
 import io.github.utubesummary.model.HISTORY_DELETION_RETENTION_MILLIS
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,9 +24,11 @@ class MaintainStorageUseCase @Inject constructor(
     private val databaseMaintenance: DatabaseMaintenance,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     suspend operator fun invoke() = withContext(ioDispatcher) {
         attempt { historyRepository.pruneDeletions(clock.nowMillis() - HISTORY_DELETION_RETENTION_MILLIS) }
+        attempt { questionRepository.pruneDeletions(clock.nowMillis() - HISTORY_DELETION_RETENTION_MILLIS) }
         sweepSavedTexts()
         attempt { databaseMaintenance.compactIfWorthIt() }
     }

@@ -128,6 +128,12 @@ Acceptance: screenshots or a clear description of each state; tests for the logi
 
 Run the **13-step checklist of protocol 14.2** with the owner and a real phone with UTubeSummary 0.4.0 or newer. Record each step as pass / fail / not done with a sentence. Fix defects (never by changing the contract). Final report: what is **verified**, what is **not**, known limits (protocol 14.3), and the owner's open decisions. **Stop; the feature is done only when the owner says so.**
 
+### Milestone 7: Questions (only when the owner asks for it, after M6 is done; protocol 0.13.0 or newer)
+
+The phones keep the questions asked about an entry and sync them (`SAVED_QUESTIONS.md` is the specification of what the user sees, protocol 4.8, 4.9 and 8 "Merging questions" the contract).
+Deliverables: the `questions` and `questionTombstones` stores (protocol 11.1), reading and writing the two line kinds with the reference module (`toSyncQuestion`, `toSyncQuestionDeletion`, `mergeQuestions`, the new footer counts), the interface of `SAVED_QUESTIONS.md` section 5 (questions under the entry, copy answer, delete with undo, count, search in questions), and the rule that deleting an entry deletes its questions locally **without** question deletions.
+Acceptance: the vectors of protocol 13.2b and 13.3 (scenarios 14 to 20) pass with the module copied unchanged; steps 14 to 16 of protocol 14.2 pass with a phone with 0.13.0 or newer. **Stop and report.**
+
 ## 5. Report after every milestone (use this exact structure)
 
 ```
@@ -193,13 +199,15 @@ I own the add-on and the phone app; my data is real, so when in doubt, ask.
 
 Save as `tools/extract-from-protocol.py` in the add-on repository, run `python3 tools/extract-from-protocol.py docs/SYNC_PROTOCOL.md sync/`.
 It writes `utubesummary-sync.mjs` (the module of protocol 12), `example-device-file.jsonl` (protocol 13.2) and `key-vectors.json`
-(protocol 13.1, rows of `[sourceLink, sourceText, expectedKey]`, `null` = JSON null) so the tests use exactly the contract's data.
+(protocol 13.1, rows of `[sourceLink, sourceText, expectedKey]`, `null` = JSON null) so the tests use exactly the contract's data; and, since protocol 0.13.0,
+`example-device-file-with-questions.jsonl` (protocol 13.2b).
 
 ```python
 #!/usr/bin/env python3
 """Extracts from SYNC_PROTOCOL.md: the reference module, the worked example file and the key vectors.
 Usage: python3 extract-from-protocol.py SYNC_PROTOCOL.md OUTPUT_DIR
-Writes OUTPUT_DIR/utubesummary-sync.mjs, OUTPUT_DIR/example-device-file.jsonl and OUTPUT_DIR/key-vectors.json
+Writes OUTPUT_DIR/utubesummary-sync.mjs, OUTPUT_DIR/example-device-file.jsonl, OUTPUT_DIR/example-device-file-with-questions.jsonl
+and OUTPUT_DIR/key-vectors.json
 so nothing has to be retyped by hand."""
 import json, pathlib, re, sys
 
@@ -212,6 +220,9 @@ module = re.search(r"```js\n(// utubesummary-sync\.mjs.*?)\n```\n\n## 13", doc, 
 
 example = re.search(r"### 13\.2 A complete file.*?```\n(\{\"header\".*?)```", doc, re.S).group(1)
 (out / "example-device-file.jsonl").write_text(example, encoding="utf-8")
+
+with_questions = re.search(r"### 13\.2b A complete file.*?```\n(\{\"header\".*?)```", doc, re.S).group(1)
+(out / "example-device-file-with-questions.jsonl").write_text(with_questions, encoding="utf-8")
 
 table = re.search(r"\| sourceLink \| sourceText \| key \|\n\|---\|---\|---\|\n(.*?)\n\n", doc, re.S).group(1)
 def cell(text):

@@ -34,6 +34,9 @@ data class SyncFile(
     /** The device's custom and edited built-in profiles (not the Default profile). Added after format 1 was written; older files have none. */
     val profiles: List<SyncProfile> = emptyList(),
     val profileDeletions: List<SyncProfileDeletion> = emptyList(),
+    /** The questions kept with the entries (0.13.0). Older files have none; an older reader skips the lines. */
+    val questions: List<SyncQuestion> = emptyList(),
+    val questionDeletions: List<SyncQuestionDeletion> = emptyList(),
 )
 
 /** The first line of a sync file of format 2. */
@@ -56,6 +59,9 @@ data class SyncFooter(
     val deletions: Int = 0,
     val profiles: Int = 0,
     val profileDeletions: Int = 0,
+    /** The number of `question` and `questionDeletion` lines (0.13.0); an older file has none, which counts as 0. */
+    val questions: Int = 0,
+    val questionDeletions: Int = 0,
     val digest: String = "",
 )
 
@@ -71,6 +77,29 @@ data class SyncProfile(
 @Serializable
 data class SyncProfileDeletion(
     val id: String,
+    val deletedAt: Long,
+)
+
+/** One question with its answer (docs/SAVED_QUESTIONS.md, section 7.1). */
+@Serializable
+data class SyncQuestion(
+    val id: String,
+    val entryKey: String,
+    val question: String,
+    val answer: String,
+    val askedAt: Long,
+    val provider: String? = null,
+    val model: String? = null,
+    val fromSummary: Boolean = false,
+    val shortened: Boolean = false,
+    val textCut: Boolean = false,
+)
+
+/** A question deleted by the user (section 7.2). */
+@Serializable
+data class SyncQuestionDeletion(
+    val id: String,
+    val entryKey: String,
     val deletedAt: Long,
 )
 
@@ -259,3 +288,35 @@ fun SyncProfile.toProfileEntry() = ProfileEntry(id, name, basePrompt, structured
 fun ProfileDeletion.toSyncProfileDeletion() = SyncProfileDeletion(id, deletedAt)
 
 fun SyncProfileDeletion.toProfileDeletion() = ProfileDeletion(id, deletedAt)
+
+/** A kept question as written in a sync file; the entry key is written as this device knows it. */
+fun HistoryQuestion.toSyncQuestion() = SyncQuestion(
+    id = id,
+    entryKey = entryKey,
+    question = question,
+    answer = answer,
+    askedAt = askedAt,
+    provider = provider,
+    model = model,
+    fromSummary = fromSummary,
+    shortened = shortened,
+    textCut = textCut,
+)
+
+/** The question as this device keeps it; an entry key written by an older version is read as it is now. */
+fun SyncQuestion.toHistoryQuestion() = HistoryQuestion(
+    id = id,
+    entryKey = canonicalEntryKey(entryKey),
+    question = question,
+    answer = answer,
+    askedAt = askedAt,
+    provider = provider,
+    model = model,
+    fromSummary = fromSummary,
+    shortened = shortened,
+    textCut = textCut,
+)
+
+fun QuestionDeletion.toSyncQuestionDeletion() = SyncQuestionDeletion(id, entryKey, deletedAt)
+
+fun SyncQuestionDeletion.toQuestionDeletion() = QuestionDeletion(id, canonicalEntryKey(entryKey), deletedAt)

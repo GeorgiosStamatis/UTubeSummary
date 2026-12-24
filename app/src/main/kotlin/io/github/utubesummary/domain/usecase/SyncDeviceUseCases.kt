@@ -2,7 +2,9 @@ package io.github.utubesummary.domain.usecase
 
 import io.github.utubesummary.domain.provider.IoDispatcher
 import io.github.utubesummary.domain.provider.SyncFolder
+import io.github.utubesummary.domain.repository.HistoryQuestionRepository
 import io.github.utubesummary.domain.repository.HistoryRepository
+import io.github.utubesummary.domain.repository.NoHistoryQuestions
 import io.github.utubesummary.domain.repository.UserPreferencesRepository
 import io.github.utubesummary.domain.sync.SyncFileCodec
 import io.github.utubesummary.domain.sync.SyncFileReadResult
@@ -13,6 +15,7 @@ import io.github.utubesummary.model.isSyncFileName
 import io.github.utubesummary.model.syncFileDeviceId
 import io.github.utubesummary.model.syncFileName
 import io.github.utubesummary.model.toHistoryDeletion
+import io.github.utubesummary.model.toQuestionDeletion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
@@ -97,6 +100,7 @@ class ForgetSyncDeviceUseCase @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val syncNow: SyncNowUseCase,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val questionRepository: HistoryQuestionRepository = NoHistoryQuestions,
 ) {
     suspend operator fun invoke(fileName: String): ForgetDeviceResult = withContext(ioDispatcher) {
         val prefs = preferences.preferencesFlow.first()
@@ -127,6 +131,7 @@ class ForgetSyncDeviceUseCase @Inject constructor(
         val read = SyncFileCodec.decode(folder.read(fileName))
         if (read is SyncFileReadResult.Ok) {
             historyRepository.recordDeletions(read.file.deletions.map { it.toHistoryDeletion() })
+            questionRepository.recordDeletions(read.file.questionDeletions.map { it.toQuestionDeletion() })
         }
 
         // 3. Delete the file, then write this device's file with what was taken over.

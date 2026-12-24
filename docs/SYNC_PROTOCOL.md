@@ -2,8 +2,9 @@
 
 **For:** the developer (or AI agent) of another application that wants to share its summaries with the
 UTubeSummary Android app through a shared cloud folder, here the Chrome add-on.
-**Describes:** sync file format **2** as written by UTubeSummary **0.8.1** (format 2 exists since 0.4.0; every phone
-with 0.4.0 or newer reads it). This document is the contract. It was written from the app's source and every example,
+**Describes:** sync file format **2** as written by UTubeSummary **0.13.0** (format 2 exists since 0.4.0; every phone
+with 0.4.0 or newer reads it; the **question** lines of section 4.8 and 4.9 exist since 0.13.0 and are skipped by
+older readers, see 4.7). This document is the contract. It was written from the app's source and every example,
 test vector and the reference code in it was run (see section 14).
 **How to build it:** see `ADDON_AGENT_BRIEF.md` (milestones, rules, report format); hand both files to the agent.
 **Words:** MUST / MUST NOT / SHOULD / MAY have their usual meaning. "The phone" is the Android app, "a device" is any
@@ -15,7 +16,8 @@ participant (a phone, the add-on in one browser profile).
 
 - A **folder** (here a Google Drive folder) holds one file per device: `history-<deviceId>.json`.
 - **Every device writes only its own file and never changes another device's file.** Each file holds the whole History
-  of that device (after it merged everything it knows), plus tombstones ("deletion records") and the summary profiles.
+  of that device (after it merged everything it knows), plus tombstones ("deletion records"), the summary profiles and
+  the **questions** the user asked about the entries (with their answers).
 - To sync, a device **reads the other devices' files**, **merges** them with its own History using fixed rules,
   keeps the result locally and **rewrites its own file** if (and only if) the content changed.
 - The merge is a **union**: an entry that is missing in some file is **not** a deletion. Things are removed only by an
@@ -34,8 +36,8 @@ the add-on's file after merging it).
 
 These were decided with the owner; the add-on MUST follow them.
 
-1. **Two-way sync**, all entry types (`VIDEO`, `ARTICLE`, `DOCUMENT` (documents and images), `TEXT`; see 5.3), and the
-   summary profiles.
+1. **Two-way sync**, all entry types (`VIDEO`, `ARTICLE`, `DOCUMENT` (documents and images), `TEXT`; see 5.3), the
+   summary profiles and the **questions** kept with the entries (4.8, 4.9; specification: `SAVED_QUESTIONS.md`).
 2. The add-on is **one device per browser profile**: its own random id, made once and kept (section 3).
 3. **Format 2 exactly as described here.** The add-on MUST NOT invent a format 3 or change the header `app`.
 4. **Transport:** the local folder of **Google Drive for desktop**, opened with Chrome's **File System Access API**
@@ -47,6 +49,9 @@ These were decided with the owner; the add-on MUST follow them.
 7. Sync **triggers**: browser start, about 60 s after a local change, every 15 minutes while folder access is granted,
    and a "Sync now" button.
 8. Deletions are **tombstones** kept 365 days; a newer summary revives a deleted entry.
+9. **Questions** are kept with their entry, are never edited, are deleted one by one by id (`questionDeletion`) and
+   disappear with their entry (8, "Merging questions"). An add-on that does not implement questions MAY ignore the
+   `question` and `questionDeletion` lines it reads and write none (like profiles, 4.5): the phones keep theirs.
 
 
 ## 3. The folder and the files
@@ -76,7 +81,7 @@ so changing it makes the next sync rewrite the file (this is intended).
 
 The file is UTF-8 text. **One JSON object per line**, lines end with `\n` (a reader also accepts `\r\n`). Each line is an
 object with **exactly one key** that tells its kind. The order is: `header`, then `entry` lines, `deletion` lines,
-`profile` lines, `profileDeletion` lines, then the footer `end`. (A reader accepts the body kinds in any order; write
+`profile` lines, `profileDeletion` lines, `question` lines, `questionDeletion` lines, then the footer `end`. (A reader accepts the body kinds in any order; write
 them in this order.) Blank lines are ignored. Numbers are **integers**; all times are **milliseconds since 1970-01-01
 UTC** (`Date.now()`). Unknown extra keys inside an object are ignored by readers, so a writer SHOULD NOT add any.
 
@@ -175,10 +180,11 @@ none: a profile that is missing in a file is **not** a deletion, the phones keep
 ### 4.6 `end` (the footer, last line)
 
 ```json
-{"end":{"entries":1,"deletions":1,"profiles":1,"profileDeletions":1,"digest":"aa4d3d82…"}}
+{"end":{"entries":1,"deletions":1,"profiles":1,"profileDeletions":1,"questions":1,"questionDeletions":1,"digest":"644c5157…"}}
 ```
 
-`entries`, `deletions`, `profiles`, `profileDeletions` are the **numbers of lines of each kind** in the file;
+`entries`, `deletions`, `profiles`, `profileDeletions`, `questions`, `questionDeletions` are the **numbers of lines of each kind** in the file
+(`questions` and `questionDeletions` exist since 0.13.0; a footer without them counts as 0, and a reader that does not know them ignores them);
 `digest` is the checksum of section 7. The footer is **required**: a file without it, with wrong counts or with a wrong
 digest is "invalid": every reader skips it and tries again at the next sync (nothing is lost).
 
@@ -190,6 +196,8 @@ for that phone** (it shows "unreadable file" and ignores all of the add-on's cha
 - a **required field is missing** or a field has the **wrong JSON type** (a number where a string is required, a
   string where a number is required, `null` where `null` is not allowed, an object instead of an array);
 - a **non-integer number** (`1.5`, `1e3`, `NaN`) in a field that is an integer; always use integers for times;
+- a **question** line without `id`, `entryKey`, `question`, `answer` or `askedAt`, with a `null` or non-boolean flag
+  (`fromSummary`, `shortened`, `textCut`), or a `questionDeletion` line without `id`, `entryKey` or `deletedAt` (4.8, 4.9);
 - a line that is not a JSON object, or text after the footer;
 - a missing or wrong footer or checksum.
 
@@ -197,6 +205,45 @@ Not fatal: an unknown **kind** of line (skipped, but still counted in the checks
 `type`/`length` in an entry (that entry is skipped), an unknown `subtype` (read as none).
 
 **The reference code in section 12 refuses to write data that would break these rules; keep that behaviour.**
+
+**Old readers and the question lines (verified).** The phone before 0.13.0 and the previous reference code read a file with
+`question` and `questionDeletion` lines as follows: the lines are of an unknown kind, so they are skipped but are part of the
+digest (section 7); the four counts they check (`entries`, `deletions`, `profiles`, `profileDeletions`) are right; the two new
+footer keys are ignored. So such a file is read completely except for the questions, and no error is shown.
+
+### 4.8 `question` (one per kept question, since 0.13.0)
+
+```json
+{"question":{"id":"0f3a9c2b7d1e4a65","entryKey":"video:yt:dQw4w9WgXcQ","question":"What is the chorus about?","answer":"It promises …","askedAt":1780000200000,"provider":"OPENAI","model":"gpt-x","fromSummary":false,"shortened":false,"textCut":false}}
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | **yes** | 16 lowercase hexadecimal characters, made once by the device that asked (random); never changes. |
+| `entryKey` | string | **yes** | The entry (section 6) the question belongs to. A reader re-computes it with `canonicalEntryKey` (6.6). |
+| `question` | string | **yes** | The question as asked (trimmed). |
+| `answer` | string | **yes** | The answer, Markdown. |
+| `askedAt` | integer ms | **yes** | When the answer arrived. Orders the conversation (oldest first) and is compared with entry tombstones (8). |
+| `provider`, `model` | string or `null` | no (`null`) | Who answered; display only. |
+| `fromSummary` | boolean | no (`false`) | Answered from the stored summaries only. |
+| `shortened` | boolean | no (`false`) | The text was shortened to fit the model's context window. |
+| `textCut` | boolean | no (`false`) | The saved text had reached its size limit. |
+
+A question is **never edited** after it was written. Only answered questions exist: a question that failed or was cancelled is not kept.
+
+### 4.9 `questionDeletion` (one per question the user deleted, since 0.13.0)
+
+```json
+{"questionDeletion":{"id":"0f3a9c2b7d1e4a65","entryKey":"video:yt:dQw4w9WgXcQ","deletedAt":1780000300000}}
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | **yes** | The deleted question. |
+| `entryKey` | string | **yes** | Its entry, as in 4.8. |
+| `deletedAt` | integer ms | **yes** | When. Kept for **365 days**, like tombstones (4.4). A deleted question never comes back, whatever its `askedAt`. |
+
+Deleting a whole entry writes **no** question deletions: the entry tombstone (4.4) removes the questions asked before it (8).
 
 
 ## 5. Creating and changing entries in the add-on
@@ -243,6 +290,9 @@ and is simply absent from the add-on's file; that is safe, see section 8.
 | Summarize / re-summarize a source | New result with `createdOn = now`; the old result is replaced in the file entry | the entry with the new result: it **wins** on every device |
 | Delete an entry | Remove it; add a tombstone `{entryKey, variantKey:"", deletedAt: now}` | the tombstone; the other devices remove the entry (everything made at or before `deletedAt`) |
 | Delete one summary variant | Remove it; tombstone with its `variantKey` (6.5) | the tombstone; newer summaries survive |
+| Ask a question about an entry and get an answer | Keep `{id, entryKey, question, answer, askedAt: now, …}` (4.8); only answered questions are kept | the `question` line |
+| Delete one question | Remove it; add `{id, entryKey, deletedAt: now}` (4.9) | the `questionDeletion` line; the question disappears on every device and never comes back |
+| Delete an entry | (as above) also remove its questions, **without** question deletions | the entry tombstone only: every device removes the questions of that entry asked at or before `deletedAt` |
 | Pin / unpin | `pinned`, `pinnedAt = now` | the latest `pinnedAt` wins, on a tie a pin wins |
 | Change a title or author by hand | **Not synced as such**: titles come from the copy that holds the newest result. To propagate, make a new result (a new summary) | – |
 | Edit a summary text | Same: a changed text only travels with a **newer `createdOn`** (the phone cannot see an edit, it compares times) | the edited result with `createdOn = now` |
@@ -353,6 +403,7 @@ then, for every body line in file order (every line between the header and the f
 - Because the digest depends on the line **order**, writers MUST emit the lines in a **deterministic order**: entries sorted
   by entry key, tombstones sorted by (`entryKey`, `variantKey`), profiles and profile tombstones sorted by `id` (UTF-16 order).
   Otherwise an unchanged History produces a different footer at every sync and the file is rewritten (and uploaded) each time.
+  Questions come after the profile tombstones: `question` lines sorted by (`entryKey`, `askedAt`, `id`), then `questionDeletion` lines sorted by `id`.
 
 ## 8. Merging
 
@@ -403,6 +454,26 @@ the result again with the same inputs changes nothing. Three devices that exchan
 4. Profiles already on this device keep their place; new ones come after, ordered by `updatedAt`, then `id`.
 5. A deletion record is kept only while no later edit has overtaken it.
 
+**Merging questions** (`mergeQuestions` in the reference code). Run it **after** `mergeHistory`, with the same tombstones and the set of
+entry keys the device has after that merge:
+1. **Union by `id`** of the local questions and all questions read from the other files (re-compute every `entryKey` with `canonicalEntryKey`).
+   If two copies of one id differ (they should not), the one with the larger `askedAt` wins, then the larger `answer` (UTF-16 order), then the
+   remaining fields in the order of `compareQuestions`, so that every device picks the same copy.
+2. **Question deletions:** union of this device's and all files' `questionDeletion` lines; per `id` keep the largest `deletedAt`; forget those older than
+   365 days. A question that has a deletion is removed, whatever its `askedAt`: a question cannot be edited, so a deletion is final.
+3. **Entry tombstones** (`variantKey ""`, section 8 step 1) also remove every question of that `entryKey` whose `askedAt` is **at or before** the
+   cut-off; a question asked later survives, like a newer summary. Tombstones with a `variantKey` do not touch questions.
+4. A question whose entry this device does not have (and no tombstone removed it) is **kept and written, but not shown**: its entry may arrive
+   later. It is dropped when it is older than 365 days (by `askedAt`) and its entry still has not arrived.
+5. The outcome does not depend on the order of the remote files, and merging it again changes nothing.
+The device writes **every question it holds** (its own and those it read) and every question deletion of the last 365 days, so the questions of a
+device survive when that device is forgotten. A device that wants to forget its questions deletes them one by one (4.9), or deletes the entry (8).
+
+**Restore (phones only).** When the user restores a snapshot, the phone deletes all its current questions with question deletions at the restore
+time and writes the snapshot's questions again with **new ids** and an `askedAt` after the restore time (in their old order), together with the entry
+tombstones the restore already writes. A new id means an older deletion of the old id cannot remove a restored question. An add-on does not write
+snapshots and needs nothing special: it reads these lines like any others.
+
 **Tombstones the add-on stores.** The add-on SHOULD keep every tombstone it reads (union, largest `deletedAt` per target,
 dropping those older than 365 days) and write all of them in its own file. The phones write only their own tombstones, but
 their merge also uses the ones it reads, so repeating them is harmless and it keeps a deletion alive when the device that made
@@ -422,14 +493,16 @@ after 4 minutes (the phone does the same) and show the error.
    - read the text, `decodeSyncFile(text)`: `invalid` → skip, notice "unreadable file" (it is probably half-written; the next sync reads it again);
      `tooNew` → skip, notice "update the add-on"; `ok` → check that `file.deviceId` equals the id in the file name, else skip as a copy;
    - if `file.writtenAt` is more than 10 minutes after `Date.now()`, remember a notice "the clock of <deviceName> is ahead" (do not reject the file);
-   - collect its entries (drop those marked `unreadable`), tombstones and profiles. Compute `key` for every entry (`historyEntryKey`).
+   - collect its entries (drop those marked `unreadable`), tombstones, profiles, questions and question deletions. Compute `key` for every entry (`historyEntryKey`).
    - If **reading fails** (an I/O error, permission lost): **stop, change nothing**, report the error.
    - Reading a file that Google Drive for desktop has not downloaded yet may take a while; show progress, honor the 4-minute limit.
 4. **Tombstones:** union of the stored tombstones and the ones just read; drop stored ones older than 365 days.
-5. **Consolidate, then merge.** First fold local records that share one key (11.5, `consolidateLocalDuplicates`; `mergeHistory` would silently drop the local-only data of all but the first), then `mergeHistory(oneRecordPerKey, remoteEntryLists, tombstones)` (section 8).
+5. **Consolidate, then merge** (entries, then questions). First fold local records that share one key (11.5, `consolidateLocalDuplicates`; `mergeHistory` would silently drop the local-only data of all but the first), then `mergeHistory(oneRecordPerKey, remoteEntryLists, tombstones)` (section 8).
 6. **Apply** the merged entries to the local store in **one transaction** (replace the entries of the affected keys, delete removed ones),
-   and the merged profiles. The add-on's own older local summaries (5.1) are not touched.
-7. **Build own file:** all entries that have a key (merged, including the read-only types, 5.3), all tombstones, all profiles.
+   and the merged profiles. The add-on's own older local summaries (5.1) are not touched. Then merge the questions with `mergeQuestions`
+   (section 8) using the merged entry keys, and store the result (replace the questions, record the question deletions).
+7. **Build own file:** all entries that have a key (merged, including the read-only types, 5.3), all tombstones, all profiles, all questions and the
+   question deletions of the last 365 days.
    Lines in the deterministic order of section 7. `deviceId`/`deviceName` from the device settings, `writtenAt = Date.now()`.
 8. **Rewrite only when needed:** read the footer of your current file (`readFooter`); if the new footer (counts and digest) is
    identical, **do not write** (a sync without changes writes nothing and uploads nothing). Otherwise write the whole file in
@@ -512,6 +585,8 @@ recommendation that fits the rules above.
 | `tombstones` | `[entryKey, variantKey]` | `{entryKey, variantKey, deletedAt}` (largest `deletedAt` wins) |
 | `profiles` | `id` | `{id, name, basePrompt, structuredOutput, updatedAt}` |
 | `profileTombstones` | `id` | `{id, deletedAt}` |
+| `questions` | `id` | the question exactly in the shape of 4.8; **non-unique index on `entryKey`** (to show an entry's conversation) |
+| `questionTombstones` | `id` | `{id, entryKey, deletedAt}` (largest `deletedAt` wins) |
 | `meta` | name | `deviceId`, `deviceName`, `folderHandle`, `lastFooter` (counts + digest of the file as last written), `lastSync` (time, error, notices), `failures` |
 
 The add-on MAY keep its own extra fields (they stay out of the file; the writer builds each line from the known fields only).
@@ -566,8 +641,9 @@ silently loses the local-only data of all but the first (checked). `consolidateL
 
 Plain ES module, no dependencies, works in a browser, a service worker and Node 20+ (Web Crypto). It implements:
 `sha256Hex`, `contentFingerprint`, `parseUri`, `youtubeVideoId`, `canonicalLinkKey`, `historyEntryKey`, `canonicalEntryKey`, `variantKey`,
-`toSyncEntry`/`toSyncResult` (strict writer-side validation), `encodeSyncFile` (deterministic order, footer, checksum), `readFooter`,
-`decodeSyncFile` (every rule of 4.7, also the legacy format 1), `compareResults`, `consolidateLocalDuplicates` (11.5), `mergeHistory` and `mergeProfiles`.
+`toSyncEntry`/`toSyncResult`/`toSyncQuestion`/`toSyncQuestionDeletion` (strict writer-side validation), `encodeSyncFile` (deterministic order, footer, checksum),
+`readFooter`, `decodeSyncFile` (every rule of 4.7, also the legacy format 1), `compareResults`, `consolidateLocalDuplicates` (11.5), `mergeHistory`, `mergeProfiles`,
+`compareQuestions` and `mergeQuestions`.
 It is the file that was run against all vectors of section 13. Copy it as it is into the add-on (for example `sync/utubesummary-sync.mjs`).
 
 How the pieces fit (the entries passed to `mergeHistory` need a `key`):
@@ -583,18 +659,21 @@ const r = await S.decodeSyncFile(text);
 if (r.status === "ok") {
   const entries = [];
   for (const e of r.file.entries.filter((e) => !e.unreadable)) entries.push({ ...e, key: await S.historyEntryKey(e.sourceLink, e.sourceText) });
-  // r.file.deletions, r.file.profiles, r.file.profileDeletions, r.file.deviceId, r.file.writtenAt ...
+  // r.file.deletions, r.file.profiles, r.file.profileDeletions, r.file.questions, r.file.questionDeletions, r.file.deviceId, r.file.writtenAt ...
 }
 
 // merging: first make sure there is at most one local record per key (11.5), then merge
 const { entries: oneEach, aliases } = S.consolidateLocalDuplicates(localEntries);
 const { entries: merged, added, removed } = S.mergeHistory(oneEach, remoteEntryLists, allTombstones);
+// then the questions, with the keys of the merged entries
+const presentKeys = new Set(merged.filter((e) => e.key).map((e) => e.key));
+const { questions, deletions: questionDeletions } = S.mergeQuestions(localQuestions, remoteQuestionLists, allQuestionDeletions, allTombstones, presentKeys, Date.now());
 
 // writing the own file (entries sorted by key, only those with a key)
 const { text: fileText, footer } = await S.encodeSyncFile({
   deviceId, deviceName, writtenAt: Date.now(),
   entries: merged.filter((e) => e.key).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)),
-  deletions: tombstones, profiles, profileDeletions,
+  deletions: tombstones, profiles, profileDeletions, questions, questionDeletions,
 });
 // write only if the footer differs from S.readFooter(currentOwnFileText)
 ```
@@ -814,6 +893,34 @@ const toSyncProfile = (p) => ({
 });
 const toSyncProfileDeletion = (d) => ({ id: d.id, deletedAt: d.deletedAt });
 
+/** The exact object for a kept question (4.8); throws when something would make the file unreadable. */
+export function toSyncQuestion(q) {
+  const out = {
+    id: q.id,
+    entryKey: q.entryKey,
+    question: q.question,
+    answer: q.answer,
+    askedAt: q.askedAt,
+    provider: q.provider ?? null,
+    model: q.model ?? null,
+    fromSummary: q.fromSummary ?? false,
+    shortened: q.shortened ?? false,
+    textCut: q.textCut ?? false,
+  };
+  if (!isStr(out.id) || !isStr(out.entryKey) || !isStr(out.question) || !isStr(out.answer)) fail("question: id, entryKey, question and answer must be strings");
+  if (!isInt(out.askedAt)) fail("question.askedAt must be an integer (milliseconds)");
+  if (!isStrOrNull(out.provider) || !isStrOrNull(out.model)) fail("question.provider/model");
+  if (typeof out.fromSummary !== "boolean" || typeof out.shortened !== "boolean" || typeof out.textCut !== "boolean") fail("question flags must be boolean");
+  return out;
+}
+
+/** The exact object for a deleted question (4.9). */
+export function toSyncQuestionDeletion(d) {
+  const out = { id: d.id, entryKey: d.entryKey, deletedAt: d.deletedAt };
+  if (!isStr(out.id) || !isStr(out.entryKey) || !isInt(out.deletedAt)) fail("questionDeletion: id and entryKey must be strings, deletedAt an integer");
+  return out;
+}
+
 const byText = (f) => (a, b) => (f(a) < f(b) ? -1 : f(a) > f(b) ? 1 : 0);
 
 /**
@@ -821,7 +928,7 @@ const byText = (f) => (a, b) => (f(a) < f(b) ? -1 : f(a) > f(b) ? 1 : 0);
  * deletions are sorted by (entryKey, variantKey), profiles and profile deletions by id, so that unchanged data
  * gives an unchanged footer. Returns { text, footer }.
  */
-export async function encodeSyncFile({ deviceId, deviceName, writtenAt, entries = [], deletions = [], profiles = [], profileDeletions = [] }) {
+export async function encodeSyncFile({ deviceId, deviceName, writtenAt, entries = [], deletions = [], profiles = [], profileDeletions = [], questions = [], questionDeletions = [] }) {
   if (!/^[A-Za-z0-9]+$/.test(deviceId)) fail("device id");
   if (!isStr(deviceName) || !isInt(writtenAt)) fail("device name / writtenAt");
   const header = { app: APP, format: FORMAT, deviceId, deviceName, writtenAt };
@@ -834,8 +941,15 @@ export async function encodeSyncFile({ deviceId, deviceName, writtenAt, entries 
   for (const d of [...profileDeletions].sort(byText((x) => x.id))) {
     body.push(JSON.stringify({ profileDeletion: toSyncProfileDeletion(d) }));
   }
+  // Questions: by entry key, then time, then id; deletions by id (7.1, 7.2 of the order rules).
+  const questionOrder = (a, b) => byText((x) => x.entryKey)(a, b) || a.askedAt - b.askedAt || byText((x) => x.id)(a, b);
+  for (const q of [...questions].sort(questionOrder)) body.push(JSON.stringify({ question: toSyncQuestion(q) }));
+  for (const d of [...questionDeletions].sort(byText((x) => x.id))) body.push(JSON.stringify({ questionDeletion: toSyncQuestionDeletion(d) }));
   const digest = await sha256Hex(`${deviceId}\n${deviceName}\n` + body.map((line) => line + "\n").join(""));
-  const footer = { entries: entries.length, deletions: deletions.length, profiles: profiles.length, profileDeletions: profileDeletions.length, digest };
+  const footer = {
+    entries: entries.length, deletions: deletions.length, profiles: profiles.length, profileDeletions: profileDeletions.length,
+    questions: questions.length, questionDeletions: questionDeletions.length, digest,
+  };
   const lines = [JSON.stringify({ header }), ...body, JSON.stringify({ end: footer })];
   return { text: lines.join("\n") + "\n", footer };
 }
@@ -876,7 +990,7 @@ export async function decodeSyncFile(text) {
   const format = header.format ?? FORMAT;
   if (format > FORMAT) return { status: "tooNew", version: format, deviceName: header.deviceName };
 
-  const file = { deviceId: header.deviceId, deviceName: header.deviceName, writtenAt: header.writtenAt, entries: [], deletions: [], profiles: [], profileDeletions: [] };
+  const file = { deviceId: header.deviceId, deviceName: header.deviceName, writtenAt: header.writtenAt, entries: [], deletions: [], profiles: [], profileDeletions: [], questions: [], questionDeletions: [] };
   let digestInput = `${header.deviceId}\n${header.deviceName}\n`;
   let footer = null;
   for (const line of nonBlank.slice(1)) {
@@ -890,7 +1004,7 @@ export async function decodeSyncFile(text) {
     if (obj === null || typeof obj !== "object" || Array.isArray(obj)) return bad("line is not an object");
     if ("end" in obj) {
       footer = obj.end;
-      if (!footer || ![footer.entries, footer.deletions, footer.profiles, footer.profileDeletions].every((n) => n === undefined || isInt(n))) return bad("footer");
+      if (!footer || ![footer.entries, footer.deletions, footer.profiles, footer.profileDeletions, footer.questions, footer.questionDeletions].every((n) => n === undefined || isInt(n))) return bad("footer");
       continue;
     }
     digestInput += line + "\n";
@@ -899,13 +1013,15 @@ export async function decodeSyncFile(text) {
       if ("deletion" in obj) file.deletions.push(checkDeletion(obj.deletion));
       if ("profile" in obj) file.profiles.push(checkProfile(obj.profile));
       if ("profileDeletion" in obj) file.profileDeletions.push(checkProfileDeletion(obj.profileDeletion));
+      if ("question" in obj) file.questions.push(checkQuestion(obj.question));
+      if ("questionDeletion" in obj) file.questionDeletions.push(checkQuestionDeletion(obj.questionDeletion));
     } catch (e) {
       return bad(e.message);
     }
   }
   if (footer === null) return bad("no footer (a half-written file)");
-  const counts = [file.entries.length, file.deletions.length, file.profiles.length, file.profileDeletions.length];
-  const said = [footer.entries ?? 0, footer.deletions ?? 0, footer.profiles ?? 0, footer.profileDeletions ?? 0];
+  const counts = [file.entries.length, file.deletions.length, file.profiles.length, file.profileDeletions.length, file.questions.length, file.questionDeletions.length];
+  const said = [footer.entries ?? 0, footer.deletions ?? 0, footer.profiles ?? 0, footer.profileDeletions ?? 0, footer.questions ?? 0, footer.questionDeletions ?? 0];
   if (counts.some((n, i) => n !== said[i])) return bad("counts differ from the footer");
   // An empty digest means "not checked" (the phone accepts it); the app itself always writes one.
   if ((footer.digest ?? "") !== "" && footer.digest !== (await sha256Hex(digestInput))) return bad("digest differs");
@@ -928,6 +1044,7 @@ function decodeFormat1(text) {
         deviceId: obj.deviceId, deviceName: obj.deviceName, writtenAt: obj.writtenAt,
         entries: (obj.entries ?? []).map(checkEntry), deletions: (obj.deletions ?? []).map(checkDeletion),
         profiles: (obj.profiles ?? []).map(checkProfile), profileDeletions: (obj.profileDeletions ?? []).map(checkProfileDeletion),
+        questions: [], questionDeletions: [],
       },
     };
   } catch (e) {
@@ -976,6 +1093,16 @@ function checkProfile(p) {
 function checkProfileDeletion(d) {
   need(d && isStr(d.id) && isInt(d.deletedAt), "profileDeletion");
   return { id: d.id, deletedAt: d.deletedAt };
+}
+function checkQuestion(q) {
+  need(q && isStr(q.id) && isStr(q.entryKey) && isStr(q.question) && isStr(q.answer) && isInt(q.askedAt), "question");
+  need(isStrOrNull(q.provider ?? null) && isStrOrNull(q.model ?? null), "question.provider/model");
+  for (const k of ["fromSummary", "shortened", "textCut"]) need(q[k] === undefined || typeof q[k] === "boolean", "question." + k);
+  return toSyncQuestion(q);
+}
+function checkQuestionDeletion(d) {
+  need(d && isStr(d.id) && isStr(d.entryKey) && isInt(d.deletedAt), "questionDeletion");
+  return { id: d.id, entryKey: d.entryKey, deletedAt: d.deletedAt };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1150,6 +1277,58 @@ export function mergeProfiles(local, remotes, now) {
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { entries, deletions };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Questions (SAVED_QUESTIONS.md, section 7.3)
+// ---------------------------------------------------------------------------------------------
+
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Which of two copies of one question wins: later time, then the larger answer, then the other fields (so every device picks the same). */
+export function compareQuestions(a, b) {
+  return (
+    cmp(a.askedAt, b.askedAt) || cmp(a.answer, b.answer) || cmp(a.question, b.question) || cmp(a.entryKey, b.entryKey) ||
+    cmp(a.provider ?? "", b.provider ?? "") || cmp(a.model ?? "", b.model ?? "") ||
+    cmp(a.fromSummary ? 1 : 0, b.fromSummary ? 1 : 0) || cmp(a.shortened ? 1 : 0, b.shortened ? 1 : 0) || cmp(a.textCut ? 1 : 0, b.textCut ? 1 : 0)
+  );
+}
+
+/**
+ * Merges the questions of this device with those of the other files.
+ *   local, remotes: arrays of questions ({ id, entryKey, question, answer, askedAt, provider, model, fromSummary, shortened, textCut });
+ *   questionDeletions: the question deletions of this device and of all files ({ id, entryKey, deletedAt });
+ *   tombstones: the entry tombstones, the same list you pass to mergeHistory ({ entryKey, variantKey, deletedAt });
+ *   presentKeys: a Set of the entry keys that this device has after mergeHistory;
+ *   now: Date.now().
+ * Returns { questions, deletions }: what to keep (sorted for the file: entry key, time, id) and which question deletions to keep (sorted by id).
+ */
+export function mergeQuestions(local, remotes, questionDeletions, tombstones, presentKeys, now) {
+  const deleted = new Map();
+  for (const d of questionDeletions) {
+    if (now - d.deletedAt > TOMBSTONE_RETENTION_MS) continue;
+    const read = { id: d.id, entryKey: canonicalEntryKey(d.entryKey), deletedAt: d.deletedAt };
+    const known = deleted.get(read.id);
+    if (!known || read.deletedAt > known.deletedAt || (read.deletedAt === known.deletedAt && read.entryKey > known.entryKey)) deleted.set(read.id, read);
+  }
+  const cutoff = new Map();
+  for (const t of tombstones) {
+    if ((t.variantKey ?? "") !== "") continue;
+    const key = canonicalEntryKey(t.entryKey);
+    cutoff.set(key, Math.max(cutoff.get(key) ?? -Infinity, t.deletedAt));
+  }
+  const best = new Map();
+  for (const q of [...local, ...remotes.flat()]) {
+    const read = { ...q, entryKey: canonicalEntryKey(q.entryKey) };
+    const current = best.get(read.id);
+    if (!current || compareQuestions(current, read) < 0) best.set(read.id, read);
+  }
+  const questions = [...best.values()]
+    .filter((q) => !deleted.has(q.id))
+    .filter((q) => !(cutoff.has(q.entryKey) && q.askedAt <= cutoff.get(q.entryKey)))
+    .filter((q) => presentKeys.has(q.entryKey) || now - q.askedAt <= TOMBSTONE_RETENTION_MS)
+    .sort((a, b) => cmp(a.entryKey, b.entryKey) || cmp(a.askedAt, b.askedAt) || cmp(a.id, b.id));
+  return { questions, deletions: [...deleted.values()].sort((a, b) => cmp(a.id, b.id)) };
+}
 ```
 
 ## 13. Test vectors and a worked example
@@ -1204,7 +1383,7 @@ Taken from the phone's unit tests (`HistoryKeysTest`, `YouTubeVideoIdTest`) and 
 
 `variantKey` (6.5): `{profileId:"quick_brief", language:"fr", length:"SHORT"}` → `quick_brief|fr|SHORT`; `{profileId:null, language:null, length:"MEDIUM"}` → `default||MEDIUM`.
 
-### 13.2 A complete file
+### 13.2 A complete file (before 0.13.0: no questions)
 
 This file was produced by `encodeSyncFile`; its digest was recomputed independently with another SHA-256 implementation (Python) and it
 decodes with `decodeSyncFile`. Every line ends with `\n`. Use it to test the reader and the writer of the add-on.
@@ -1219,6 +1398,27 @@ decodes with `decodeSyncFile`. Every line ends with `\n`. Use it to test the rea
 ```
 
 The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the four body lines (entry, deletion, profile, profileDeletion), each followed by `\n`.
+
+The same content written by the reference code of this version has the same body lines and the same digest; only the footer has two more keys
+(`"questions":0,"questionDeletions":0`). Both footers are valid.
+
+### 13.2b A complete file with questions (0.13.0)
+
+The same file plus one `question` and one `questionDeletion`. Its digest was recomputed independently (Python) and the file decodes with
+`decodeSyncFile`. An older reader (before 0.13.0) reads everything except the two new lines and verifies the digest.
+
+```
+{"header":{"app":"utubesummary","format":2,"deviceId":"a1b2c3d4e5f6","deviceName":"Phone","writtenAt":1780000000000}}
+{"entry":{"title":"Never Gonna Give You Up","author":"Rick Astley","createdOn":1779990000000,"type":"VIDEO","subtype":"YOUTUBE","sourceLink":"https://youtu.be/dQw4w9WgXcQ","sourceText":null,"length":"SHORT","pinned":true,"pinnedAt":1779995000000,"results":[{"length":"SHORT","summary":"A short summary.","provider":"OPENAI","model":"gpt-x","overview":null,"keyPoints":["one","two"],"tags":["music"],"profileId":"default","profileName":null,"language":"app","createdOn":1779990000000,"sourceFingerprint":"ba7816bf8f01cfea"}]}}
+{"deletion":{"entryKey":"video:yt:aaaaaaaaaaa","variantKey":"","deletedAt":1779999000000}}
+{"profile":{"id":"quick_brief","name":"Quick brief","basePrompt":"Be brief.","structuredOutput":false,"updatedAt":1779998000000}}
+{"profileDeletion":{"id":"old_profile","deletedAt":1779997000000}}
+{"question":{"id":"0f3a9c2b7d1e4a65","entryKey":"video:yt:dQw4w9WgXcQ","question":"What is the chorus about?","answer":"It promises …","askedAt":1780000200000,"provider":"OPENAI","model":"gpt-x","fromSummary":false,"shortened":false,"textCut":false}}
+{"questionDeletion":{"id":"1111111111111111","entryKey":"video:yt:dQw4w9WgXcQ","deletedAt":1780000300000}}
+{"end":{"entries":1,"deletions":1,"profiles":1,"profileDeletions":1,"questions":1,"questionDeletions":1,"digest":"644c51578c96473de32fb6d9e9a59b999e16deb5deba12e6a634f51c91ded018"}}
+```
+
+The footer digest is the SHA-256 of `a1b2c3d4e5f6\nPhone\n` followed by the six body lines (entry, deletion, profile, profileDeletion, question, questionDeletion), each followed by `\n`.
 
 ### 13.3 Merge scenarios (all pass with the reference code)
 
@@ -1242,13 +1442,29 @@ The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the fou
     the writer refuses a non-integer time, an unknown `type`, an entry without results, a `null` title and a non-array `keyPoints`;
     the same content with a different `writtenAt` gives the same footer.
 
+**Questions (section 8, "Merging questions"; all pass with `mergeQuestions`):**
+
+14. Union by id: questions of three files with an overlapping one give each question once, in the order (entry key, time, id).
+15. Two copies of one id: the later `askedAt` wins, on equal time the larger `answer` text; the same result whichever side is local.
+16. A question deletion removes its question, also a copy of it read later from a file that still holds it, and also when the question's `askedAt`
+    is later than the deletion; the largest `deletedAt` per id is kept and deletions older than 365 days are forgotten.
+17. An entry tombstone at 100 removes the questions of that entry asked at 50 and at 100 and keeps one asked at 150; questions of other entries stay;
+    a tombstone with a `variantKey` removes no question; an old-style tombstone key (`link:https://youtu.be/ID?si=x`) removes the questions of `video:yt:ID`.
+18. A question of an entry that this device does not have is kept (and written) while it is younger than 365 days and dropped after that.
+19. Three devices merging each other's questions in any order end with the same questions and deletions; merging the result again changes nothing.
+20. File: a `question` line with a missing `answer` or a string `askedAt` makes the file invalid; a file that lost a `question` line or has a wrong
+    `questions` count is invalid; the writer refuses a non-integer `askedAt`, a `null` answer or a deletion without `deletedAt`;
+    an old reader that does not know the lines skips them and still verifies the digest (it checks only the four old counts, which are right);
+    the same content with another `writtenAt` gives the same footer; a file without question counts in its footer is read as before.
+
 ## 14. Verification, interoperability checklist, limits
 
 ### 14.1 How this document was checked
 - Written from the app's source (`SyncFile.kt`, `SyncFileCodec.kt`, `HistoryMerge.kt`, `HistoryResults.kt`, `HistoryKeys.kt`,
-  `YouTubeVideoId.kt`, `ProfileMerge.kt`, `SyncHistoryUseCase.kt`) at app version 0.8.1.
-- The JavaScript of section 12 was run (Node 22) against all key vectors, merge scenarios, profile scenarios and file tests of section 13;
-  the example file digest was recomputed with Python.
+  `YouTubeVideoId.kt`, `ProfileMerge.kt`, `SyncHistoryUseCase.kt`) at app version 0.8.1; the question lines, their merge and the
+  restore rule (8) were added at 0.13.0 from `QuestionMerge.kt`, `SyncFileCodec.kt`, `RestorePlan.kt` and `SAVED_QUESTIONS.md`.
+- The JavaScript of section 12 was run (Node 22) against all key vectors, merge scenarios, profile scenarios, question scenarios and file tests of section 13;
+  the example file digests (13.2 and 13.2b) were recomputed with Python.
 - **Not tested here:** the behaviour of Chrome's File System Access API and of Google Drive for desktop (section 10). Test them on the
   target browser and PC before relying on them. The Kotlin app was not run; only its source and its unit-test expectations were used.
 
@@ -1266,10 +1482,14 @@ The footer digest is the SHA-256 of: `a1b2c3d4e5f6\nPhone\n` followed by the fou
 11. Make a copy of the add-on's file as `history-<id> (1).json`: the phone says "copy skipped"; the add-on ignores it as well.
 12. Two local records of one video (two link forms) become **one** entry with an older version; both summaries are still there afterwards and only the newest is in the file.
 13. Forget the add-on on the phone ("Other devices" → Forget): the file is deleted; the next add-on sync writes it again. (If this is not wanted the user must remove the add-on's folder access.)
+14. Questions (add-on that implements 4.8): ask a question about a video in the add-on → sync both: it appears under the entry on the phone with its date; ask one on the phone: it appears in the add-on.
+15. Delete a question on one side → sync both: it is gone on the other side and does not come back at the next syncs. Delete an entry on one side: its questions are gone on the other side too; ask a new question about the same video afterwards: it stays.
+16. A phone with an older app version (before 0.13.0) keeps syncing the entries, profiles and deletions of the add-on without an error; it simply does not show the questions.
 
 ### 14.3 Known limits
 - Newest-wins uses each device's clock; a device whose clock is far off can win or lose unfairly. The phones warn when a file is written more than 10 minutes ahead; the add-on SHOULD show the same notice.
 - The phones keep **one summary per entry**; the add-on's other summaries of the same source exist only locally.
 - Link keys can differ for exotic addresses (6.7); the result is a duplicate entry, never lost data.
-- Sync files and the folder are not encrypted; anyone who can open the Drive folder or the local folder can read all summaries.
+- Sync files and the folder are not encrypted; anyone who can open the Drive folder or the local folder can read all summaries, and (since 0.13.0) all questions and answers.
+- There is no limit on the number or size of the questions of an entry, as for the History itself: the files grow with how much the user asks. Questions are not compressed.
 - Format changes: if the phone's format ever changes, this document and its vectors are updated together with the app (see `AGENTS.md`); the header `format` number tells a reader to stop.

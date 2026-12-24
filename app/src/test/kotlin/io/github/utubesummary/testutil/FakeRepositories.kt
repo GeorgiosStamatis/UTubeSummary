@@ -8,6 +8,7 @@ import io.github.utubesummary.model.HistoryDeletion
 import io.github.utubesummary.model.HistoryFilter
 import io.github.utubesummary.model.HistoryLengthResult
 import io.github.utubesummary.model.HistoryQuestion
+import io.github.utubesummary.model.QuestionDeletion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.historyEntryKey
@@ -167,6 +168,10 @@ class FakeHistoryRepository : HistoryRepository {
 /** In-memory kept questions for tests. */
 class FakeHistoryQuestionRepository : HistoryQuestionRepository {
     val questions = mutableListOf<HistoryQuestion>()
+    val deletions = mutableListOf<QuestionDeletion>()
+
+    /** The time written into the deletion of a question deleted with [delete]. */
+    var now = 0L
 
     override suspend fun getByEntryKey(entryKey: String): List<HistoryQuestion> =
         questions.filter { it.entryKey == entryKey }.sortedWith(compareBy({ it.askedAt }, { it.id }))
@@ -174,16 +179,51 @@ class FakeHistoryQuestionRepository : HistoryQuestionRepository {
     override fun observeCounts(): Flow<Map<String, Int>> =
         flowOf(questions.groupingBy { it.entryKey }.eachCount())
 
+    override suspend fun getAll(): List<HistoryQuestion> =
+        questions.sortedWith(compareBy({ it.entryKey }, { it.askedAt }, { it.id }))
+
+    override suspend fun getDeletions(): List<QuestionDeletion> = deletions.toList()
+
+    override suspend fun applySync(upserts: List<HistoryQuestion>, deleteIds: List<String>, deletions: List<QuestionDeletion>) {
+        upserts.forEach { add(it) }
+        deletions.forEach { deletion ->
+            this.deletions.removeAll { it.id == deletion.id }
+            this.deletions += deletion
+        }
+        questions.removeAll { it.id in deleteIds }
+    }
+
+    override suspend fun recordDeletions(deletions: List<QuestionDeletion>) {
+        deletions.forEach { deletion ->
+            val known = this.deletions.firstOrNull { it.id == deletion.id }
+            if (known == null || known.deletedAt < deletion.deletedAt) {
+                this.deletions.removeAll { it.id == deletion.id }
+                this.deletions += deletion
+            }
+        }
+    }
+
+    override suspend fun pruneDeletions(olderThan: Long) {
+        deletions.removeAll { it.deletedAt < olderThan }
+    }
+
     override suspend fun add(question: HistoryQuestion) {
         questions.removeAll { it.id == question.id }
         questions += question
     }
 
-    override suspend fun delete(id: String): HistoryQuestion? =
-        questions.firstOrNull { it.id == id }?.also { questions.remove(it) }
+    override suspend fun delete(id: String): HistoryQuestion? {
+        val found = questions.firstOrNull { it.id == id } ?: return null
+        questions.remove(found)
+        deletions += QuestionDeletion(id, found.entryKey, now)
+        return found
+    }
 
     override suspend fun restore(questions: List<HistoryQuestion>) {
-        questions.forEach { add(it) }
+        questions.forEach { question ->
+            add(question)
+            deletions.removeAll { it.id == question.id }
+        }
     }
 
     override suspend fun deleteOfEntry(entryKey: String): List<HistoryQuestion> {
