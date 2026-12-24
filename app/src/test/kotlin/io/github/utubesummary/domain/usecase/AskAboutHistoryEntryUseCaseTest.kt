@@ -155,7 +155,7 @@ class AskAboutHistoryEntryUseCaseTest {
 
         // 1,000,000 characters of ASCII are about 250,000 tokens: above the "large text" line, so the hint number is set.
         assertEquals(
-            HistoryAnswer.Answer("answer to Q?", summaryOnly = false, textCut = true, largeTextTokens = 250_000),
+            HistoryAnswer.Answer("answer to Q?", summaryOnly = false, textCut = true, largeTextTokens = 250_000, provider = "OPENAI", model = "gpt-test"),
             answer,
         )
     }
@@ -166,7 +166,7 @@ class AskAboutHistoryEntryUseCaseTest {
 
         val answer = useCase(this)(entry(), emptyList(), "Q?")
 
-        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false), answer)
+        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false, provider = "OPENAI", model = "gpt-test"), answer)
         assertEquals(listOf("saved transcript"), gateway.asked)
         assertTrue(gateway.extracted.isEmpty())
     }
@@ -185,7 +185,7 @@ class AskAboutHistoryEntryUseCaseTest {
     fun `an entry without a saved text is fetched again and the text is saved`() = runTest {
         val answer = useCase(this)(entry(), emptyList(), "Q?")
 
-        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false), answer)
+        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false, provider = "OPENAI", model = "gpt-test"), answer)
         assertEquals(listOf(SummarySource.Video(link)), gateway.extracted)
         assertEquals("fetched transcript", archive.texts[key])
         assertEquals("fetched transcript", store.get(link))
@@ -216,7 +216,7 @@ class AskAboutHistoryEntryUseCaseTest {
             entry(type = SummaryType.TEXT, sourceLink = null, sourceText = "the pasted words"), emptyList(), "Q?",
         )
 
-        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false), answer)
+        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = false, provider = "OPENAI", model = "gpt-test"), answer)
         assertEquals(listOf("the pasted words"), gateway.asked)
         assertTrue(gateway.extracted.isEmpty())
     }
@@ -243,7 +243,7 @@ class AskAboutHistoryEntryUseCaseTest {
     fun `the summary only answer is made from the stored summaries`() = runTest {
         val answer = useCase(this)(entry(), emptyList(), "Q?", summaryOnly = true)
 
-        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = true), answer)
+        assertEquals(HistoryAnswer.Answer("answer to Q?", summaryOnly = true, provider = "OPENAI", model = "gpt-test"), answer)
         val used = gateway.asked.single()
         assertTrue("The overview" in used && "first point" in used && "The summary text" in used && "A video" in used)
         assertTrue(gateway.extracted.isEmpty())

@@ -18,6 +18,7 @@ import io.github.utubesummary.model.HistoryQuestion
 import io.github.utubesummary.model.HistorySummary
 import io.github.utubesummary.model.ProviderConfig
 import io.github.utubesummary.model.SummaryLength
+import io.github.utubesummary.model.historyEntryKey
 import io.github.utubesummary.model.SummarySource
 import io.github.utubesummary.model.SummaryType
 import io.github.utubesummary.model.UserPreferences
@@ -284,7 +285,7 @@ class HistoryChatViewModelTest {
         val kept = questions.questions.single()
         assertEquals(turn.id, kept.id)
         assertEquals(7_000L, turn.askedAt)
-        assertEquals("video:yt:one", kept.entryKey)
+        assertEquals(historyEntryKey(first), kept.entryKey)
         assertEquals("What is it about?", kept.question)
         assertEquals("answer to What is it about?", kept.answer)
         assertEquals("OPENAI", kept.provider)
@@ -307,7 +308,7 @@ class HistoryChatViewModelTest {
 
     @Test
     fun `opening an entry brings its kept questions back and new ones continue them`() = runTest {
-        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", "video:yt:one", "old?", "old answer", askedAt = 500L))
+        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", historyEntryKey(first)!!, "old?", "old answer", askedAt = 500L))
         val viewModel = viewModel(this, keptQuestions)
 
         viewModel.open(first)
@@ -323,7 +324,7 @@ class HistoryChatViewModelTest {
 
     @Test
     fun `the kept questions of another entry do not show up`() = runTest {
-        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", "video:yt:two", "other?", "x", askedAt = 500L))
+        questions.add(HistoryQuestion("aaaaaaaaaaaaaaaa", historyEntryKey(second)!!, "other?", "x", askedAt = 500L))
         val viewModel = viewModel(this, keptQuestions)
 
         viewModel.open(first)

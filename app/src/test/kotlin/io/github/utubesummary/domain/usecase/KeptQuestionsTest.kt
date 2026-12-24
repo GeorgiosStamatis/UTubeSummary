@@ -112,7 +112,9 @@ class KeptQuestionsTest {
         history.added += listOf(a, b)
         val keyA = historyEntryKey(a)!!
         val keyB = historyEntryKey(b)!!
+        now = 1_000L
         keep(keyA, "one")
+        now = 2_000L
         keep(keyA, "two")
         keep(keyB, "other")
 
