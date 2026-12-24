@@ -9,6 +9,8 @@ import io.github.utubesummary.model.SyncFooter
 import io.github.utubesummary.model.SyncHeader
 import io.github.utubesummary.model.SyncProfile
 import io.github.utubesummary.model.SyncProfileDeletion
+import io.github.utubesummary.model.SyncQuestion
+import io.github.utubesummary.model.SyncQuestionDeletion
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
