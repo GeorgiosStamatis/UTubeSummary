@@ -51,20 +51,7 @@ interface KeptQuestions {
 
 /** Keeps nothing (tests, previews). */
 object NoKeptQuestions : KeptQuestions {
-    override suspend fun keyOfInput(input: String): String? {
-        val autoExtractUrl = userPreferencesRepository.preferencesFlow.first().autoExtractUrl
-        return keyOfSource(classifySummarySource(input, autoExtractUrl, documentName = null))
-    }
-
-    private fun keyOfSource(source: SummarySource): String? = when (source) {
-        is SummarySource.Video -> historyEntryKey(source.url, null)
-        is SummarySource.Article -> historyEntryKey(source.url, null)
-        is SummarySource.Document -> historyEntryKey(source.uri, null)
-        is SummarySource.Text -> historyEntryKey(null, source.content)
-        is SummarySource.Extracted -> keyOfSource(source.original)
-        SummarySource.None -> null
-    }
-
+    override suspend fun keyOfInput(input: String): String? = null
     override fun keyOf(entry: HistorySummary): String? = null
     override suspend fun load(entryKey: String): List<HistoryQuestion> = emptyList()
     override fun counts(): Flow<Map<String, Int>> = flowOf(emptyMap())
@@ -86,19 +73,22 @@ object NoKeptQuestions : KeptQuestions {
 
 class KeptQuestionsImpl @Inject constructor(
     private val repository: HistoryQuestionRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     private val clock: Clock,
 ) : KeptQuestions {
 
     override suspend fun keyOfInput(input: String): String? {
-        val autoExtractUrl = userPreferencesRepository.preferencesFlow.first().autoExtractUrl
-        return when (val source = classifySummarySource(input, autoExtractUrl, documentName = null)) {
-            is SummarySource.Video -> historyEntryKey(source.url, null)
-            is SummarySource.Article -> historyEntryKey(source.url, null)
-            is SummarySource.Document -> historyEntryKey(source.uri, null)
-            is SummarySource.Text -> historyEntryKey(null, source.content)
-            is SummarySource.Extracted, SummarySource.None -> null
-        }
+        val autoExtractUrl = preferences.preferencesFlow.first().autoExtractUrl
+        return keyOfSource(classifySummarySource(input, autoExtractUrl, documentName = null))
+    }
+
+    private fun keyOfSource(source: SummarySource): String? = when (source) {
+        is SummarySource.Video -> historyEntryKey(source.url, null)
+        is SummarySource.Article -> historyEntryKey(source.url, null)
+        is SummarySource.Document -> historyEntryKey(source.uri, null)
+        is SummarySource.Text -> historyEntryKey(null, source.content)
+        is SummarySource.Extracted -> keyOfSource(source.original)
+        SummarySource.None -> null
     }
 
     override fun keyOf(entry: HistorySummary): String? = historyEntryKey(entry)
