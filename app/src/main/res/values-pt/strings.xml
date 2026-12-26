@@ -125,8 +125,16 @@
     <string name="contextTooLong">Este conteúdo é demasiado longo para o modelo selecionado. Escolha um modelo com uma janela de contexto maior e tente novamente.</string>
     <string name="videoUnavailable">O YouTube não dá acesso a este vídeo. Pode ser privado, ter restrição de idade, estar bloqueado na sua região ou ter sido removido.</string>
     <string name="base_prompt_for_profile">Prompt base - %1$s</string>
-    <string name="phase_extracting">A obter conteúdo…</string>
-    <string name="phase_summarizing">A resumir…</string>
+    <string name="phase_starting">Iniciando…</string>
+    <string name="phase_fetching_transcript">Obtendo a transcrição…</string>
+    <string name="phase_fetching_page">Lendo a página da web…</string>
+    <string name="phase_reading_document">Lendo o documento…</string>
+    <string name="phase_preparing_text">Preparando o texto…</string>
+    <string name="phase_waiting_model">%1$s caracteres enviados para %2$s, aguardando a resposta…</string>
+    <string name="phase_asking_again">A resposta não pôde ser usada, perguntando de novo…</string>
+    <string name="phase_retrying">Conexão perdida após %1$d s, tentando novamente…</string>
+    <string name="phase_slow_hint">Um modelo ocupado ou gratuito pode levar mais de 100 s. O app espera até 10 minutos.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
     <string name="summarize_again">Resumir novamente com outras definições</string>
     <string name="open_original_link">Ligação original</string>
     <string name="copy_summary">Copiar</string>
@@ -427,7 +435,7 @@
     <string name="sync_problem_last_success">Última sincronização bem-sucedida: %1$s</string>
     <string name="sync_problem_open">Abrir sincronização</string>
     <string name="sync_problem_dismiss">Ocultar</string>
-    <string name="connectionLost">A conexão foi perdida durante a solicitação. Tente novamente.</string>
+    <string name="connectionLost">A conexão foi perdida durante a solicitação. O provedor pode tê-la encerrado porque o modelo está ocupado. Tente novamente ou escolha outro modelo.</string>
     <string name="requestCancelled">A solicitação foi cancelada.</string>
     <string name="notifyWorkSummary">Resumindo…</string>
     <string name="notifyWorkQuestion">Respondendo à sua pergunta…</string>

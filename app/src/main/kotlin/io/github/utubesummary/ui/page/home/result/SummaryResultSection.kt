@@ -19,7 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.utubesummary.R
 import io.github.utubesummary.llm.AIProvider
-import io.github.utubesummary.model.SummarizationPhase
+import io.github.utubesummary.ui.component.SummarizationStatus
 import io.github.utubesummary.model.SummaryLength
 import io.github.utubesummary.model.SummaryOutput
 import io.github.utubesummary.ui.component.LoadedVideoPreviewCard
@@ -57,15 +57,8 @@ fun SummaryResultSection(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             )
-            summarizationState.phase?.let { phase ->
-                Text(
-                    text = stringResource(
-                        if (phase == SummarizationPhase.EXTRACTING) R.string.phase_extracting else R.string.phase_summarizing
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
+            summarizationState.step?.let { step ->
+                SummarizationStatus(step = step, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
             if (onCancel != null) {
                 TextButton(

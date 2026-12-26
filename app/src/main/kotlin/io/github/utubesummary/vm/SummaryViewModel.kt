@@ -93,8 +93,8 @@ class SummaryViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            observeSummarizationPhase().collect { phase ->
-                _summarizationState.update { it.copy(phase = phase) }
+            observeSummarizationPhase().collect { step ->
+                _summarizationState.update { it.copy(step = step) }
             }
         }
     }
@@ -120,7 +120,7 @@ class SummaryViewModel @Inject constructor(
         val history = chat.turns.mapNotNull { turn ->
             turn.answer?.let { ChatExchange(turn.question, it) }
         }
-        _chatState.update { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true) }
+        _chatState.update { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true, askingSince = System.currentTimeMillis()) }
 
         viewModelScope.launch {
             val run = requestRunner.start(RequestKind.QUESTION, null) { askAboutContentUseCase(input, history, trimmed) }
@@ -208,6 +208,7 @@ class SummaryViewModel @Inject constructor(
             state.copy(
                 turns = state.turns.mapIndexed { index, t -> if (index == turnIndex) t.copy(error = null) else t },
                 isAsking = true,
+                askingSince = System.currentTimeMillis(),
             )
         }
 

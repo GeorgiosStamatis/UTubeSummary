@@ -113,8 +113,16 @@
     <string name="contextTooLong">Bu içerik seçilen model için çok uzun. Daha geniş bağlam penceresine sahip bir model seçip tekrar deneyin.</string>
     <string name="videoUnavailable">YouTube bu videoya erişim vermiyor. Özel, yaş sınırlı, bölgenizde engellenmiş veya kaldırılmış olabilir.</string>
     <string name="base_prompt_for_profile">Temel istem - %1$s</string>
-    <string name="phase_extracting">İçerik alınıyor…</string>
-    <string name="phase_summarizing">Özetleniyor…</string>
+    <string name="phase_starting">Başlatılıyor…</string>
+    <string name="phase_fetching_transcript">Döküm alınıyor…</string>
+    <string name="phase_fetching_page">Web sayfası okunuyor…</string>
+    <string name="phase_reading_document">Belge okunuyor…</string>
+    <string name="phase_preparing_text">Metin hazırlanıyor…</string>
+    <string name="phase_waiting_model">%1$s karakter %2$s modeline gönderildi, yanıt bekleniyor…</string>
+    <string name="phase_asking_again">Yanıt kullanılamadı, yeniden soruluyor…</string>
+    <string name="phase_retrying">Bağlantı %1$d sn sonra koptu, yeniden deneniyor…</string>
+    <string name="phase_slow_hint">Meşgul veya ücretsiz bir model 100 saniyeden uzun sürebilir. Uygulama en fazla 10 dakika bekler.</string>
+    <string name="phase_with_seconds">%1$s · %2$d sn</string>
     <string name="summarize_again">Başka ayarlarla yeniden özetle</string>
     <string name="open_original_link">Orijinal bağlantı</string>
     <string name="copy_summary">Kopyala</string>
@@ -394,7 +402,7 @@
     <string name="release_to_switch">Geçmek için bırakın</string>
     <string name="open_in_app">Uygulamada aç</string>
     <string name="fileUnavailable">Dosya açılamadı. Yeniden seçin veya geçerli bir dosya olduğunu kontrol edin.</string>
-    <string name="connectionLost">İstek sırasında bağlantı koptu. Lütfen tekrar deneyin.</string>
+    <string name="connectionLost">İstek sırasında bağlantı koptu. Model meşgul olduğu için sağlayıcı bağlantıyı kapatmış olabilir. Lütfen tekrar deneyin veya başka bir model seçin.</string>
     <string name="requestCancelled">İstek iptal edildi.</string>
     <string name="notifyWorkSummary">Özetleniyor…</string>
     <string name="notifyWorkQuestion">Sorunuz yanıtlanıyor…</string>

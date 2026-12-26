@@ -76,7 +76,7 @@ fun createSummarizationStrategy(
     fileExtractorTool: FileExtractorTool,
     structuredOutput: Boolean = true,
     preferredTranscriptLanguage: String? = null,
-    onPhase: (SummarizationPhase) -> Unit = {},
+    onPhase: (phase: SummarizationPhase, characters: Int, model: String, previousSeconds: Int) -> Unit = { _, _, _, _ -> },
     /** The system prompt of this agent and the debug log: only used to record what is sent to the model. */
     systemPrompt: String = "",
     debugLog: LlmDebugLog = NoLlmDebugLog,
@@ -84,6 +84,7 @@ fun createSummarizationStrategy(
     strategy("summarization_router_strategy") {
         val contentExtractorSubgraph by subgraph<SummarySource, ExtractedPayload>("content_extractor") {
             val nodeExtractArticle by node<SummarySource.Article, ExtractedPayload>("extract_article") { source ->
+                onPhase(SummarizationPhase.FETCHING_PAGE, 0, "", 0)
                 val content = try {
                     withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) { articleExtractorTool.execute(Article(source.url)) }
                 } catch (e: CancellationException) {
@@ -95,6 +96,7 @@ fun createSummarizationStrategy(
             }
 
             val nodeExtractYoutube by node<SummarySource.Video, ExtractedPayload>("extract_youtube") { source ->
+                onPhase(SummarizationPhase.FETCHING_TRANSCRIPT, 0, "", 0)
                 val content = try {
                     withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) {
                         youTubeTranscriptTool.execute(YouTubeTranscript(source.url, preferredTranscriptLanguage))
@@ -108,6 +110,7 @@ fun createSummarizationStrategy(
             }
 
             val nodeExtractBiliBili by node<SummarySource.Video, ExtractedPayload>("extract_bilibili") { source ->
+                onPhase(SummarizationPhase.FETCHING_TRANSCRIPT, 0, "", 0)
                 val content = try {
                     withRequestTimeout(EXTRACTION_TIMEOUT_MILLIS) { bilibiliSubtitleTool.execute(BiliBiliVideo(source.url)) }
                 } catch (e: CancellationException) {
@@ -119,6 +122,7 @@ fun createSummarizationStrategy(
             }
 
             val nodeExtractFile by node<SummarySource.Document, ExtractedPayload>("extract_file") { source ->
+                onPhase(SummarizationPhase.READING_DOCUMENT, 0, "", 0)
                 val content = try {
                     withRequestTimeout(FILE_EXTRACTION_TIMEOUT_MILLIS) { fileExtractorTool.execute(File(source.uri)) }
                 } catch (e: CancellationException) {
@@ -130,10 +134,12 @@ fun createSummarizationStrategy(
             }
 
             val nodeUseExtracted by node<SummarySource.Extracted, ExtractedPayload>("use_extracted_content") { source ->
+                onPhase(SummarizationPhase.PREPARING_TEXT, 0, "", 0)
                 payloadForExtracted(source)
             }
 
             val nodePreparePlainText by node<SummarySource.Text, ExtractedPayload>("prepare_plain_text") { source ->
+                onPhase(SummarizationPhase.PREPARING_TEXT, 0, "", 0)
                 ExtractedPayload(content = ExtractedContent("Text Input", "", source.content))
             }
 
@@ -182,11 +188,11 @@ fun createSummarizationStrategy(
         }
 
         val nodeSummarize by node<ExtractedPayload, SummarizationOutcome>("summarize_extracted_text") { payload ->
-            onPhase(SummarizationPhase.SUMMARIZING)
             val textToSummarize = payload.content.content
             if (textToSummarize.isBlank()) {
                 throw SummaryException.NoContentException()
             }
+            onPhase(SummarizationPhase.WAITING_FOR_MODEL, textToSummarize.length, model.id, 0)
 
             val supportsStructured = model.supports(LLMCapability.Schema.JSON.Standard) ||
                     model.supports(LLMCapability.Schema.JSON.Basic)
@@ -194,11 +200,18 @@ fun createSummarizationStrategy(
             // Free-form mode lets the system prompt (profile) define the output format.
             val structuredRequest = structuredOutput && supportsStructured
             val result = try {
-                withRequestTimeout(MODEL_TIMEOUT_MILLIS) {
-                    if (structuredRequest) {
-                        requestStructuredSummary(llm, textToSummarize, model)
-                    } else {
-                        requestPlainTextSummary(llm, textToSummarize)
+                retryOnceIfDropped(
+                    what = "Summary request",
+                    onRetry = { seconds -> onPhase(SummarizationPhase.RETRYING, 0, model.id, seconds) },
+                ) {
+                    withRequestTimeout(MODEL_TIMEOUT_MILLIS) {
+                        if (structuredRequest) {
+                            requestStructuredSummary(llm, textToSummarize, model) {
+                                onPhase(SummarizationPhase.ASKING_AGAIN, 0, model.id, 0)
+                            }
+                        } else {
+                            requestPlainTextSummary(llm, textToSummarize)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
@@ -264,6 +277,7 @@ private suspend fun requestStructuredSummary(
     llmContext: AIAgentLLMContext,
     textToSummarize: String,
     model: LLModel,
+    onFallback: () -> Unit = {},
 ): SummarizationResult {
     val result = llmContext.writeSession {
         appendPrompt {
@@ -280,6 +294,8 @@ private suspend fun requestStructuredSummary(
             structured = structured,
         )
     } else {
+        // The structured answer could not be used: the plain-text request is a second round trip.
+        onFallback()
         requestPlainTextSummary(llmContext, textToSummarize)
     }
 }

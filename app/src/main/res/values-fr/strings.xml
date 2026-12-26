@@ -125,8 +125,16 @@
     <string name="contextTooLong">Ce contenu est trop long pour le modèle sélectionné. Choisissez un modèle avec une fenêtre de contexte plus grande et réessayez.</string>
     <string name="videoUnavailable">YouTube n\'autorise pas l\'accès à cette vidéo. Elle est peut-être privée, soumise à une restriction d\'âge, bloquée dans votre région ou supprimée.</string>
     <string name="base_prompt_for_profile">Prompt de base - %1$s</string>
-    <string name="phase_extracting">Récupération du contenu…</string>
-    <string name="phase_summarizing">Résumé en cours…</string>
+    <string name="phase_starting">Démarrage…</string>
+    <string name="phase_fetching_transcript">Récupération de la transcription…</string>
+    <string name="phase_fetching_page">Lecture de la page web…</string>
+    <string name="phase_reading_document">Lecture du document…</string>
+    <string name="phase_preparing_text">Préparation du texte…</string>
+    <string name="phase_waiting_model">%1$s caractères envoyés à %2$s, en attente de la réponse…</string>
+    <string name="phase_asking_again">Réponse inutilisable, nouvelle demande…</string>
+    <string name="phase_retrying">Connexion perdue après %1$d s, nouvelle tentative…</string>
+    <string name="phase_slow_hint">Un modèle occupé ou gratuit peut mettre plus de 100 s. L\'appli attend jusqu\'à 10 minutes.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
     <string name="summarize_again">Résumer à nouveau avec d\'autres paramètres</string>
     <string name="open_original_link">Lien d\'origine</string>
     <string name="copy_summary">Copier</string>
@@ -425,7 +433,7 @@
     <string name="sync_problem_last_success">Dernière synchronisation réussie : %1$s</string>
     <string name="sync_problem_open">Ouvrir la synchronisation</string>
     <string name="sync_problem_dismiss">Masquer</string>
-    <string name="connectionLost">La connexion a été perdue pendant la requête. Veuillez réessayer.</string>
+    <string name="connectionLost">Connexion perdue pendant la requête. Le fournisseur l\'a peut-être fermée parce que le modèle est occupé. Réessayez ou choisissez un autre modèle.</string>
     <string name="requestCancelled">La requête a été annulée.</string>
     <string name="notifyWorkSummary">Résumé en cours…</string>
     <string name="notifyWorkQuestion">Réponse en cours…</string>

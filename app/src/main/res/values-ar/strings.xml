@@ -100,8 +100,16 @@
     <string name="contextTooLong">هذا المحتوى أطول من أن يستوعبه النموذج المحدد. اختر نموذجًا بنافذة سياق أكبر وحاول مرة أخرى.</string>
     <string name="videoUnavailable">لا يتيح YouTube الوصول إلى هذا الفيديو. قد يكون خاصًا أو مقيّدًا بالعمر أو محجوبًا في منطقتك أو محذوفًا.</string>
     <string name="base_prompt_for_profile">الموجّه الأساسي - %1$s</string>
-    <string name="phase_extracting">جارٍ جلب المحتوى…</string>
-    <string name="phase_summarizing">جارٍ التلخيص…</string>
+    <string name="phase_starting">جارٍ البدء…</string>
+    <string name="phase_fetching_transcript">جارٍ الحصول على النص المفرّغ…</string>
+    <string name="phase_fetching_page">جارٍ قراءة صفحة الويب…</string>
+    <string name="phase_reading_document">جارٍ قراءة المستند…</string>
+    <string name="phase_preparing_text">جارٍ تجهيز النص…</string>
+    <string name="phase_waiting_model">تم إرسال %1$s حرفًا إلى %2$s، بانتظار الرد…</string>
+    <string name="phase_asking_again">لم يكن الرد صالحًا للاستخدام، جارٍ السؤال مجددًا…</string>
+    <string name="phase_retrying">انقطع الاتصال بعد %1$d ث، جارٍ إعادة المحاولة…</string>
+    <string name="phase_slow_hint">قد يستغرق النموذج المشغول أو المجاني أكثر من 100 ثانية. ينتظر التطبيق حتى 10 دقائق.</string>
+    <string name="phase_with_seconds">%1$s · %2$d ث</string>
     <string name="summarize_again">لخّص مرة أخرى بإعدادات أخرى</string>
     <string name="open_original_link">الرابط الأصلي</string>
     <string name="copy_summary">نسخ</string>
@@ -394,7 +402,7 @@
     <string name="release_to_switch">اترك للتبديل</string>
     <string name="open_in_app">فتح في التطبيق</string>
     <string name="fileUnavailable">تعذّر فتح الملف. اختره مجدداً أو تأكد من أنه ملف صالح.</string>
-    <string name="connectionLost">انقطع الاتصال أثناء الطلب. يُرجى المحاولة مرة أخرى.</string>
+    <string name="connectionLost">انقطع الاتصال أثناء الطلب. ربما أغلقه المزوّد لأن النموذج مشغول. يُرجى المحاولة مرة أخرى أو اختيار نموذج آخر.</string>
     <string name="requestCancelled">تم إلغاء الطلب.</string>
     <string name="notifyWorkSummary">جارٍ التلخيص…</string>
     <string name="notifyWorkQuestion">جارٍ الإجابة عن سؤالك…</string>

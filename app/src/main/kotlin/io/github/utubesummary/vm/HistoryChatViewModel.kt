@@ -100,7 +100,7 @@ class HistoryChatViewModel @Inject constructor(
         val chat = chatOf(entry.id)
         if (trimmed.isEmpty() || chat.isAsking) return
         val earlier = exchangesOf(chat.turns)
-        update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true, phase = HistoryAskPhase.LoadingText) }
+        update(entry.id) { it.copy(turns = it.turns + ChatTurn(trimmed), isAsking = true, askingSince = System.currentTimeMillis(), phase = HistoryAskPhase.LoadingText) }
         viewModelScope.launch {
             val answer = runRequest(entry) {
                 askAboutHistoryEntry(entry, earlier, trimmed, onPhase = { phase -> setPhase(entry.id, phase) })
@@ -121,6 +121,7 @@ class HistoryChatViewModel @Inject constructor(
                     if (index == turnIndex) t.copy(error = null, sourceUnavailable = false) else t
                 },
                 isAsking = true,
+                askingSince = System.currentTimeMillis(),
                 phase = HistoryAskPhase.Answering,
             )
         }
@@ -144,6 +145,7 @@ class HistoryChatViewModel @Inject constructor(
                     if (index == turnIndex) t.copy(error = null, sourceUnavailable = false) else t
                 },
                 isAsking = true,
+                askingSince = System.currentTimeMillis(),
                 phase = HistoryAskPhase.LoadingText,
             )
         }

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-26
+
+### Changed
+
+- While a summary runs, the screen names the step ("Getting the transcript…", "Sent 9,307 characters to the model, waiting for the answer…") with the seconds counted up; a hint appears when the model takes over 45 s
+- A request whose connection is dropped (for example by a busy free model after about 100 s) is sent once more by itself; the log now shows how many seconds it ran and the exact error
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

@@ -221,7 +221,11 @@ back button to close the menu.
 2. Choose **profile**, **language** and **length** (see [section 5](#5-profiles-language-and-length)). The defaults
    are fine for a first try.
 3. Tap the **round button** (check mark).
-4. Watch the progress: **Fetching content…**, then **Summarizing…**.
+4. Watch the progress. The line under the bar names the step and counts the seconds (0.13.1): **Getting the
+   transcript…** (video), **Reading the web page…**, **Reading the document…**, **Preparing the text…**, then **Sent 9,307
+   characters to <model>, waiting for the answer…**. After 45 s a hint says that a busy or free model can take over 100 s;
+   the app waits up to 10 minutes for the answer. If the model's answer could not be used the line says **The answer was not
+   usable, asking again…**, and if the connection is dropped **Connection lost after N s, trying again…** (see Troubleshooting).
 
    <img src="images/12-home-progress.png" width="260" alt="Home while working: the message Summarizing and a Cancel button">
 
@@ -850,6 +854,7 @@ Details: [PRIVACY.md](../PRIVACY.md).
 | **Paywall detected, summarizing not possible.** | The page is behind a paywall or login. Paste the text instead. |
 | **No Content** / **Provided medium is too short.** | There is nothing to summarize or the text is too short. |
 | **Provided medium is too long.** / **This content is too long for the selected model. Choose a model with a larger context window and try again.** | Pick a model with a larger context window in *Select Model* (long videos and books need one). Nothing is cut off silently. |
+| **Connection lost during the request. The provider may have closed it because the model is busy…** | The connection was closed before the answer arrived (a busy or free model on OpenRouter and similar providers is often cut after about 100 s of silence; this limit is not the app's). The app already sent the request a second time by itself (0.13.1: **Connection lost after N s, trying again…**). Try again later, choose another model or provider, or a shorter length. The log (*Settings → Data → Logs*) shows how many seconds each try ran and the exact error (`ModelRequest` lines). |
 | **The request took too long. Try again later.** | A summary stops waiting after 1 minute for a video or web page, 3 minutes for a document or image, and 10 minutes for the answer of the model (a very slow local model or a very long text). Nothing was saved; tap the summarize button again, or choose a faster model. |
 | **A log for a bug report** | Release builds hide links, file names and keys in the log (only the host of a site and the error stay). Check a log before you share it anyway. |
 | **No Internet Connection** | Check your connection. Local servers (Ollama, LM Studio) must be reachable from the phone. |

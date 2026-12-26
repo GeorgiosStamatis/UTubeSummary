@@ -122,8 +122,16 @@
     <string name="contextTooLong">Questo contenuto è troppo lungo per il modello selezionato. Scegli un modello con una finestra di contesto più ampia e riprova.</string>
     <string name="videoUnavailable">YouTube non consente l\'accesso a questo video. Potrebbe essere privato, con restrizioni di età, bloccato nella tua regione o rimosso.</string>
     <string name="base_prompt_for_profile">Prompt di base - %1$s</string>
-    <string name="phase_extracting">Recupero del contenuto…</string>
-    <string name="phase_summarizing">Riassunto in corso…</string>
+    <string name="phase_starting">Avvio…</string>
+    <string name="phase_fetching_transcript">Recupero della trascrizione…</string>
+    <string name="phase_fetching_page">Lettura della pagina web…</string>
+    <string name="phase_reading_document">Lettura del documento…</string>
+    <string name="phase_preparing_text">Preparazione del testo…</string>
+    <string name="phase_waiting_model">Inviati %1$s caratteri a %2$s, in attesa della risposta…</string>
+    <string name="phase_asking_again">La risposta non era utilizzabile, nuova richiesta…</string>
+    <string name="phase_retrying">Connessione persa dopo %1$d s, nuovo tentativo…</string>
+    <string name="phase_slow_hint">Un modello occupato o gratuito può impiegare più di 100 s. L\'app attende fino a 10 minuti.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
     <string name="summarize_again">Riassumi di nuovo con altre impostazioni</string>
     <string name="open_original_link">Link originale</string>
     <string name="copy_summary">Copia</string>
@@ -422,7 +430,7 @@
     <string name="sync_problem_last_success">Ultima sincronizzazione riuscita: %1$s</string>
     <string name="sync_problem_open">Apri sincronizzazione</string>
     <string name="sync_problem_dismiss">Nascondi</string>
-    <string name="connectionLost">La connessione è stata persa durante la richiesta. Riprova.</string>
+    <string name="connectionLost">Connessione persa durante la richiesta. Il provider potrebbe averla chiusa perché il modello è occupato. Riprova o scegli un altro modello.</string>
     <string name="requestCancelled">La richiesta è stata annullata.</string>
     <string name="notifyWorkSummary">Riassunto in corso…</string>
     <string name="notifyWorkQuestion">Risposta in corso…</string>

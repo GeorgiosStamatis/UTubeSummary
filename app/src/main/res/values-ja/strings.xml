@@ -125,8 +125,16 @@
     <string name="contextTooLong">このコンテンツは選択したモデルには長すぎます。コンテキストウィンドウの大きいモデルを選んで、もう一度お試しください。</string>
     <string name="videoUnavailable">YouTubeはこの動画へのアクセスを許可していません。非公開、年齢制限、地域制限、または削除されている可能性があります。</string>
     <string name="base_prompt_for_profile">ベースプロンプト - %1$s</string>
-    <string name="phase_extracting">コンテンツを取得中…</string>
-    <string name="phase_summarizing">要約中…</string>
+    <string name="phase_starting">開始中…</string>
+    <string name="phase_fetching_transcript">文字起こしを取得中…</string>
+    <string name="phase_fetching_page">Webページを読み込み中…</string>
+    <string name="phase_reading_document">ドキュメントを読み込み中…</string>
+    <string name="phase_preparing_text">テキストを準備中…</string>
+    <string name="phase_waiting_model">%1$s 文字を %2$s に送信しました。回答を待っています…</string>
+    <string name="phase_asking_again">回答を利用できなかったため、もう一度質問しています…</string>
+    <string name="phase_retrying">%1$d 秒後に接続が切れました。再試行しています…</string>
+    <string name="phase_slow_hint">混雑しているモデルや無料モデルは 100 秒以上かかることがあります。アプリは最大 10 分待ちます。</string>
+    <string name="phase_with_seconds">%1$s · %2$d 秒</string>
     <string name="summarize_again">別の設定でもう一度要約</string>
     <string name="open_original_link">元のリンク</string>
     <string name="copy_summary">コピー</string>
@@ -425,7 +433,7 @@
     <string name="tooLong">指定された内容が長すぎます。</string>
     <string name="tutorial">チュートリアル</string>
     <string name="tutorialDescription">チュートリアルをもう一度見る</string>
-    <string name="connectionLost">リクエスト中に接続が切れました。もう一度お試しください。</string>
+    <string name="connectionLost">リクエスト中に接続が切れました。モデルが混雑しているため、プロバイダーが接続を閉じた可能性があります。もう一度お試しいただくか、別のモデルを選んでください。</string>
     <string name="requestCancelled">リクエストはキャンセルされました。</string>
     <string name="notifyWorkSummary">要約しています…</string>
     <string name="notifyWorkQuestion">質問に回答しています…</string>

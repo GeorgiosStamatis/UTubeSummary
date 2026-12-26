@@ -1191,6 +1191,24 @@ deletions of the others still arrive), and the others still have their questions
 
 **36.7 `P2` Upgrade.** Install 0.13.0 over 0.12.0 with questions and sync on: the questions are still there; the first sync writes them into the file.
 
+## 37. Progress steps and the retry after a dropped connection (0.13.1)
+
+**37.1 `P1` Steps of a video.** Summarize a YouTube video: the line under the bar shows **Getting the transcript…**, then **Sent N characters to
+<model>, waiting for the answer…**; after 3 s the seconds are added ("… · 12 s"). The same text in the instant dialog (share sheet).
+
+**37.2 `P1` Other sources.** A web page: **Reading the web page…**. A pasted text or a second summary of the same link (text already read): **Preparing the
+text…**. A PDF: **Reading the document…**.
+
+**37.3 `P2` Slow model hint.** With a slow model (or a local model) the second line "A busy or free model can take over 100 s…" appears after 45 s.
+
+**37.4 `P1` Dropped connection.** With a busy free OpenRouter model that is cut after about 100 s: the line changes to **Connection lost after N s, trying
+again…**, the seconds restart, and after a second cut the message **Connection lost during the request. The provider may have closed it because the model
+is busy…** appears with details (**Show details**: "dropped after N s and again after M s"). The log has `ModelRequest` lines with the seconds and the error chain.
+
+**37.5 `P2` Not retried.** Flight mode: **No internet** at once (no second try). A wrong API key: the key message at once. Cancel while "trying again": stops, no error.
+
+**37.6 `P2` Questions.** Ask a question about a video: the waiting line shows the seconds; a dropped connection is retried once as well.
+
 ## What the unit tests already cover
 
 Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
@@ -1203,6 +1221,7 @@ Run: `./gradlew testGmsDebugUnitTest` (CI does it on every push).
 | History model and storage: merge by variant, alternatives, remove, pin, escape search, undo restore | `HistoryResultsTest`, `UpdatePlanTest`, `UpdateHistoryEntryUseCaseTest`, `ContentFingerprintTest`, `HistoryRepositoryImplTest` (also merge timestamp), `HistoryMapperTest`, `HistoryLengthResultsConverterTest`, `RemoveHistoryResultUseCaseTest`, `HistoryUseCasesTest`, `HistoryFilterTest` |
 | History view model: search, filters, sort, selection, bulk delete/pin, reopening an entry by id | `HistoryViewModelTest` |
 | Questions kept in History: keys, save, delete + Undo, entry delete + Undo, conversation in History and on Home | `KeptQuestionsTest`, `HistoryChatViewModelTest`, `SummaryViewModelTest`, `StringResourcesTest` (plurals) |
+| Progress steps (`SummarizationProgress`, `SummarizationStep`) and the retry after a dropped connection (`retryOnceIfDropped`) | `SummarizationProgressTest`, `RetryOnceIfDroppedTest`, `SummaryViewModelTest`, `SummarizeContentUseCaseImplTest`, `StringResourcesTest` |
 | Questions in the sync: merge rules, file lines and footer (also for an older reader), two devices, deletion, entry deletion, restore, forgotten device | `QuestionMergeTest`, `SyncFileCodecTest`, `SyncQuestionsTest`, `RestorePlanTest`, `RestoreSnapshotUseCaseTest`, `SyncDeviceUseCasesTest` |
 | Import/export | `VideoSummaryBackupParserTest`, `VideoSummaryBackupWriterTest`, `ImportVideoSummariesUseCaseTest`, `HistoryUseCasesTest` (export) |
 | Providers: URL normalization, called path of self-hosted servers, config use case, connection test requests, model parsing | `ProviderConfigUseCaseTest`, `OpenAiCompatibleEndpointTest`, `ProviderConfigTest`, `ProviderConnectionRequestTest`, `ProviderDialogButtonsTest`, `SettingsViewModelTest` |

@@ -121,7 +121,7 @@ class LLMHandler(
                     preferredTranscriptLanguage = preferredTranscriptLanguage(
                         useContentLanguage, summaryLanguage, appLanguage
                     ),
-                    onPhase = progress::report,
+                    onPhase = { phase, characters, model, seconds -> progress.report(phase, characters, model, seconds) },
                     systemPrompt = promptString,
                     debugLog = debugLog,
                 ),
@@ -191,7 +191,9 @@ class LLMHandler(
     ): String {
         val executor = executorFactory.getOrCreateExecutor(provider, apiKey, baseUrl, appLanguage)
         val llModel = AgentConfigFactory.resolveModel(provider, model)
-        val response = executor.execute(buildQuestionPrompt(sourceText, history, question), llModel)
+        val response = retryOnceIfDropped("Question") {
+            executor.execute(buildQuestionPrompt(sourceText, history, question), llModel)
+        }
         val answer = response.textContent().trim()
         if (debugLog.isEnabled) {
             debugLog.append(

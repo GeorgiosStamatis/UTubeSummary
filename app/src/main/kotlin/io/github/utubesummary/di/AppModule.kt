@@ -218,8 +218,9 @@ object AppModule {
                 storage = AcceptAllCookiesStorage()
             }
             install(ContentNegotiation) { json() }
-            // The engine's own limit (about 100 s of silence) is shorter than a slow model needs; the limits of
-            // the requests themselves (RequestTimeout.kt) stay the ones that decide.
+            // The engine's own limit (about 100 s of silence) is shorter than a slow model needs. Koog installs its own
+            // HttpTimeout (900 s) over these on its calls, and the limits of the requests themselves (RequestTimeout.kt)
+            // decide; a cut after about 100 s therefore comes from outside the app (see `retryOnceIfDropped`).
             install(HttpTimeout) {
                 connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
                 socketTimeoutMillis = MODEL_TIMEOUT_MILLIS

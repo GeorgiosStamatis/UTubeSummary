@@ -97,8 +97,16 @@
     <string name="contextTooLong">Tento obsah je pro vybraný model příliš dlouhý. Vyberte model s větším kontextovým oknem a zkuste to znovu.</string>
     <string name="videoUnavailable">YouTube k tomuto videu nepovoluje přístup. Může být soukromé, věkově omezené, zablokované ve vaší oblasti nebo odstraněné.</string>
     <string name="base_prompt_for_profile">Základní prompt - %1$s</string>
-    <string name="phase_extracting">Načítání obsahu…</string>
-    <string name="phase_summarizing">Shrnuji…</string>
+    <string name="phase_starting">Spouštění…</string>
+    <string name="phase_fetching_transcript">Získávání přepisu…</string>
+    <string name="phase_fetching_page">Čtení webové stránky…</string>
+    <string name="phase_reading_document">Čtení dokumentu…</string>
+    <string name="phase_preparing_text">Příprava textu…</string>
+    <string name="phase_waiting_model">Odesláno %1$s znaků modelu %2$s, čekání na odpověď…</string>
+    <string name="phase_asking_again">Odpověď nebyla použitelná, ptám se znovu…</string>
+    <string name="phase_retrying">Připojení se přerušilo po %1$d s, zkouším znovu…</string>
+    <string name="phase_slow_hint">Vytížený nebo bezplatný model může odpovídat déle než 100 s. Aplikace čeká až 10 minut.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
     <string name="summarize_again">Shrnout znovu s jiným nastavením</string>
     <string name="open_original_link">Původní odkaz</string>
     <string name="copy_summary">Kopírovat</string>
@@ -394,7 +402,7 @@
     <string name="rateLimit">Server je přetížený, zkuste to později.</string>
     <string name="skip">Přeskočit</string>
     <string name="noHistory">Zatím jste nic neshrnuli.</string>
-    <string name="connectionLost">Během požadavku se přerušilo připojení. Zkuste to prosím znovu.</string>
+    <string name="connectionLost">Během požadavku se přerušilo připojení. Poskytovatel je možná ukončil, protože je model vytížený. Zkuste to znovu nebo zvolte jiný model.</string>
     <string name="requestCancelled">Požadavek byl zrušen.</string>
     <string name="notifyWorkSummary">Shrnuji…</string>
     <string name="notifyWorkQuestion">Odpovídám na vaši otázku…</string>

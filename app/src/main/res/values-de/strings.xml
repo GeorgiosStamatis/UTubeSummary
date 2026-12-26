@@ -105,8 +105,16 @@
     <string name="contextTooLong">Dieser Inhalt ist für das gewählte Modell zu lang. Wähle ein Modell mit größerem Kontextfenster und versuche es erneut.</string>
     <string name="videoUnavailable">YouTube gewährt keinen Zugriff auf dieses Video. Es ist möglicherweise privat, altersbeschränkt, regional gesperrt oder entfernt.</string>
     <string name="base_prompt_for_profile">Basis-Prompt - %1$s</string>
-    <string name="phase_extracting">Inhalt wird abgerufen…</string>
-    <string name="phase_summarizing">Zusammenfassen…</string>
+    <string name="phase_starting">Starte…</string>
+    <string name="phase_fetching_transcript">Transkript wird abgerufen…</string>
+    <string name="phase_fetching_page">Webseite wird gelesen…</string>
+    <string name="phase_reading_document">Dokument wird gelesen…</string>
+    <string name="phase_preparing_text">Text wird vorbereitet…</string>
+    <string name="phase_waiting_model">%1$s Zeichen an %2$s gesendet, warte auf die Antwort…</string>
+    <string name="phase_asking_again">Die Antwort war nicht brauchbar, frage erneut…</string>
+    <string name="phase_retrying">Verbindung nach %1$d s verloren, versuche es erneut…</string>
+    <string name="phase_slow_hint">Ein ausgelastetes oder kostenloses Modell kann über 100 s brauchen. Die App wartet bis zu 10 Minuten.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
     <string name="summarize_again">Mit anderen Einstellungen erneut zusammenfassen</string>
     <string name="open_original_link">Originallink</string>
     <string name="copy_summary">Kopieren</string>
@@ -396,7 +404,7 @@
     <string name="sync_problem_last_success">Letzte erfolgreiche Synchronisierung: %1$s</string>
     <string name="sync_problem_open">Sync öffnen</string>
     <string name="sync_problem_dismiss">Ausblenden</string>
-    <string name="connectionLost">Die Verbindung ging während der Anfrage verloren. Bitte versuche es erneut.</string>
+    <string name="connectionLost">Die Verbindung ging während der Anfrage verloren. Möglicherweise hat der Anbieter sie getrennt, weil das Modell ausgelastet ist. Bitte versuche es erneut oder wähle ein anderes Modell.</string>
     <string name="requestCancelled">Die Anfrage wurde abgebrochen.</string>
     <string name="notifyWorkSummary">Zusammenfassung läuft…</string>
     <string name="notifyWorkQuestion">Frage wird beantwortet…</string>

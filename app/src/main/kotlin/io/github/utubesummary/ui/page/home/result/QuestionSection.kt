@@ -44,6 +44,8 @@ import io.github.utubesummary.R
 import io.github.utubesummary.model.HistoryAskPhase
 import io.github.utubesummary.ui.component.ConversationExportButtons
 import io.github.utubesummary.ui.component.ErrorMessage
+import io.github.utubesummary.ui.component.rememberElapsedSeconds
+import io.github.utubesummary.ui.component.withSeconds
 import io.github.utubesummary.vm.ChatState
 import io.github.utubesummary.vm.ChatTurn
 import kotlinx.coroutines.delay
@@ -204,21 +206,17 @@ fun QuestionSection(
 
         if (chatState.isAsking) {
             LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
-            when (chatState.phase) {
-                HistoryAskPhase.LoadingText -> Text(
-                    text = stringResource(R.string.askLoadingText),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                HistoryAskPhase.Answering -> Text(
-                    text = stringResource(R.string.askWaitingAnswer),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                null -> Unit
+            val seconds by rememberElapsedSeconds(chatState.askingSince)
+            // On Home a question has no loading step: it only waits for the answer.
+            val label = when (chatState.phase) {
+                HistoryAskPhase.LoadingText -> stringResource(R.string.askLoadingText)
+                HistoryAskPhase.Answering, null -> stringResource(R.string.askWaitingAnswer)
             }
+            Text(
+                text = withSeconds(label, if (chatState.askingSince > 0L) seconds else 0),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         if (chatState.largeTextTokens > 0) {

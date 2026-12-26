@@ -188,16 +188,19 @@ class SummaryViewModelTest {
 
     @Test
     fun `the phase of the running summarization is exposed in the state`() = runTest(testDispatcher) {
-        assertNull(viewModel.summarizationState.value.phase)
+        assertNull(viewModel.summarizationState.value.step)
 
-        progress.report(SummarizationPhase.EXTRACTING)
-        assertEquals(SummarizationPhase.EXTRACTING, viewModel.summarizationState.value.phase)
+        progress.report(SummarizationPhase.FETCHING_TRANSCRIPT)
+        assertEquals(SummarizationPhase.FETCHING_TRANSCRIPT, viewModel.summarizationState.value.step?.phase)
 
-        progress.report(SummarizationPhase.SUMMARIZING)
-        assertEquals(SummarizationPhase.SUMMARIZING, viewModel.summarizationState.value.phase)
+        progress.report(SummarizationPhase.WAITING_FOR_MODEL, characters = 9_307, model = "gpt-x")
+        val waiting = viewModel.summarizationState.value.step
+        assertEquals(SummarizationPhase.WAITING_FOR_MODEL, waiting?.phase)
+        assertEquals(9_307, waiting?.characters)
+        assertEquals("gpt-x", waiting?.model)
 
         progress.report(null)
-        assertNull(viewModel.summarizationState.value.phase)
+        assertNull(viewModel.summarizationState.value.step)
     }
 
     @Test

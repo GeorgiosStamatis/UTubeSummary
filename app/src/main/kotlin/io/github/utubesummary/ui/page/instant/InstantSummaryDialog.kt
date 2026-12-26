@@ -51,7 +51,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.utubesummary.R
 import io.github.utubesummary.llm.AIProvider
-import io.github.utubesummary.model.SummarizationPhase
+import io.github.utubesummary.ui.component.SummarizationStatus
 import io.github.utubesummary.ui.component.LanguageSelector
 import io.github.utubesummary.ui.component.LlmIndicator
 import io.github.utubesummary.ui.component.ProfileSelector
@@ -206,14 +206,8 @@ fun InstantSummaryDialog(
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     LoadingIndicator(modifier = Modifier.size(56.dp))
-                                    summarizationState.phase?.let { phase ->
-                                        Text(
-                                            text = stringResource(
-                                                if (phase == SummarizationPhase.EXTRACTING) R.string.phase_extracting else R.string.phase_summarizing
-                                            ),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                    summarizationState.step?.let { step ->
+                                        SummarizationStatus(step = step)
                                     }
                                 }
                             }

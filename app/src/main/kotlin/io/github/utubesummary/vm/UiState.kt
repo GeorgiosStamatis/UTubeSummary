@@ -2,7 +2,7 @@ package io.github.utubesummary.vm
 
 import io.github.utubesummary.model.DEFAULT_PROFILE_ID
 import io.github.utubesummary.model.SUMMARY_LANGUAGE_CONTENT
-import io.github.utubesummary.model.SummarizationPhase
+import io.github.utubesummary.model.SummarizationStep
 import io.github.utubesummary.domain.usecase.supportsLength
 import io.github.utubesummary.model.LogLevel
 import io.github.utubesummary.model.SummaryProfile
@@ -74,8 +74,8 @@ data class SummarizationState(
     val lengthResults: Map<SummaryLength, SummaryOutput> = emptyMap(),
     /** Profile used for [summaryResult]; null when unknown (e.g. restored from history). */
     val profileId: String? = null,
-    /** What the running summarization is doing; null when idle. */
-    val phase: SummarizationPhase? = null,
+    /** What the running summarization is doing and since when; null when idle. */
+    val step: SummarizationStep? = null,
     /** Language setting used for [summaryResult]; null when unknown (e.g. restored from history). */
     val language: String? = null,
 )
@@ -121,6 +121,8 @@ data class ChatState(
     val phase: HistoryAskPhase? = null,
     /** The estimated tokens sent with each question when the text is large; 0 when it is not (or not known yet). */
     val largeTextTokens: Int = 0,
+    /** When the running question was sent (milliseconds since 1970), so the screen can count the seconds; 0 when none runs. */
+    val askingSince: Long = 0L,
 )
 
 enum class ImportFailure { INVALID_FILE, TOO_LARGE, UNREADABLE }

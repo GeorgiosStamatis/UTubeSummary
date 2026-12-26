@@ -94,8 +94,16 @@
     <string name="contextTooLong">Цей контент завеликий для вибраної моделі. Оберіть модель із більшим вікном контексту та спробуйте ще раз.</string>
     <string name="videoUnavailable">YouTube не надає доступ до цього відео. Воно може бути приватним, мати вікове обмеження, бути заблокованим у вашому регіоні або видаленим.</string>
     <string name="base_prompt_for_profile">Базовий промпт - %1$s</string>
-    <string name="phase_extracting">Отримання контенту…</string>
-    <string name="phase_summarizing">Створення підсумку…</string>
+    <string name="phase_starting">Запуск…</string>
+    <string name="phase_fetching_transcript">Отримання транскрипції…</string>
+    <string name="phase_fetching_page">Читання вебсторінки…</string>
+    <string name="phase_reading_document">Читання документа…</string>
+    <string name="phase_preparing_text">Підготовка тексту…</string>
+    <string name="phase_waiting_model">Надіслано %1$s символів до %2$s, очікування відповіді…</string>
+    <string name="phase_asking_again">Відповідь непридатна, повторний запит…</string>
+    <string name="phase_retrying">Підключення втрачено через %1$d с, нова спроба…</string>
+    <string name="phase_slow_hint">Зайнята або безкоштовна модель може відповідати понад 100 с. Застосунок чекає до 10 хвилин.</string>
+    <string name="phase_with_seconds">%1$s · %2$d с</string>
     <string name="summarize_again">Підсумувати знову з іншими налаштуваннями</string>
     <string name="open_original_link">Оригінальне посилання</string>
     <string name="copy_summary">Копіювати</string>
@@ -394,7 +402,7 @@
     <string name="tooLong">Наданий вміст занадто довгий.</string>
     <string name="tutorial">Навчання</string>
     <string name="tutorialDescription">Переглянути навчання ще раз</string>
-    <string name="connectionLost">Під час запиту зникло з\'єднання. Спробуйте ще раз.</string>
+    <string name="connectionLost">Підключення втрачено під час запиту. Можливо, провайдер закрив його, бо модель зайнята. Спробуйте ще раз або виберіть іншу модель.</string>
     <string name="requestCancelled">Запит скасовано.</string>
     <string name="notifyWorkSummary">Створюється підсумок…</string>
     <string name="notifyWorkQuestion">Відповідаю на ваше запитання…</string>

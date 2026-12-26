@@ -215,8 +215,16 @@
     <string name="base_prompt_for_profile">Base Prompt - %1$s</string>
 
     <!-- Progress -->
-    <string name="phase_extracting">Fetching content…</string>
-    <string name="phase_summarizing">Summarizing…</string>
+    <string name="phase_starting">Starting…</string>
+    <string name="phase_fetching_transcript">Getting the transcript…</string>
+    <string name="phase_fetching_page">Reading the web page…</string>
+    <string name="phase_reading_document">Reading the document…</string>
+    <string name="phase_preparing_text">Preparing the text…</string>
+    <string name="phase_waiting_model">Sent %1$s characters to %2$s, waiting for the answer…</string>
+    <string name="phase_asking_again">The answer was not usable, asking again…</string>
+    <string name="phase_retrying">Connection lost after %1$d s, trying again…</string>
+    <string name="phase_slow_hint">A busy or free model can take over 100 s. The app waits up to 10 minutes.</string>
+    <string name="phase_with_seconds">%1$s · %2$d s</string>
 
     <string name="summarize_again">Summarize again with other settings</string>
 
@@ -420,7 +428,7 @@
     <string name="sync_problem_last_success">Last successful sync: %1$s</string>
     <string name="sync_problem_open">Open Sync</string>
     <string name="sync_problem_dismiss">Dismiss</string>
-    <string name="connectionLost">Connection lost during the request. Please try again.</string>
+    <string name="connectionLost">Connection lost during the request. The provider may have closed it because the model is busy. Please try again or choose another model.</string>
     <string name="requestCancelled">The request was cancelled.</string>
     <string name="notifyWorkSummary">Summarizing…</string>
     <string name="notifyWorkQuestion">Answering your question…</string>

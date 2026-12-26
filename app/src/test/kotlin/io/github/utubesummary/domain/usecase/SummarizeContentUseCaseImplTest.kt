@@ -349,11 +349,11 @@ class SummarizeContentUseCaseImplTest {
     }
 
     @Test
-    fun `the phase is extracting during the call and cleared afterwards, also after a failure`() = runTest {
+    fun `the phase is starting during the call and cleared afterwards, also after a failure`() = runTest {
         selectOpenAi()
         gateway.result = { outcome() }
         useCase("https://example.com/post")
-        assertEquals(SummarizationPhase.EXTRACTING, gateway.phaseDuringCall)
+        assertEquals(SummarizationPhase.STARTING, gateway.phaseDuringCall)
         assertNull(progress.phase.value)
 
         gateway.result = { throw RuntimeException("boom") }
