@@ -106,8 +106,14 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // The screenshot tests (src/testGmsDebug) render real layouts with the app's strings and themes.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.useJUnitPlatform()
+            // Every test run writes fresh screenshots; there are no stored reference images to compare.
+            it.systemProperty("roborazzi.test.record", "true")
+            // Declared, so a test run restored from the Gradle build cache brings the screenshots back too.
+            it.outputs.dir(layout.buildDirectory.dir("outputs/roborazzi/${it.name}")).withPropertyName("screenshots")
         }
     }
 }
@@ -216,6 +222,16 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
+    // Screenshot tests without an emulator (Robolectric and Roborazzi, both JUnit 4), debug only.
+    testDebugImplementation(platform(libs.androidx.compose.bom))
+    testDebugImplementation(libs.androidx.compose.ui.test.junit4)
+    // The Compose test library brings an older Espresso that fails on Android 16 and newer.
+    testDebugImplementation(libs.androidx.espresso.core)
+    testDebugImplementation(libs.junit4)
+    testDebugImplementation(libs.robolectric)
+    testDebugImplementation(libs.roborazzi)
+    testDebugImplementation(libs.roborazzi.compose)
+    testDebugRuntimeOnly(libs.junit.vintage.engine)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
