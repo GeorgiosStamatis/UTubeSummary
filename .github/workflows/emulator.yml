@@ -1,0 +1,141 @@
+name: Emulator tests
+
+# Runs the UI tests of the gms debug app on an Android emulator and saves screenshots, on pull requests (and by
+# hand). The release smoke test covers the release builds; it does not take screenshots.
+on:
+  pull_request:
+    # "closed" only deletes the screenshot branch of the pull request.
+    types: [opened, synchronize, reopened, closed]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: emulator-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  emulator-test:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The emulator needs about 8 GB for its virtual disk, more than the runner has left. These preinstalled
+      # tools are not used by this job.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # Built before the emulator starts, so the two do not compete for memory.
+      - name: Build the app and its tests
+        run: ./gradlew assembleGmsDebug assembleGmsDebugAndroidTest
+
+      - name: Run the UI tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          # The first line stops "isn't responding" popups of the slow runner from covering the screenshots.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            ./gradlew connectedGmsDebugAndroidTest
+
+      # A cloud session cannot download the report below, so the failure also goes into the log.
+      - name: Show failed tests
+        if: failure()
+        run: grep -rh -A 40 '<failure' app/build/outputs/androidTest-results/ || echo "No test failure recorded."
+
+      - name: Upload emulator screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: UTubeSummary-emulator-screenshots
+          path: app/build/outputs/connected_android_test_additional_output/**/*.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload test reports on failure
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-test-reports
+          path: app/build/reports/androidTests/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Also puts the screenshots on the branch screenshots/pr-<number>, so that an agent (which cannot
+  # always download artifacts) can fetch them with git. A separate job, so that the code of the pull
+  # request never runs with write access. Not for forks and Dependabot, whose runs cannot write.
+  publish-screenshots:
+    needs: emulator-test
+    if: >-
+      always() && needs.emulator-test.result != 'skipped' && needs.emulator-test.result != 'cancelled' &&
+      github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download screenshots
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: UTubeSummary-emulator-screenshots
+          path: screenshots
+
+      - name: Push them to their own branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [ -d screenshots ] || { echo "No screenshots to publish."; exit 0; }
+          cd screenshots
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Screenshots of pull request $PR_NUMBER at $HEAD_SHA"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "screenshots:refs/heads/screenshots/pr-$PR_NUMBER"
+
+  delete-screenshots:
+    if: >-
+      github.event.action == 'closed' && github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete the screenshot branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/screenshots/pr-$PR_NUMBER" || true
