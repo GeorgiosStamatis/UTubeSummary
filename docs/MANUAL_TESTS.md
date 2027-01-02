@@ -11,7 +11,7 @@
 Everything here needs a person, a device and (for most cases) a real AI provider key. The pure logic
 behind these features is covered by the unit tests (`./gradlew testGmsDebugUnitTest`); see
 [What the unit tests already cover](#what-the-unit-tests-already-cover) at the end, so you do not
-repeat those checks by hand. The **Emulator tests** workflow runs the gms debug app on every pull request
+repeat those checks by hand. The **Emulator tests** workflow runs the gms debug app on pull requests (not Dependabot's)
 (onboarding, a summary of typed text from a fake model, History, the theme choices with their system bar
 icons, the instant summary popup); look at its screenshots. It does not replace the cases with a real
 provider, a release build, the standalone build or a tablet.

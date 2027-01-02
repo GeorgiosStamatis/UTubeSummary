@@ -53,8 +53,8 @@ YouTube client versions live in `YouTubeClient.kt`; check them when YouTube extr
 - *Screenshot tests* (`app/src/testGmsDebug/`, no device): `./gradlew testGmsDebugUnitTest` writes
   `app/build/outputs/roborazzi/`. Add a case to `ScreenshotTest` for each new screen or state.
 - *Emulator tests* (`app/src/androidTest/`, the real gms debug app): the **Emulator tests** workflow runs them on
-  every pull request. Get its screenshots with `git fetch origin screenshots/pr-<number>` and
-  `git archive FETCH_HEAD | tar -x -C <folder>` (none for pull requests of forks and Dependabot). Cover each new
+  every pull request except Dependabot's. Get its screenshots with `git fetch origin screenshots/pr-<number>` and
+  `git archive FETCH_HEAD | tar -x -C <folder>` (none for pull requests of forks). Cover each new
   user flow in `AppSmokeTest`. The model is `FakeModelServer` inside the test, set up through the debug-only
   `di/TestSetupEntryPoint.kt`; the screenshots are public, so use made-up text only. It leaves YouTube and
   BiliBili out: do not add real requests to them in CI.
@@ -64,13 +64,6 @@ Say which of the two you looked at. A screenshot test is not proof that the app 
 ### Claude cloud sessions
 - `scripts/cloud-setup.sh` installs Java 25 and the Android SDK (the network must allow `dl.google.com`). There is
   no emulator: use CI for the emulator tests.
-- `gradle/gradle-daemon-jvm.properties` asks for JetBrains' Java, which Gradle downloads from JetBrains' servers;
-  a session whose network blocks them cannot build. To use the installed Java 25 instead, set the file aside in
-  your checkout only, and never commit that:
-  ```bash
-  git update-index --skip-worktree gradle/gradle-daemon-jvm.properties
-  mv gradle/gradle-daemon-jvm.properties /tmp/
-  ```
 
 ### Code Quality & Lint
 ```bash

@@ -1,7 +1,8 @@
 name: Emulator tests
 
 # Runs the UI tests of the gms debug app on an Android emulator and saves screenshots, on pull requests (and by
-# hand). The release smoke test covers the release builds; it does not take screenshots.
+# hand, which is the way for Dependabot's pull requests: they are skipped). The release smoke test covers the release
+# builds; it does not take screenshots.
 on:
   pull_request:
     # "closed" only deletes the screenshot branch of the pull request.
@@ -20,7 +21,7 @@ permissions:
 
 jobs:
   emulator-test:
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -1,7 +1,6 @@
 #!/bin/bash
 # Prepares a Claude cloud session (Ubuntu, root) to build this app: Java 25, the Android SDK and a
-# mirror of Maven Central. The environment's network access must allow dl.google.com. This project also
-# asks Gradle for JetBrains' Java: see "Claude cloud sessions" in AGENTS.md.
+# mirror of Maven Central. The environment's network access must allow dl.google.com.
 # Run it in a session, or paste it into the environment's "Setup script" box.
 # It accepts Google's Android SDK licences for you. Safe to run twice.
 set -Eeuo pipefail
