@@ -13,7 +13,12 @@ plugins {
 
 android {
     namespace = "io.github.utubesummary"
-    compileSdk = 37
+    // 37.2 because the Compose version in the catalog needs 37.1 or later. It does not change targetSdk or minSdk.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
