@@ -7,6 +7,8 @@ What to do before and after tagging a release. The numbers refer to [back_log.md
 Dependabot opens pull requests once a month, grouped (`androidx`, `kotlin`, `ktor`, `koog`, `google-and-hilt`, and
 one for GitHub Actions; at most 5 open at a time, see `.github/dependabot.yml`).
 - Read the open pull requests. Merge those whose **Build** is green; the **Release smoke test** runs after the merge.
+- The **Emulator tests** skip Dependabot's pull requests. If an update could change how the app looks or behaves,
+  start them first (**Actions → Emulator tests → Run workflow**, on that branch) and look at the screenshots.
 - Look twice at these, they have a history of breaking things: **Koog** (the LLM agents, a new version can change
   models and prompts), **Material 3** (a beta or alpha version is in use on purpose, see `libs.versions.toml`),
   **Room** (database format), **WorkManager** (pinned at 2.10.0 until a newer one is tried on a device), **Kotlin and

@@ -366,6 +366,21 @@ The app follows Google's [official Android Architecture Recommendations](https:/
 - **Dependency Injection**: Powered by Dagger Hilt with `@Binds` for domain repository contracts.
 - **Asynchronous Operations**: Kotlin Coroutines + Flow for reactive, main-safe async streams.
 
+## 🧪 Tests
+
+```bash
+./gradlew testGmsDebugUnitTest   # unit tests and screenshot tests, no device needed
+```
+
+- **Screenshot tests** draw Home, the summary card and the onboarding, and write the images to
+  `app/build/outputs/roborazzi/`.
+- **Emulator tests** use the gms debug app like a person would (onboarding, a summary of typed text, History, the
+  theme choices, the instant summary popup), with a fake model server instead of a real provider. The **Emulator
+  tests** workflow runs them on pull requests, except Dependabot's and those that change only documentation, and
+  publishes the screenshots to the branch `screenshots/pr-<number>`. It can also be started by hand from the
+  **Actions** tab.
+- The **Release smoke test** workflow checks the release APKs after every merge to `main`.
+
 ## 🌟 Credits
 
 - [SummaryExpressive](https://github.com/kid1412621/SummaryExpressive) by
