@@ -368,6 +368,8 @@ The app follows Google's [official Android Architecture Recommendations](https:/
 
 ## 🧪 Tests
 
+Building needs JDK 25, from any vendor, and the Android SDK 37.2.
+
 ```bash
 ./gradlew testGmsDebugUnitTest   # unit tests and screenshot tests, no device needed
 ```

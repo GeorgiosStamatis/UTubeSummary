@@ -27,8 +27,8 @@ fi
 # Installing a package accepts its licence, so the build can download newer versions by itself.
 # "yes" ends with a broken pipe, which is not a failure: the check below looks at what got installed.
 yes | JAVA_HOME="$jdk" "$sdk/cmdline-tools/latest/bin/sdkmanager" \
-  "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null || true
-if [ ! -d "$sdk/platforms/android-37.0" ] || [ ! -d "$sdk/build-tools/37.0.0" ]; then
+  "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null || true
+if [ ! -d "$sdk/platforms/android-37.2" ] || [ ! -d "$sdk/build-tools/37.0.0" ]; then
   echo "The Android SDK packages were not installed. Is dl.google.com allowed?" >&2
   false
 fi

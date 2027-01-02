@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Newer AI, networking and Android libraries; built with Kotlin 2.5 against Android SDK 37.2
+
 ## [0.13.1] - 2026-12-26
 
 ### Changed

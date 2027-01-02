@@ -157,7 +157,7 @@ The app uses the [Koog Agents library](https://docs.koog.ai/) for orchestrating 
   - Default prompt in `Prompts.kt` (`defaultSystemPromptPlaceholder`) prunes transcript noise (sponsors, subscribe/like appeals, conversational filler), enforces objective reporting without meta-announcements, and preserves interpolation tokens (`[Language instructions]`, `[Length instructions]`).
 
 ### Technology Stack & Key Dependencies
-- **Language**: Kotlin 2.4.x
+- **Language**: Kotlin 2.5.x (language version 2.4)
 - **UI Framework**: Jetpack Compose with Material 3 Expressive (`1.5.0-alpha26` for expressive features)
 - **Dependency Injection**: Dagger / Hilt
 - **Database**: Room (SQLite) 3.0.x with Paging 3
@@ -374,7 +374,7 @@ The app defines two product flavors under the `distribution` dimension (`app/bui
 
 ### Key Configuration Files
 - **`build.gradle.kts`**: Root build file defining build plugins (AGP, Kotlin, KSP, Hilt).
-- **`app/build.gradle.kts`**: App build configuration (Min SDK: 33, Target SDK: 37, Java 25 toolchain, flavors, packaging).
+- **`app/build.gradle.kts`**: App build configuration (Min SDK: 33, Target SDK: 37, Compile SDK: 37.2, Java 25 toolchain, flavors, packaging).
 - **`gradle/libs.versions.toml`**: Centralized version catalog for dependencies and plugins.
 - **`local.properties`**: Local Android SDK paths (not tracked in git).
 - **`keystore.properties`**: Release signing credentials (not tracked in git).
